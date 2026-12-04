@@ -1,0 +1,99 @@
+// Shapes the pages work with. The database (supabase/migrations) stores the same things;
+// lib/data turns rows into these.
+
+export type EventKind = "workshop" | "event";
+export type EventStatus = "draft" | "coming_soon" | "published" | "cancelled" | "ended";
+/** public: listed everywhere. link_only: only via its /e/ link (optional invite code). approval: guests request to join. */
+export type Privacy = "public" | "link_only" | "approval";
+
+export interface Tier {
+  id: string;
+  name: string;
+  /** price in paise (₹1 = 100 paise); 0 = free */
+  pricePaise: number;
+  note?: string;
+}
+
+export interface Session {
+  id: string;
+  /** ISO date-time with offset, e.g. 2026-12-12T18:30:00+05:30 */
+  startsAt: string;
+  capacity: number;
+  /** spots still free (capacity minus confirmed bookings and live holds) */
+  left: number;
+}
+
+export interface HostSummary {
+  slug: string;
+  name: string;
+  about: string;
+  city: string;
+  verified: boolean;
+  /** shown only once the host has enough ratings (see SITE.ratingMinShow) */
+  rating?: { avg: number; count: number };
+  eventsHosted: number;
+  /** two colours for the avatar circle */
+  colors: [string, string];
+}
+
+export interface EventSummary {
+  id: string;
+  /** short random code for the shareable /e/<code> link */
+  code: string;
+  slug: string;
+  title: string;
+  tagline: string;
+  kind: EventKind;
+  category: string;
+  city: string;
+  area: string;
+  status: EventStatus;
+  privacy: Privacy;
+  /** poster image URL, or empty to draw generated cover art */
+  posterUrl: string;
+  /** three colours for generated cover art */
+  colors: [string, string, string];
+  fromPaise: number;
+  /** first upcoming session start (ISO), empty for coming-soon events */
+  nextStart: string;
+  host: { slug: string; name: string; verified: boolean };
+  durationMin: number;
+  /** coming soon only: e.g. "Date announced mid-January" */
+  announceText?: string;
+}
+
+/** A question the host chose to ask guests when they book. Optional: most events have none. */
+export interface GuestQuestion {
+  id: string;
+  label: string;
+  /** "agree" = a rule the guest must tick (always required; up to 3, not counted in the 8 questions) */
+  kind: "yes_no" | "text" | "number" | "choice" | "agree";
+  required: boolean;
+  /** only for "choice" */
+  choices?: string[];
+  /** only for "choice": adds "Other" with a short text box */
+  other?: boolean;
+}
+
+export interface EventDetail extends EventSummary {
+  about: string;
+  language: string;
+  ageLimit: string;
+  learn: string[];
+  included: string[];
+  venueName: string;
+  /** true for homes and private venues: the full address shows only on confirmed tickets */
+  venueIsPrivate: boolean;
+  /** most tickets one booking may hold */
+  maxPerBooking: number;
+  /** empty unless the host turned on "Ask guests a few questions" */
+  guestQuestions: GuestQuestion[];
+  sessions: Session[];
+  tiers: Tier[];
+  hostDetail: HostSummary;
+}
+
+export interface HostPage {
+  host: HostSummary;
+  events: EventSummary[];
+}

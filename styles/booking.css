@@ -1,0 +1,52 @@
+/* Phase 3: booking errors, checkout, tickets on My bookings. */
+.book-error { background: rgba(225, 29, 72, .12); border: 1px solid rgba(225, 29, 72, .45); color: var(--ink); border-radius: 10px; padding: 9px 12px; font-size: 13px; margin: 10px 0; }
+.linkbtn { background: none; border: 0; padding: 8px 0; margin: 6px auto 0; display: block; color: var(--muted); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.linkbtn:hover { color: var(--brand-text); }
+
+/* checkout */
+.checkout { padding: 28px 16px 48px; }
+.checkout h1 { font-size: 28px; margin: 0 0 18px; }
+.co-grid { display: grid; gap: 18px; grid-template-columns: 1fr; align-items: start; }
+@media (min-width: 860px) { .co-grid { grid-template-columns: 1.2fr 1fr; } }
+.co-card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; }
+.co-card h2 { font-size: 20px; margin: 0 0 6px; }
+.co-card .kicker { margin-bottom: 10px; }
+.co-when { font-weight: 700; margin: 4px 0; }
+.co-sum { border-top: 5px solid var(--pri); }
+.co-lines { margin: 12px 0 16px; display: grid; gap: 8px; }
+.co-lines div { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+.co-lines dt small { color: var(--muted); }
+.co-lines dd { margin: 0; font-weight: 600; white-space: nowrap; }
+.co-total { border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 4px; font-size: 18px !important; }
+.co-total dt, .co-total dd { font-weight: 800; }
+.co-note { margin: 12px 0 4px; }
+.co-fine { font-size: 12px; color: var(--muted); margin: 12px 0 0; text-align: center; }
+.co-fine a { text-decoration: underline; }
+.hold-timer { background: var(--surface2); border-radius: 10px; padding: 9px 12px; font-size: 14px; margin: 8px 0 0; }
+.hold-timer b { font-variant-numeric: tabular-nums; font-size: 16px; }
+.hold-timer.low { background: rgba(225, 29, 72, .14); }
+
+/* My bookings */
+.booked-banner { background: rgba(34, 197, 94, .14); border: 1px solid rgba(34, 197, 94, .5); border-radius: 10px; padding: 12px 14px; margin: 0 0 18px; }
+.bk-sec { margin: 0 0 26px; }
+.bk-sec h2 { font-size: 19px; margin: 0 0 12px; }
+.tickets { display: grid; gap: 14px; }
+.ticket { display: grid; grid-template-columns: 1fr 120px; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.ticket.fresh { outline: 2px solid var(--pri); }
+.tk-main { padding: 16px 18px; min-width: 0; }
+.tk-main .kicker { margin-bottom: 8px; }
+.tk-main h3 { margin: 0 0 2px; font-size: 18px; }
+.tk-main p { margin: 4px 0; font-size: 14px; }
+.tk-where { font-weight: 600; }
+.tk-items { color: var(--muted); }
+.tk-stub { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #fff; padding: 12px 8px; text-align: center; border-left: 2px dashed rgba(255, 255, 255, .55); }
+.tk-stub::before, .tk-stub::after { content: ""; position: absolute; left: -9px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); }
+.tk-stub::before { top: -8px; } .tk-stub::after { bottom: -8px; }
+.tk-stub b { font-size: 22px; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+.tk-stub small { font-size: 11px; opacity: .9; text-transform: uppercase; letter-spacing: .08em; }
+.bk-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.bk-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--surface); border-radius: 10px; padding: 12px 14px; box-shadow: var(--shadow); }
+.bk-row span:first-child { display: grid; }
+.bk-row small { color: var(--muted); }
+.bk-state { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.bk-state.refunded { color: var(--ok); }

@@ -1,0 +1,42 @@
+/* Tickkut colours. Red = actions and links, yellow = main buttons, maroon = header. Dark mode follows the phone. */
+:root {
+  --bg: #fff7ef;
+  --surface: #fff;
+  --surface2: #ffeadb;
+  --ink: #2b0d12;
+  --muted: #85605f;
+  --line: #f2dbcf;
+  --pri: #ffc21a;
+  --pri-ink: #2b0d12;
+  --brand: #e11d48;
+  --brand-ink: #fff;
+  --brand-text: #c8102e;
+  --ok: #15803d;
+  --warn: #b45309;
+  --bad: #dc2626;
+  --head: #3b0a14;
+  --radius: 12px;
+  --shadow: 0 6px 24px rgba(120, 20, 30, 0.1);
+  --font-head: var(--font-jakarta), "Segoe UI", system-ui, sans-serif;
+  --font-logo: var(--font-bricolage), var(--font-jakarta), sans-serif;
+  --font-body: var(--font-jakarta), "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a090c;
+    --surface: #2a1115;
+    --surface2: #3b1a20;
+    --ink: #fff1ee;
+    --muted: #d4a9ae;
+    --line: #51262d;
+    --head: #12050a;
+    --brand: #f0364f;
+    --brand-text: #ff8d9a;
+    --ok: #4ade80;
+    --warn: #fbbf24;
+    --bad: #f87171;
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+    color-scheme: dark;
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "tickkut-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tickkut: book workshops and local events. Next.js + Supabase, built for Vercel.",
+  "scripts": {
+    "dev": "next dev --port 5500",
+    "build": "next build",
+    "start": "next start --port 5500",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/"
+  },
+  "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.120.0",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3"
+  }
+}

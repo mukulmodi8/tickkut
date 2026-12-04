@@ -1,0 +1,27 @@
+/* Effects. Each one is optional and respects "reduce motion". */
+
+/* 1. Glare sweep across posters on hover: mouse devices only */
+.glare { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .glare { display: block; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0;
+    background: linear-gradient(115deg, transparent 0%, transparent 40%, rgba(255,255,255,.34) 50%, transparent 60%, transparent 100%);
+    background-size: 250% 250%; background-position: 120% 0; transition: background-position 0s, opacity .2s; }
+  .card:hover .glare, .card:focus-visible .glare { opacity: 1; background-position: -30% 0; transition: background-position .75s ease, opacity .2s; }
+}
+
+/* 2. Rotating "Book now:" line under the events heading */
+.rot { margin: 0 0 6px; font-size: clamp(16px, 4.2vw, 21px); font-weight: 700; font-family: var(--font-head); display: flex; align-items: center; gap: .4em; min-height: 1.9em; }
+.rot > span:first-child { color: var(--muted); font-weight: 600; flex: none; }
+.rot-box { display: inline-flex; overflow: hidden; max-width: 100%; background: var(--pri); color: var(--pri-ink); border-radius: 9px; padding: .12em .5em; white-space: nowrap; transition: width .35s cubic-bezier(.3,1.3,.5,1); }
+.rot-box:hover { filter: brightness(1.06); }
+.rot-word { display: inline-flex; }
+.rot-word span { display: inline-block; white-space: pre; }
+.rot-word.in span { animation: rotIn .45s cubic-bezier(.2,1.4,.4,1) both; }
+.rot-word.out span { animation: rotOut .25s ease-in both; }
+@keyframes rotIn { from { transform: translateY(110%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rotOut { to { transform: translateY(-110%); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .rot-word.in span, .rot-word.out span { animation: none; }
+  .glare { display: none !important; }
+}

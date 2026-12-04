@@ -1,0 +1,57 @@
+"use client";
+import { useState } from "react";
+import type { GuestQuestion } from "@/lib/types";
+
+const OTHER = "Other";
+
+function PickOne({ q }: { q: GuestQuestion }) {
+  const [picked, setPicked] = useState("");
+  const id = `gq-${q.id}`;
+  const opts = q.kind === "yes_no" ? ["Yes", "No"] : [...(q.choices ?? []), ...(q.other ? [OTHER] : [])];
+  return (
+    <div className="gq-row" role="radiogroup" aria-labelledby={`${id}-l`}>
+      <span id={`${id}-l`} className="gq-label">{q.label}{!q.required && <small> (optional)</small>}</span>
+      <div className="gq-opts">
+        {opts.map((o) => (
+          <label key={o}><input type="radio" name={id} value={o} required={q.required} onChange={() => setPicked(o)} /> {o}</label>
+        ))}
+      </div>
+      {q.other && picked === OTHER && (
+        <input className="gq-other" name={`${id}-other`} type="text" maxLength={60} required={q.required}
+          placeholder="Type your answer" aria-label={`${q.label}: other`} autoFocus />
+      )}
+    </div>
+  );
+}
+
+/** The host's optional questions, shown in the booking box only when the host added some.
+ *  Questions first, then any rules the guest must agree to.
+ *  Field names: gq-<id> (and gq-<id>-other for "Other"); lib/actions/booking.ts reads them and the database checks them. */
+export default function GuestQuestions({ questions, host }: { questions: GuestQuestion[]; host: string }) {
+  if (!questions.length) return null;
+  const asks = questions.filter((q) => q.kind !== "agree");
+  const rules = questions.filter((q) => q.kind === "agree");
+  return (
+    <fieldset className="gq">
+      <legend>{asks.length ? "A few questions from the host" : "Before you book"}</legend>
+      {asks.map((q) => {
+        if (q.kind === "yes_no" || q.kind === "choice") return <PickOne key={q.id} q={q} />;
+        const id = `gq-${q.id}`;
+        return (
+          <label className="gq-row" key={q.id} htmlFor={id}>
+            <span className="gq-label">{q.label}{!q.required && <small> (optional)</small>}</span>
+            <input id={id} name={id} type={q.kind === "number" ? "number" : "text"} inputMode={q.kind === "number" ? "numeric" : undefined}
+              min={q.kind === "number" ? 1 : undefined} maxLength={q.kind === "text" ? 80 : undefined} required={q.required} />
+          </label>
+        );
+      })}
+      {rules.map((q) => (
+        <label className="gq-agree" key={q.id}>
+          <input type="checkbox" name={`gq-${q.id}`} required /> <span>{q.label}</span>
+          <input type="hidden" name={`kind-${q.id}`} value="agree" />
+        </label>
+      ))}
+      {asks.length > 0 && <p className="gq-note">Your answers go only to {host}, and are deleted 90 days after the event.</p>}
+    </fieldset>
+  );
+}

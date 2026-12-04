@@ -1,0 +1,57 @@
+"use server";
+import { redirect } from "next/navigation";
+import { safeNext } from "@/lib/auth";
+import { SITE } from "@/lib/site";
+import { supabaseServer } from "@/lib/supabase/server";
+
+export type BookState = { error?: string };
+
+const MESSAGES: Record<string, string> = {
+  sold_out: "Sorry, there are not enough spots left on this date. Try fewer tickets or another date.",
+  answer_required: "Please answer the host's required questions and tick the box at the end.",
+  answer_invalid: "One of your answers did not look right. Please check them and try again.",
+  invite_code_wrong: "That invite code is not right. Check it with the host, or leave it empty if you were not given one.",
+  approval_required: "This event needs the host's approval before you can book.",
+  bad_quantity: "Please choose how many tickets you want.",
+  session_closed: "This date is no longer open for booking. Please pick another date.",
+  not_on_sale: "This event is not open for booking right now.",
+};
+
+/** Collects the booking box (date, tickets, answers, invite code) and starts the booking.
+ *  Free: confirmed at once. Paid: the seats are held and the guest goes to checkout. */
+export async function startBooking(_prev: BookState, form: FormData): Promise<BookState> {
+  const back = safeNext(String(form.get("back") ?? ""), "/");
+  const supabase = await supabaseServer();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect(`/signin?next=${encodeURIComponent(back)}`);
+
+  let items: unknown;
+  try { items = JSON.parse(String(form.get("items") ?? "[]")); } catch { return { error: MESSAGES.bad_quantity }; }
+
+  // Answers: radio/text fields are named gq-<id>; "Other" adds gq-<id>-other; rule ticks send "on".
+  const answers: Record<string, string | boolean> = {};
+  for (const [key, raw] of form.entries()) {
+    if (!key.startsWith("gq-") || key.endsWith("-other") || typeof raw !== "string") continue;
+    const id = key.slice(3);
+    const kind = String(form.get(`kind-${id}`) ?? "");
+    if (kind === "agree") { answers[id] = raw === "on"; continue; }
+    answers[id] = raw === "Other" ? `Other: ${String(form.get(`${key}-other`) ?? "").trim()}` : raw.trim();
+  }
+
+  const { data, error } = await supabase.rpc("start_booking", {
+    p_session: String(form.get("session") ?? ""), p_items: items, p_answers: answers,
+    p_invite: String(form.get("invite") ?? "").trim() || null, p_terms_version: SITE.termsVersion,
+  });
+  if (error) {
+    const code = Object.keys(MESSAGES).find((k) => error.message.includes(k));
+    return { error: code ? MESSAGES[code] : "Something went wrong. Please try again." };
+  }
+  redirect(`/checkout/${data as string}`);
+}
+
+/** Leaves checkout: the unpaid booking is cancelled and its seats go back on sale. */
+export async function cancelBooking(form: FormData) {
+  const supabase = await supabaseServer();
+  await supabase.rpc("cancel_booking", { p_booking: String(form.get("booking") ?? "") });
+  redirect(safeNext(String(form.get("back") ?? ""), "/bookings"));
+}

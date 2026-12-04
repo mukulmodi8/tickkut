@@ -1,0 +1,54 @@
+# Switching on the database and sign-in (Supabase)
+
+Only you can do these steps (they need your own accounts). They are free to start.
+Do them in order. Each takes a few minutes. Never paste keys or passwords into a chat.
+
+## 1. Create the project
+
+1. Go to supabase.com and sign up (Continue with GitHub or email).
+2. **New project**: name `tickkut`, region **Mumbai (ap-south-1)**.
+3. It asks for a **database password**: let it generate one and save it in your password manager. You will rarely need it.
+
+## 2. Create the tables
+
+In the project, open **SQL Editor → New query**, then for each file below: open it in this folder, copy everything, paste, press **Run**.
+
+1. `supabase/migrations/20261204000000_init.sql` (all the tables and security rules). It should say "Success".
+2. Run `supabase/cron.sql` (switches on pg_cron and schedules the nightly clean-up of old personal data).
+3. Optional, to try the site with the sample events: run `supabase/sample-data.sql`.
+   Before launch run `supabase/remove-sample-data.sql` to take them out again.
+
+## 3. Sign-in settings (Authentication menu)
+
+**URL Configuration**
+- Site URL: `http://localhost:5500` for now (change to `https://tickkut.com` at launch).
+- Redirect URLs: add `http://localhost:5500/auth/callback` and `https://tickkut.com/auth/callback`.
+
+**Email code** (on by default)
+- **Emails → Templates → Magic Link**: make sure the email shows the code. Replace the body with, for example:
+  `Your Tickkut code is {{ .Token }}. It expires in 1 hour. If you did not ask for it, ignore this email.`
+- Supabase's built-in email only sends a few emails per hour (fine for testing). Before launch, set up your own sender under **Emails → SMTP** (e.g. Brevo or Resend, both have free plans).
+
+**Continue with Google**
+1. In Google Cloud Console (console.cloud.google.com): create a project, then **APIs & Services → OAuth consent screen** (External, app name Tickkut, your support email).
+2. **Credentials → Create credentials → OAuth client ID → Web application**. Under "Authorized redirect URIs" add the callback URL Supabase shows you on its Google provider page (it looks like `https://<your-project>.supabase.co/auth/v1/callback`).
+3. Copy the **Client ID** and **Client secret** into Supabase → **Authentication → Providers → Google**, and switch it on.
+
+**Mobile number + code (SMS)**: this one costs money per SMS.
+- Supabase → **Providers → Phone**: pick an SMS provider (Twilio Verify is the simplest to start with) and paste that provider's keys there.
+- SMS to Indian numbers needs DLT registration of your sender and message. Your SMS provider walks you through it. Until this is done, guests can still use Google or email.
+
+## 4. Connect this site
+
+1. Supabase → **Project Settings → API** (or **API Keys**): copy the **Project URL** and the **anon / publishable** key. (Never use the `service_role` or secret key here.)
+2. In this folder, copy `.env.example` to a new file `.env.local` and paste the two values after the `=` signs. Save.
+3. Stop and start the site again (`npm run dev`). The footer note about sample events disappears, the menu shows a green **Live** dot, and Sign in works.
+
+On Vercel later: **Project → Settings → Environment Variables**, add the same two names and values.
+
+## If something does not work
+
+Tell Claude what you see on the screen (not the keys). Common ones:
+- "Google sign-in did not finish": the redirect URL in step 3 is missing or has a typo.
+- No email code arrives: check spam, and the Magic Link template has `{{ .Token }}`.
+- "Could not send the code" for phone: the SMS provider is not set up yet.

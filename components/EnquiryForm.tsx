@@ -1,0 +1,32 @@
+"use client";
+import { useActionState } from "react";
+import { submitEnquiry } from "@/lib/actions/enquiry";
+import { ENQUIRY_CONSENT } from "@/lib/site";
+
+/** "List your events in <city>": a short form that goes straight to Tickkut (saved in the database, no email app needed). */
+export default function EnquiryForm({ city }: { city: string }) {
+  const [state, action, pending] = useActionState(submitEnquiry, {});
+  if (state.ok) {
+    return (
+      <p className="booked-banner enq-done" role="status">
+        Thank you! We got your enquiry for <b>{city}</b> and will get back to you soon.
+      </p>
+    );
+  }
+  return (
+    <form className="enq" action={action}>
+      <input type="hidden" name="city" value={city} />
+      <input className="enq-trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+      <label className="field">Your name<input name="name" required minLength={2} maxLength={60} autoComplete="name" /></label>
+      <label className="field">What do you host?<input name="what" required minLength={2} maxLength={120} placeholder="e.g. pottery workshops, open mics" /></label>
+      <div className="enq-two">
+        <label className="field">Mobile number<input name="phone" type="tel" inputMode="numeric" maxLength={14} placeholder="10 digits" autoComplete="tel-national" /></label>
+        <label className="field">or Email<input name="email" type="email" maxLength={120} autoComplete="email" /></label>
+      </div>
+      <label className="field">Anything else? <small className="muted">(optional)</small><textarea name="message" rows={2} maxLength={500} /></label>
+      {state.error && <p className="book-error" role="alert">{state.error}</p>}
+      <button type="submit" className="btn block" disabled={pending}>{pending ? "Sending…" : "Send enquiry"}</button>
+      <p className="enq-note">{ENQUIRY_CONSENT}</p>
+    </form>
+  );
+}

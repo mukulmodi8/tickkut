@@ -1,0 +1,701 @@
+{
+  "_about": "Local sample data for development only. Read by lib/data/seed-source.ts when Supabase is not configured and NODE_ENV is development. Session days are counted from today. Never shipped as part of the app.",
+  "hosts": [
+    {
+      "slug": "mitti-studio",
+      "name": "Mitti Studio",
+      "city": "Jabalpur",
+      "verified": true,
+      "about": "A small pottery and clay studio in Napier Town. We teach wheel-throwing and hand-building to complete beginners.",
+      "rating": {
+        "avg": 4.8,
+        "count": 37
+      },
+      "eventsHosted": 22,
+      "colors": [
+        "#e11d48",
+        "#f97316"
+      ]
+    },
+    {
+      "slug": "chai-and-verse",
+      "name": "Chai & Verse",
+      "city": "Jabalpur",
+      "verified": true,
+      "about": "Spoken word evenings in Hindi, Urdu and English, with chai on the house.",
+      "rating": {
+        "avg": 4.7,
+        "count": 19
+      },
+      "eventsHosted": 11,
+      "colors": [
+        "#7c3aed",
+        "#e11d48"
+      ]
+    },
+    {
+      "slug": "narmada-walks",
+      "name": "Narmada Heritage Walks",
+      "city": "Jabalpur",
+      "verified": true,
+      "about": "Morning walks through old Jabalpur: forts, ghats, markets and the stories behind them.",
+      "rating": {
+        "avg": 4.9,
+        "count": 52
+      },
+      "eventsHosted": 30,
+      "colors": [
+        "#0f766e",
+        "#ca8a04"
+      ]
+    },
+    {
+      "slug": "dice-den",
+      "name": "Dice Den",
+      "city": "Jabalpur",
+      "verified": false,
+      "about": "Board game nights for new and seasoned players. We bring 80+ games and teach every one.",
+      "eventsHosted": 2,
+      "colors": [
+        "#1d4ed8",
+        "#ffc21a"
+      ]
+    },
+    {
+      "slug": "lens-club",
+      "name": "Lens Club Jabalpur",
+      "city": "Jabalpur",
+      "verified": true,
+      "about": "Photo walks and phone photography classes led by working photographers.",
+      "rating": {
+        "avg": 4.6,
+        "count": 14
+      },
+      "eventsHosted": 9,
+      "colors": [
+        "#be123c",
+        "#3b0a14"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "ev-pottery",
+      "guestQuestions": [
+        {
+          "id": "q1",
+          "label": "Have you worked on a pottery wheel before?",
+          "kind": "yes_no",
+          "required": true
+        }
+      ],
+      "code": "k7m2qp9a",
+      "slug": "wheel-pottery-for-beginners",
+      "host": "mitti-studio",
+      "title": "Wheel Pottery for Beginners",
+      "tagline": "Get your hands muddy, take home a bowl.",
+      "kind": "workshop",
+      "category": "Art & Craft",
+      "area": "Napier Town",
+      "status": "published",
+      "privacy": "public",
+      "colors": [
+        "#9f1239",
+        "#f97316",
+        "#ffd84d"
+      ],
+      "durationMin": 150,
+      "language": "Hindi / English",
+      "ageLimit": "12+",
+      "venueName": "Mitti Studio, Napier Town",
+      "venueIsPrivate": false,
+      "maxPerBooking": 4,
+      "about": "Sit at the wheel for the first time. We show you how to centre the clay, open it and pull up walls, then you make two pieces of your own. We glaze and fire your best one and you collect it a week later.",
+      "learn": [
+        "Centring clay on the wheel",
+        "Opening and pulling walls",
+        "Trimming and finishing",
+        "Glaze colours"
+      ],
+      "included": [
+        "All clay and tools",
+        "One fired piece to keep",
+        "Apron",
+        "Chai and biscuits"
+      ],
+      "tiers": [
+        {
+          "id": "t1",
+          "name": "Single seat",
+          "price": 1499,
+          "note": "One wheel, one person"
+        },
+        {
+          "id": "t2",
+          "name": "Pair at one wheel",
+          "price": 2499,
+          "note": "Two people share a wheel"
+        }
+      ],
+      "sessions": [
+        {
+          "day": 2,
+          "time": "11:00",
+          "capacity": 12,
+          "sold": 9
+        },
+        {
+          "day": 2,
+          "time": "16:00",
+          "capacity": 12,
+          "sold": 3
+        },
+        {
+          "day": 9,
+          "time": "11:00",
+          "capacity": 12,
+          "sold": 0
+        }
+      ]
+    },
+    {
+      "id": "ev-poetry",
+      "code": "p4x8vt2c",
+      "slug": "poetry-and-chai-slam",
+      "host": "chai-and-verse",
+      "title": "Poetry & Chai Slam",
+      "tagline": "Words, warm chai, open hearts.",
+      "kind": "event",
+      "category": "Music & Open Mic",
+      "area": "Wright Town",
+      "status": "published",
+      "privacy": "public",
+      "colors": [
+        "#4c1d95",
+        "#e11d48",
+        "#ffc21a"
+      ],
+      "durationMin": 120,
+      "language": "Hindi / Urdu / English",
+      "ageLimit": "14+",
+      "venueName": "The Courtyard Cafe, Wright Town",
+      "venueIsPrivate": false,
+      "maxPerBooking": 6,
+      "about": "An evening of spoken word in three languages. Listen, or put your name down to read your own piece. Chai on the house.",
+      "learn": [
+        "Featured poets",
+        "Open slam round",
+        "Three languages",
+        "Chai included"
+      ],
+      "included": [
+        "A cup of chai",
+        "Open seating",
+        "Poetry zine for performers"
+      ],
+      "tiers": [
+        {
+          "id": "t1",
+          "name": "Listener",
+          "price": 199,
+          "note": "Entry with a cup of chai"
+        },
+        {
+          "id": "t2",
+          "name": "Perform",
+          "price": 99,
+          "note": "Sign up to read a piece"
+        }
+      ],
+      "sessions": [
+        {
+          "day": 0,
+          "time": "18:30",
+          "capacity": 70,
+          "sold": 61
+        },
+        {
+          "day": 7,
+          "time": "18:30",
+          "capacity": 70,
+          "sold": 12
+        }
+      ]
+    },
+    {
+      "id": "ev-fort",
+      "code": "h2w9rm5d",
+      "slug": "madan-mahal-fort-sunrise-walk",
+      "host": "narmada-walks",
+      "title": "Madan Mahal Fort Sunrise Walk",
+      "tagline": "Climb to a 1,000-year-old fort before the city wakes.",
+      "kind": "event",
+      "category": "Heritage Walks",
+      "area": "Madan Mahal",
+      "status": "published",
+      "privacy": "public",
+      "colors": [
+        "#134e4a",
+        "#ca8a04",
+        "#fde68a"
+      ],
+      "durationMin": 180,
+      "language": "Hindi",
+      "ageLimit": "10+",
+      "venueName": "Meet at Madan Mahal hill gate",
+      "venueIsPrivate": false,
+      "maxPerBooking": 6,
+      "about": "A slow climb to Madan Mahal fort at first light, with stories of the Gond kings, the balancing rock on the way down, and poha at a 60-year-old stall to finish.",
+      "learn": [
+        "Gond history",
+        "Balancing Rock",
+        "Old city lanes",
+        "Breakfast stop"
+      ],
+      "included": [
+        "Guide",
+        "Water",
+        "Poha and chai"
+      ],
+      "tiers": [
+        {
+          "id": "t1",
+          "name": "Walker",
+          "price": 349
+        }
+      ],
+      "sessions": [
+        {
+          "day": 1,
+          "time": "05:45",
+          "capacity": 25,
+          "sold": 18
+        },
+        {
+          "day": 8,
+          "time": "05:45",
+          "capacity": 25,
+          "sold": 4
+        }
+      ]
+    },
+    {
+      "id": "ev-games",
+      "code": "g5n3ks8b",
+      "slug": "board-game-night",
+      "host": "dice-den",
+      "title": "Board Game Night",
+      "tagline": "80+ games, we teach every one.",
+      "kind": "event",
+      "category": "Board Games",
+      "area": "Vijay Nagar",
+      "status": "published",
+      "privacy": "public",
+      "colors": [
+        "#1e3a8a",
+        "#2563eb",
+        "#ffc21a"
+      ],
+      "durationMin": 210,
+      "language": "Hindi / English",
+      "ageLimit": "13+",
+      "venueName": "Dice Den, Vijay Nagar",
+      "venueIsPrivate": false,
+      "maxPerBooking": 8,
+      "about": "Come alone or bring friends. We seat you at a table, teach a game in five minutes and swap tables through the night.",
+      "learn": [
+        "Party games",
+        "Strategy games",
+        "Meet new people",
+        "Prizes for winners"
+      ],
+      "included": [
+        "Entry",
+        "Game guide at every table",
+        "One drink"
+      ],
+      "tiers": [
+        {
+          "id": "t1",
+          "name": "Entry",
+          "price": 299
+        }
+      ],
+      "sessions": [
+        {
+          "day": 3,
+          "time": "19:00",
+          "capacity": 40,
+          "sold": 40
+        },
+        {
+          "day": 10,
+          "time": "19:00",
+          "capacity": 40,
+          "sold": 15
+        }
+      ]
+    },
+    {
+      "id": "ev-phone",
+      "code": "f8c2ld6e",
+      "slug": "phone-photography-masterclass",
+      "host": "lens-club",
+      "title": "Phone Photography Masterclass",
+      "tagline": "Better photos with the phone in your pocket.",
+      "kind": "workshop",
+      "category": "Photography",
+      "area": "Sadar",
+      "status": "published",
+      "privacy": "public",
+      "colors": [
+        "#3b0a14",
+        "#be123c",
+        "#fb7185"
+      ],
+      "durationMin": 180,
+      "language": "Hindi / English",
+      "ageLimit": "All ages",
+      "venueName": "Lens Club studio, Sadar",
+      "venueIsPrivate": false,
+      "maxPerBooking": 4,
+      "about": "Light, framing and editing for phone cameras, then a short walk around Sadar to practise. Bring a charged phone.",
+      "learn": [
+        "Light and framing",
+        "Portrait mode done right",
+        "Night shots",
+        "Editing in free apps"
+      ],
+      "included": [
+        "Class and walk",
+        "Preset pack",
+        "Certificate"
+      ],
+      "tiers": [
+        {
+          "id": "t1",
+          "name": "Standard",
+          "price": 799
+        },
+        {
+          "id": "t2",
+          "name": "With 1:1 review",
+          "price": 1199,
+          "note": "15-minute review of your photos"
+        }
+      ],
+      "sessions": [
+        {
+          "day": 5,
+          "time": "15:00",
+          "capacity": 20,
+          "sold": 6
+        }
+      ]
+    },
+    {
+      "id": "ev-resume",
+      "code": "r3t7yb4f",
+      "slug": "resume-and-interview-clinic",
+      "host": "lens-club",
+      "title": "Free Resume Clinic",
+      "tagline": "Bring your CV, leave with a better one.",
+      "kind": "workshop",
+      "category": "Career",
+      "area": "Wright Town",
+      "status": "published",
+      "privacy": "public",
+      "colors": [
+        "#78350f",
+        "#d97706",
+        "#fef3c7"
+      ],
+      "durationMin": 90,
+      "language": "English",
+      "ageLimit": "16+",
+      "venueName": "Community hall, Wright Town",
+      "venueIsPrivate": false,
+      "maxPerBooking": 1,
+      "about": "Volunteers from local companies review your resume line by line and run a short mock interview.",
+      "learn": [
+        "Resume structure",
+        "Writing results, not duties",
+        "Mock interview"
+      ],
+      "included": [
+        "Printed feedback sheet"
+      ],
+      "tiers": [
+        {
+          "id": "t1",
+          "name": "Free seat",
+          "price": 0
+        }
+      ],
+      "sessions": [
+        {
+          "day": 4,
+          "time": "10:30",
+          "capacity": 30,
+          "sold": 22
+        }
+      ]
+    },
+    {
+      "id": "ev-house",
+      "guestQuestions": [
+        {
+          "id": "q1",
+          "label": "Your Instagram ID",
+          "kind": "text",
+          "required": false
+        },
+        {
+          "id": "q2",
+          "label": "Your age",
+          "kind": "number",
+          "required": true
+        },
+        {
+          "id": "q3",
+          "label": "Veg or non-veg?",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Veg",
+            "Non-veg"
+          ]
+        }
+      ],
+      "code": "x9q4mz7h",
+      "slug": "rooftop-house-party",
+      "host": "chai-and-verse",
+      "title": "Rooftop Music House Party",
+      "tagline": "Invite-only acoustic night on a rooftop.",
+      "kind": "event",
+      "category": "House Party",
+      "area": "Gorakhpur",
+      "status": "published",
+      "privacy": "link_only",
+      "colors": [
+        "#831843",
+        "#db2777",
+        "#ffd84d"
+      ],
+      "durationMin": 180,
+      "language": "Hindi / English",
+      "ageLimit": "18+",
+      "venueName": "A private rooftop in Gorakhpur",
+      "venueIsPrivate": true,
+      "maxPerBooking": 2,
+      "about": "A small acoustic night for friends of the community. Share the link only with people you would invite to your own home. The full address is on your ticket.",
+      "learn": [
+        "Two acoustic sets",
+        "Rooftop view",
+        "Snacks"
+      ],
+      "included": [
+        "Entry",
+        "Snacks"
+      ],
+      "tiers": [
+        {
+          "id": "t1",
+          "name": "Entry",
+          "price": 399
+        }
+      ],
+      "sessions": [
+        {
+          "day": 6,
+          "time": "20:00",
+          "capacity": 30,
+          "sold": 11
+        }
+      ]
+    },
+    {
+      "id": "ev-baking",
+      "code": "b6v2nc3j",
+      "slug": "sourdough-baking-class",
+      "host": "mitti-studio",
+      "title": "Sourdough Baking Class",
+      "tagline": "From starter to crusty loaf.",
+      "kind": "workshop",
+      "category": "Food & Cooking",
+      "area": "Napier Town",
+      "status": "coming_soon",
+      "privacy": "public",
+      "colors": [
+        "#7c2d12",
+        "#ea580c",
+        "#fed7aa"
+      ],
+      "durationMin": 240,
+      "language": "Hindi / English",
+      "ageLimit": "14+",
+      "venueName": "Mitti Studio kitchen",
+      "venueIsPrivate": false,
+      "maxPerBooking": 2,
+      "announceText": "Date announced in January",
+      "about": "Learn to feed a starter, shape and score a loaf. Tap I'm interested and we tell you when the date is out.",
+      "learn": [
+        "Starter care",
+        "Shaping and scoring"
+      ],
+      "included": [
+        "Starter to take home"
+      ],
+      "tiers": [
+        {
+          "id": "t1",
+          "name": "Seat",
+          "price": 1799
+        }
+      ],
+      "sessions": []
+    },
+    {
+      "id": "ev-yoga",
+      "code": "y2k8ws5m",
+      "slug": "sunrise-yoga-by-the-ghat",
+      "host": "narmada-walks",
+      "title": "Sunrise Yoga by the Ghat",
+      "tagline": "Slow flow by the Narmada.",
+      "kind": "workshop",
+      "category": "Wellness",
+      "area": "Gwarighat",
+      "status": "coming_soon",
+      "privacy": "public",
+      "colors": [
+        "#155e75",
+        "#0891b2",
+        "#fef9c3"
+      ],
+      "durationMin": 75,
+      "language": "Hindi",
+      "ageLimit": "All ages",
+      "venueName": "Gwarighat",
+      "venueIsPrivate": false,
+      "maxPerBooking": 4,
+      "announceText": "Dates out soon",
+      "about": "A gentle morning flow on the ghat steps, for every level.",
+      "learn": [
+        "Breathing",
+        "Gentle flow"
+      ],
+      "included": [
+        "Mat on loan"
+      ],
+      "tiers": [
+        {
+          "id": "t1",
+          "name": "Drop-in",
+          "price": 249
+        }
+      ],
+      "sessions": []
+    },
+    {
+      "id": "ev-talk",
+      "code": "t4lk7c1r",
+      "slug": "anonymous-talk-circle",
+      "host": "chai-and-verse",
+      "title": "Anonymous Talk Circle",
+      "tagline": "Share what is on your mind. No names, no judgement.",
+      "kind": "event",
+      "category": "Meetups",
+      "area": "Yadav Colony",
+      "status": "published",
+      "privacy": "public",
+      "colors": [
+        "#1e3a5f",
+        "#3b6ea5",
+        "#ffd84d"
+      ],
+      "durationMin": 120,
+      "language": "Hindi / English",
+      "ageLimit": "18+",
+      "venueName": "Chai & Verse reading room, Yadav Colony",
+      "venueIsPrivate": false,
+      "maxPerBooking": 1,
+      "about": "We all carry things we find hard to say out loud. Write yours down anonymously, then listen to how strangers would handle it. Small group, honest conversations, coffee included.",
+      "learn": [
+        "Hear different perspectives",
+        "Share without revealing who you are",
+        "Meet people over meaningful conversation"
+      ],
+      "included": [
+        "Coffee",
+        "Anonymous problem cards"
+      ],
+      "tiers": [
+        {
+          "id": "t1",
+          "name": "Entry with coffee",
+          "price": 199
+        }
+      ],
+      "sessions": [
+        {
+          "day": 5,
+          "time": "18:00",
+          "capacity": 20,
+          "sold": 7
+        }
+      ],
+      "guestQuestions": [
+        {
+          "id": "q1",
+          "label": "Age group",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "18-25",
+            "26-30",
+            "31 and above"
+          ]
+        },
+        {
+          "id": "q2",
+          "label": "Which area is your problem about?",
+          "kind": "choice",
+          "required": true,
+          "choices": [
+            "Social situations",
+            "Family / personal life",
+            "Self-doubt / overthinking",
+            "Career / education",
+            "Relationships / friendship"
+          ],
+          "other": true
+        },
+        {
+          "id": "q3",
+          "label": "Have you been to one of our events before?",
+          "kind": "yes_no",
+          "required": true
+        },
+        {
+          "id": "q4",
+          "label": "What interests you most?",
+          "kind": "choice",
+          "required": false,
+          "choices": [
+            "Hearing different perspectives",
+            "Sharing without revealing identity",
+            "Helping others find solutions",
+            "Meeting new people"
+          ],
+          "other": true
+        },
+        {
+          "id": "a1",
+          "label": "I will respect everyone's privacy and keep this judgement-free.",
+          "kind": "agree",
+          "required": true
+        }
+      ]
+    }
+  ]
+}

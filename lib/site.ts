@@ -1,0 +1,52 @@
+// Site-wide settings that are not secrets. Change them here, in one place.
+
+export const SITE = {
+  name: "Tickkut",
+  url: "https://tickkut.com",
+  tagline: "Workshops and local events, made easy to find and book.",
+  /** cities open for events; the rest show as coming soon */
+  liveCities: ["Jabalpur"],
+  comingCities: ["Bhopal", "Indore", "Gwalior", "Ujjain"],
+  defaultCity: "Jabalpur",
+  /** rupees per paid ticket, paid by the guest on top of the host's price */
+  bookingFeeRupees: 35,
+  /** Razorpay's fee, taken from the host's share (percent of the ticket price) */
+  gatewayFeePercent: 2.36,
+  /** first N events of each host: Tickkut pays the gateway fee */
+  hostFreeGatewayEvents: 3,
+  payoutDaysAfterEvent: 2,
+  /** minutes an unpaid checkout keeps its seats */
+  holdMinutes: 15,
+  /** unverified hosts: max upcoming events and max paid sales (rupees) */
+  newHostEventLimit: 2,
+  newHostSalesLimitRupees: 10000,
+  /** guests can rate for this many days after the event */
+  ratingDays: 14,
+  /** host score shows once they have this many ratings */
+  ratingMinShow: 3,
+  /** hosts can open their guest list this many days after the event */
+  hostListDays: 14,
+  /** guest names and contacts are removed this many days after the event */
+  personalDataDays: 90,
+  /** interest without the consent tick is deleted this many days after the date is announced */
+  interestKeepDays: 30,
+  /** approval events: guests pay within this many hours of approval or the spot is released */
+  approvalPayHours: 24,
+  /** the "similar events" tick under I'm interested: exact words and version are saved with each record (DPDP consent proof) */
+  interestConsentText: "Also tell me about similar events in my city",
+  interestConsentVersion: "2026-12-04",
+  /** saved with every booking: the attendee terms the guest agreed to (change when the terms change) */
+  termsVersion: "2026-12-04",
+  contactEmail: "", // fill in before launch, e.g. hello@tickkut.com (also switches on "Mail us" for coming-soon cities)
+  grievanceOfficer: "", // name of the grievance officer, before launch
+  policiesUpdated: "December 2026",
+} as const;
+
+export const CITY_COOKIE = "tk_city";
+
+export function isLiveCity(city: string) {
+  return (SITE.liveCities as readonly string[]).includes(city);
+}
+
+/** Shown under the enquiry form and saved with each enquiry (DPDP: what the details are used for). */
+export const ENQUIRY_CONSENT = "We use these details only to reply to you about listing on Tickkut, and delete them after a year.";

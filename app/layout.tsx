@@ -1,0 +1,46 @@
+import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
+import Footer from "@/components/Footer";
+import Header from "@/components/Header";
+import { currentUser } from "@/lib/auth";
+import { currentCity } from "@/lib/city";
+import { getSource } from "@/lib/data";
+import { SITE } from "@/lib/site";
+import "@/styles/tokens.css";
+import "@/styles/base.css";
+import "@/styles/chrome.css";
+import "@/styles/home.css";
+import "@/styles/event.css";
+import "@/styles/fx.css";
+import "@/styles/policy.css";
+import "@/styles/booking.css";
+import "@/styles/auth.css";
+
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], weight: ["600", "800"], variable: "--font-bricolage", display: "swap" });
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-jakarta", display: "swap" });
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE.url),
+  title: { default: "Tickkut – Book workshops, experiences & local events", template: "%s · Tickkut" },
+  description: "Discover and book workshops, experiences and local events near you, or host your own.",
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#3b0a14" },
+    { media: "(prefers-color-scheme: dark)", color: "#12050a" },
+  ],
+};
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const [city, source, me] = await Promise.all([currentCity(), getSource(), currentUser()]);
+  return (
+    <html lang="en" className={`${bricolage.variable} ${jakarta.variable}`}>
+      <body>
+        <Header city={city} live={source.kind === "supabase"} me={me ? { name: me.name || me.email || "Account" } : null} />
+        <main id="main">{children}</main>
+        <Footer devSeed={source.kind === "seed"} />
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,54 @@
+.policy { max-width: 760px; padding-top: 26px; padding-bottom: 20px; }
+.policy h1 { font-size: clamp(28px, 6vw, 38px); margin-bottom: 6px; }
+.policy h2 { font-size: 20px; margin: 26px 0 8px; }
+.policy p, .policy li { color: var(--ink); opacity: .9; }
+.policy ul { padding-left: 20px; margin: 0 0 10px; }
+.policy p a, .policy li a { color: var(--brand-text); text-decoration: underline; }
+.policy-nav { display: flex; gap: 8px; overflow-x: auto; margin: 0 0 18px; padding-bottom: 2px; scrollbar-width: none; }
+
+/* for hosts, sign in */
+.host-page { max-width: 900px; padding-top: 22px; }
+.host-doors { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.host-doors h2, .host-perks h2 { font-size: 20px; margin-bottom: 6px; }
+.host-doors .panel { display: flex; flex-direction: column; align-items: flex-start; }
+.host-doors .panel p { flex: 1; }
+.host-perks { margin-top: 16px; }
+.host-perks ul { margin: 0 0 14px; padding-left: 18px; line-height: 1.8; }
+.host-perks h2 + ul { margin-top: 4px; }
+.cat-note { margin: 0 0 14px; color: var(--ink); }
+.signin-box { display: grid; gap: 12px; }
+.signin-box .notice { margin: 4px 0 0; }
+.signin-alt a { color: var(--brand-text); text-decoration: underline; }
+@media (max-width: 700px) { .host-doors { grid-template-columns: 1fr; } }
+.bookings-empty { padding: 34px 0 10px; }
+.host-perks a { color: var(--brand-text); text-decoration: underline; }
+.signin-box .btn svg { flex: none; }
+.signin-step { display: grid; gap: 12px; }
+.signin-step .muted { margin: 0; }
+.field { display: grid; gap: 6px; font-size: 14px; font-weight: 500; }
+.field input { font-weight: 400; border: 1.5px solid var(--line); border-radius: 10px; padding: 11px 12px; background: var(--surface); font-size: 16px; }
+.field input:focus { outline: none; border-color: var(--brand); }
+.phone-in { display: flex; align-items: center; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); }
+.phone-in:focus-within { border-color: var(--brand); }
+.phone-in b { padding: 0 4px 0 12px; color: var(--muted); font-weight: 500; }
+.phone-in input { border: 0; flex: 1; min-width: 0; padding-left: 4px; }
+.code-in { letter-spacing: .4em; font-size: 20px !important; text-align: center; }
+.linkish { background: none; border: 0; padding: 2px 0; color: var(--brand-text); text-decoration: underline; font-size: 14px; justify-self: start; }
+.form-err { color: var(--bad); font-size: 14px; margin: 0; }
+.signin-box .fine a { color: var(--brand-text); text-decoration: underline; }
+.account { display: grid; gap: 16px; }
+.account h2 { font-size: 20px; margin-bottom: 8px; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0 0 14px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; overflow-wrap: anywhere; }
+.plain { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.plain li { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
+.plain a { color: var(--brand-text); text-decoration: underline; }
+.field select, .field textarea { font: inherit; font-weight: 400; border: 1.5px solid var(--line); border-radius: 10px; padding: 11px 12px; background: var(--surface); color: var(--ink); }
+.field textarea { resize: vertical; }
+.field select:focus, .field textarea:focus { outline: none; border-color: var(--brand); }
+.consent-row { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; }
+.consent-row input { margin-top: 3px; accent-color: var(--brand); }
+.consent-row a { color: var(--brand-text); text-decoration: underline; }
+.panel.dim { opacity: .6; }
+.host-form { max-width: 480px; }

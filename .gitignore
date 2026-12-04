@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+# secrets: never commit these
+.env
+.env.*
+!.env.example
+.envrc
+screenshots/
