@@ -6,9 +6,9 @@ const LINKS = [
   ["/", "Explore"],
   ["/workshops", "Workshops"],
   ["/local-events", "Local events"],
-  ["/for-hosts", "For hosts"],
   ["/bookings", "My bookings"],
 ] as const;
+// "For hosts" is not a guest tab (it read as a step guests must take): hosts find it on the home banner and in the footer.
 
 /** Section links. "Live" shows when the site reads the real database (spots and new events update from it). */
 export default function SubNav({ live }: { live: boolean }) {

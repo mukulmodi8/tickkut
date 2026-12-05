@@ -22,7 +22,7 @@
 .auth-stub span { display: grid; line-height: 1.15; }
 .auth-stub b { font-size: 13px; letter-spacing: .14em; color: #c8102e; }
 .auth-stub small { font-family: var(--font-logo); font-size: 15px; font-weight: 700; }
-.auth-stub small em { font-style: normal; color: #e9a400; }
+.auth-stub small em { font-style: normal; color: inherit; }
 .auth-stub i { width: 0; align-self: stretch; border-left: 2px dashed #e5cfc4; }
 .auth-stub code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; letter-spacing: .08em; font-weight: 700; }
 
