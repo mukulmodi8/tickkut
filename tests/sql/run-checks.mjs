@@ -10,7 +10,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const mig = path.join(here, "..", "..", "supabase", "migrations");
 const files = [path.join(here, "00-supabase-stub.sql"),
   ...readdirSync(mig).filter((f) => f.endsWith(".sql")).sort().map((f) => path.join(mig, f)),
-  path.join(here, "90-rules-check.sql"), path.join(here, "91-bookings-check.sql"), path.join(here, "92-enquiries-check.sql"), path.join(here, "93-host-tools-check.sql"), path.join(here, "94-audit-fixes-check.sql"),
+  path.join(here, "90-rules-check.sql"), path.join(here, "91-bookings-check.sql"), path.join(here, "92-enquiries-check.sql"), path.join(here, "93-host-tools-check.sql"), path.join(here, "94-audit-fixes-check.sql"), path.join(here, "97-payments-check.sql"),
   // the sample data you can paste into Supabase must load, show up, and remove cleanly
   path.join(mig, "..", "sample-data.sql"), path.join(here, "95-sample-data-check.sql"),
   // run it a second time: it must clear its own earlier rows instead of failing on duplicates

@@ -31,7 +31,7 @@ function Ticket({ b, fresh }: { b: MyBooking; fresh: boolean }) {
 }
 
 function Row({ b }: { b: MyBooking }) {
-  const label = { awaiting_payment: "Waiting for payment", expired: "Time ran out", cancelled: "Cancelled", refunded: "Refunded", confirmed: "Attended" }[b.state];
+  const label = { awaiting_payment: "Waiting for payment", expired: "Time ran out", cancelled: "Cancelled", refunded: "Refunded", refund_due: "Refund on its way", confirmed: "Attended" }[b.state];
   return (
     <li className="bk-row">
       <span><b>{b.event.title}</b><small>{longDate(b.startsAt)} · {time(b.startsAt)}</small></span>

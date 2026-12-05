@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import HoldTimer from "@/components/booking/HoldTimer";
+import PayButton from "@/components/booking/PayButton";
 import { cancelBooking } from "@/lib/actions/booking";
 import { currentUser } from "@/lib/auth";
 import { myBooking } from "@/lib/bookings";
@@ -46,8 +47,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
           {b.state === "awaiting_payment" ? (
             <>
-              <button type="button" className="btn block" disabled>Pay {inr(b.totalPaise)}</button>
-              <p className="notice co-note">Online payment (UPI, card, netbanking) is being switched on. Your spots stay held until the timer runs out.</p>
+              <PayButton bookingId={b.id} label={`Pay ${inr(b.totalPaise)}`} />
+              <p className="notice co-note">Pay with UPI, card or netbanking in Razorpay&apos;s secure window. Your spots stay held until the timer runs out.</p>
               <form action={cancelBooking}>
                 <input type="hidden" name="booking" value={b.id} />
                 <input type="hidden" name="back" value={b.eventPath} />
@@ -57,7 +58,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           ) : (
             <>
               <p className="notice co-note">
-                {b.state === "expired" ? "The time to pay ran out, so your spots were released." : "This checkout was cancelled."} Nothing was charged.
+                {b.state === "refund_due"
+                  ? "Your payment came in after your spots were released and the date filled up, so we could not book you. You get a full refund."
+                  : <>{b.state === "expired" ? "The time to pay ran out, so your spots were released." : "This checkout was cancelled."} Nothing was charged.</>}
               </p>
               <Link className="btn block" href={b.eventPath}>Book again</Link>
             </>

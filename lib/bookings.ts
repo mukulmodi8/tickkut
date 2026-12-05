@@ -1,7 +1,8 @@
 // The signed-in guest's bookings, read through the my_bookings() database function (it only ever returns your own).
 import { supabaseServer } from "@/lib/supabase/server";
 
-export type BookingState = "confirmed" | "awaiting_payment" | "expired" | "cancelled" | "refunded";
+/** refund_due: paid, but the seats were gone when the payment arrived (the owner refunds it) */
+export type BookingState = "confirmed" | "awaiting_payment" | "expired" | "cancelled" | "refunded" | "refund_due";
 
 export interface MyBooking {
   id: string;

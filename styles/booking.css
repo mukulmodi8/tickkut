@@ -50,3 +50,4 @@
 .bk-row small { color: var(--muted); }
 .bk-state { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
 .bk-state.refunded { color: var(--ok); }
+.bk-state.refund_due { color: var(--warn); }
