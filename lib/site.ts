@@ -1,4 +1,6 @@
-// Site-wide settings that are not secrets. Change them here, in one place.
+// Site-wide settings that are not secrets.
+// The fee, limits and day counts below are also in the database (app_settings), which is what actually charges and
+// enforces them. Change both together; tests/settings-match.test.mjs fails if they drift apart.
 
 export const SITE = {
   name: "Tickkut",

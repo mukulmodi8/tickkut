@@ -157,17 +157,20 @@ do $$ begin
 end $$;
 
 do $$ begin
+  update public.hosts set status = 'approved' where profile_id = auth.uid();
+  raise exception 'FAIL host approved themselves';
+exception when insufficient_privilege then raise notice 'PASS hosts cannot verify themselves';
+end $$;
+
+-- hosts change events only through save_event() (checked in 93); the rules below are checked on the tables directly
+reset role;
+
+do $$ begin
   update public.events set status = 'published' where id = 'eeeeeeee-0000-0000-0000-000000000003';
   raise exception 'FAIL new host published a 3rd upcoming event';
 exception when raise_exception then
   if sqlerrm <> 'new_host_limit' then raise; end if;
   raise notice 'PASS new-host event limit';
-end $$;
-
-do $$ begin
-  update public.hosts set status = 'approved' where profile_id = auth.uid();
-  raise exception 'FAIL host approved themselves';
-exception when insufficient_privilege then raise notice 'PASS hosts cannot verify themselves';
 end $$;
 
 -- optional host questions: off by default, at most 5, no sensitive questions

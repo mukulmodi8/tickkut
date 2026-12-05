@@ -13,6 +13,7 @@ const MESSAGES: Record<string, string> = {
   invite_code_wrong: "That invite code is not right. Check it with the host, or leave it empty if you were not given one.",
   approval_required: "This event needs the host's approval before you can book.",
   bad_quantity: "Please choose how many tickets you want.",
+  over_limit: "You already have tickets for this date, and this would go over the most one person can book. Pick fewer tickets.",
   session_closed: "This date is no longer open for booking. Please pick another date.",
   not_on_sale: "This event is not open for booking right now.",
 };

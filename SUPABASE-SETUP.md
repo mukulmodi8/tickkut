@@ -13,7 +13,10 @@ Do them in order. Each takes a few minutes. Never paste keys or passwords into a
 
 In the project, open **SQL Editor → New query**, then for each file below: open it in this folder, copy everything, paste, press **Run**.
 
-1. `supabase/migrations/20261204000000_init.sql` (all the tables and security rules). It should say "Success".
+1. Every file in `supabase/migrations/`, one at a time, oldest first (the names start with the date, so go in name order):
+   `20261204000000_init.sql` (all the tables and security rules), then `20261205000000_guest_questions_more.sql`,
+   `20261205010000_bookings.sql`, `20261205020000_enquiries.sql`, `20261206000000_host_tools.sql` and
+   `20261207000000_audit_fixes.sql`. Each should say "Success". Already set up? Run only the files you have not run yet.
 2. Run `supabase/cron.sql` (switches on pg_cron and schedules the nightly clean-up of old personal data).
 3. Optional, to try the site with the sample events: run `supabase/sample-data.sql`.
    Before launch run `supabase/remove-sample-data.sql` to take them out again.

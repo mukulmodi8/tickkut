@@ -1,0 +1,36 @@
+// The database charges and enforces the numbers in app_settings; the policy pages print them from lib/site.ts.
+// This checks the two agree, so the terms never promise a different fee or limit than the site applies.
+// (It reads the migration defaults. If you change a value in Supabase itself, change lib/site.ts too.)
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const site = readFileSync(new URL("../lib/site.ts", import.meta.url), "utf8");
+const sql = readFileSync(new URL("../supabase/migrations/20261204000000_init.sql", import.meta.url), "utf8");
+
+const fromSite = (name) => Number(site.match(new RegExp(`\\b${name}:\\s*([0-9.]+)`))?.[1]);
+const fromSql = (name) => Number(sql.match(new RegExp(`\\b${name}\\s+[a-z0-9(),]+\\s+not null default ([0-9.]+)`))?.[1]);
+
+const pairs = [
+  ["bookingFeeRupees", "booking_fee_paise", 100],
+  ["gatewayFeePercent", "gateway_fee_percent", 1],
+  ["hostFreeGatewayEvents", "host_free_gateway_events", 1],
+  ["payoutDaysAfterEvent", "payout_days_after_event", 1],
+  ["holdMinutes", "hold_minutes", 1],
+  ["newHostEventLimit", "new_host_event_limit", 1],
+  ["newHostSalesLimitRupees", "new_host_sales_limit_paise", 100],
+  ["ratingDays", "rating_days", 1],
+  ["ratingMinShow", "rating_min_show", 1],
+  ["hostListDays", "host_list_days", 1],
+  ["personalDataDays", "personal_data_days", 1],
+  ["interestKeepDays", "interest_keep_days", 1],
+  ["approvalPayHours", "approval_pay_hours", 1],
+];
+
+for (const [js, col, scale] of pairs) {
+  test(`lib/site.ts ${js} matches app_settings.${col}`, () => {
+    const a = fromSite(js), b = fromSql(col);
+    assert.ok(Number.isFinite(a) && Number.isFinite(b), `could not read ${js} or ${col}`);
+    assert.equal(a * scale, b);
+  });
+}
