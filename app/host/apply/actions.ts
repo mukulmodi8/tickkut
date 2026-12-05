@@ -17,7 +17,7 @@ export async function applyAsHost(_: ApplyState, form: FormData): Promise<ApplyS
   const me = await currentUser();
   if (!me) redirect("/signin?as=host");
   if (!me.phoneVerified) return { error: "Please verify your mobile number first." };
-  if (me.host) redirect("/account");
+  if (me.host) redirect("/host");
   const name = String(form.get("name") ?? "").trim().replace(/\s+/g, " ");
   const about = String(form.get("about") ?? "").trim().slice(0, 1000);
   const city = String(form.get("city") ?? "");
@@ -31,7 +31,7 @@ export async function applyAsHost(_: ApplyState, form: FormData): Promise<ApplyS
   for (let i = 0; i < 4; i++) {
     const slug = i === 0 ? base : `${base}-${Math.random().toString(36).slice(2, 6)}`;
     const { error } = await supabase.from("hosts").insert({ profile_id: me.id, slug, public_name: name, about, city, avatar_colors: colors });
-    if (!error) redirect("/account?host=new");
+    if (!error) redirect("/host?welcome=1");
     if (error.code !== "23505" || !/slug/.test(error.message)) return { error: "Could not save your host profile. Please try again." };
   }
   return { error: "That name is taken. Try adding your area, e.g. \"Mitti Studio Napier Town\"." };

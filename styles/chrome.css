@@ -5,11 +5,10 @@
 .logo .pouch { height: 40px; width: auto; display: block; overflow: visible; }
 .wordmark { font-family: var(--font-logo); font-weight: 800; font-size: 27px; letter-spacing: -0.03em; line-height: 1; }
 .wordmark b { color: var(--pri); font-weight: 800; }
-/* the "┊" cut is drawn as stripes, not a dashed border: phones draw a thin dashed border as a single dot */
-.wordmark .cut { display: inline-block; width: .085em; height: .62em; margin: 0 .09em; vertical-align: -.02em; background: repeating-linear-gradient(to bottom, #f43f5e 0 .13em, transparent .13em .22em); }
 .logo-footer .pouch { height: 30px; }
 .logo-footer .wordmark { font-size: 20px; }
-.logo-footer .wordmark b { color: var(--brand-text); }
+.logo-footer .wordmark b { color: #e9a400; }   /* a deeper yellow, readable on the light footer */
+@media (prefers-color-scheme: dark) { .logo-footer .wordmark b { color: var(--pri); } }
 .logo-footer .pouch.on-dark { display: none; }
 @media (prefers-color-scheme: dark) { .logo-footer .pouch.on-light { display: none; } .logo-footer .pouch.on-dark { display: block; } }
 .search { flex: 1; max-width: 520px; display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.1); border-radius: 10px; padding: 0 12px; height: 40px; color: #f3d9dc; margin: 0; }

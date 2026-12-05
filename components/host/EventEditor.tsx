@@ -1,0 +1,281 @@
+"use client";
+import Link from "next/link";
+import { useActionState, useEffect, useState } from "react";
+import { cancelDate, saveEvent, type SaveState } from "@/lib/actions/host";
+import type { EditorEvent, EditorSession, EditorTier } from "@/lib/host";
+import type { EventKind, EventStatus, GuestQuestion } from "@/lib/types";
+
+type Cat = { name: string; kind: EventKind; icon: string };
+
+/** Colour sets for the generated poster (until poster uploads open). */
+const PALETTES: [string, string, string][] = [
+  ["#9f1239", "#e11d48", "#ffc21a"], ["#5b21b6", "#db2777", "#fbbf24"], ["#0f766e", "#22c55e", "#fde047"],
+  ["#1e3a8a", "#0ea5e9", "#fcd34d"], ["#7c2d12", "#ea580c", "#fde68a"], ["#3f3f46", "#a21caf", "#f9a8d4"],
+];
+
+const Q_KINDS: [GuestQuestion["kind"], string][] = [
+  ["text", "Short answer"], ["yes_no", "Yes / No"], ["number", "Number"], ["choice", "Pick one"], ["agree", "Rule to tick"],
+];
+
+/** India time <-> the value of an <input type="datetime-local"> */
+const toLocal = (iso: string) => new Date(new Date(iso).getTime() + 330 * 60000).toISOString().slice(0, 16);
+const fromLocal = (v: string) => (v ? `${v}:00+05:30` : "");
+const nowLocal = () => toLocal(new Date().toISOString());
+
+export default function EventEditor({ initial, cats, hostCity, saved }: { initial: EditorEvent; cats: Cat[]; hostCity: string; saved?: boolean }) {
+  const [ev, setEv] = useState<EditorEvent>(initial);
+  const [invite, setInvite] = useState<string | null>(null);   // null = keep the current code
+  const [askQs, setAskQs] = useState(initial.guestQuestions.length > 0);
+  const [state, action, pending] = useActionState<SaveState, FormData>(saveEvent, saved ? { saved: true } : {});
+  const [status, setStatus] = useState<EventStatus>(initial.status === "published" || initial.status === "coming_soon" ? initial.status : "draft");
+  const set = <K extends keyof EditorEvent>(k: K, v: EditorEvent[K]) => setEv((e) => ({ ...e, [k]: v }));
+  const isNew = !ev.id;
+  const myCats = cats.filter((c) => c.kind === ev.kind);
+
+  // keep the form in step with what the server saved (sold counts, new ids) after a save
+  useEffect(() => { setEv(initial); setInvite(null); }, [initial]);
+
+  const payload = JSON.stringify({
+    id: ev.id, title: ev.title, tagline: ev.tagline, about: ev.about, kind: ev.kind, category: ev.category,
+    area: ev.area, venue_name: ev.venueName, venue_is_private: ev.venueIsPrivate, full_address: ev.fullAddress, map_link: ev.mapLink,
+    colors: ev.colors, duration_min: ev.durationMin, language: ev.language, age_limit: ev.ageLimit,
+    learn: ev.learn, included: ev.included, status, privacy: ev.privacy, max_per_booking: ev.maxPerBooking,
+    guest_questions: askQs ? ev.guestQuestions : [], announce_text: ev.announceText,
+    sessions: ev.sessions.filter((s) => !s.cancelled).map((s) => ({ id: s.id, starts_at: s.startsAt, capacity: s.capacity })),
+    tiers: ev.tiers.map((t) => ({ id: t.id, name: t.name, price_paise: t.pricePaise, note: t.note })),
+    ...(invite !== null ? { invite_code: invite } : {}),
+  });
+
+  const setSession = (i: number, patch: Partial<EditorSession>) => set("sessions", ev.sessions.map((s, j) => (j === i ? { ...s, ...patch } : s)));
+  const setTier = (i: number, patch: Partial<EditorTier>) => set("tiers", ev.tiers.map((t, j) => (j === i ? { ...t, ...patch } : t)));
+  const setQ = (i: number, patch: Partial<GuestQuestion>) => set("guestQuestions", ev.guestQuestions.map((q, j) => (j === i ? { ...q, ...patch } : q)));
+
+  const addSession = () => {
+    const last = ev.sessions.filter((s) => !s.cancelled).at(-1);
+    const next = last ? new Date(new Date(last.startsAt).getTime() + 7 * 864e5).toISOString() : (() => {
+      const d = new Date(Date.now() + 7 * 864e5); return fromLocal(toLocal(d.toISOString()).slice(0, 11) + "11:00");
+    })();
+    set("sessions", [...ev.sessions, { startsAt: next, capacity: last?.capacity ?? 20 }]);
+  };
+
+  return (
+    <form action={action} className="ed">
+      <input type="hidden" name="event" value={payload} />
+      <p className="ed-legend"><Req /> Required. Everything else is optional; you can save a draft and fill it in later.</p>
+
+      <section className="panel ed-sec">
+        <h2><i>1</i> The basics</h2>
+        <div className="ed-seg" role="radiogroup" aria-label="Type">
+          {(["workshop", "event"] as const).map((k) => (
+            <button type="button" key={k} role="radio" aria-checked={ev.kind === k}
+              onClick={() => setEv((e) => ({ ...e, kind: k, category: cats.find((c) => c.kind === k && c.name === e.category) ? e.category : "" }))}>
+              {k === "workshop" ? "Workshop" : "Local event"}<small>{k === "workshop" ? "People learn something" : "Meetups, walks, parties"}</small>
+            </button>
+          ))}
+        </div>
+        <label className="field"><span>Event name <Req /></span>
+          <input value={ev.title} onChange={(e) => set("title", e.target.value)} maxLength={90} required placeholder="e.g. Wheel Pottery for Beginners" /></label>
+        <label className="field"><span>One short line <small>(optional, shown on the card)</small></span>
+          <input value={ev.tagline} onChange={(e) => set("tagline", e.target.value)} maxLength={140} placeholder="Get your hands muddy, take home a bowl." /></label>
+        <label className="field"><span>Category <Req /></span>
+          <select value={ev.category} onChange={(e) => set("category", e.target.value)} required>
+            <option value="" disabled>Pick one</option>
+            {myCats.map((c) => <option key={c.name} value={c.name}>{c.icon} {c.name}</option>)}
+          </select></label>
+        <label className="field"><span>About the event</span>
+          <textarea value={ev.about} onChange={(e) => set("about", e.target.value)} rows={5} maxLength={4000} placeholder="What happens, who it is for, what to bring." /></label>
+      </section>
+
+      <section className="panel ed-sec">
+        <h2><i>2</i> Where</h2>
+        <div className="ed-two">
+          <label className="field"><span>Area in {hostCity} <Req /></span>
+            <input value={ev.area} onChange={(e) => set("area", e.target.value)} maxLength={60} required placeholder="e.g. Napier Town" /></label>
+          <label className="field"><span>Venue name <small>(optional)</small></span>
+            <input value={ev.venueName} onChange={(e) => set("venueName", e.target.value)} maxLength={80} placeholder="e.g. Mitti Studio" /></label>
+        </div>
+        <label className="field"><span>Full address <small>(for guests&apos; tickets)</small></span>
+          <input value={ev.fullAddress} onChange={(e) => set("fullAddress", e.target.value)} maxLength={300} placeholder="House / shop number, street, landmark" /></label>
+        <label className="field"><span>Google Maps link <small>(optional)</small></span>
+          <input value={ev.mapLink} onChange={(e) => set("mapLink", e.target.value)} maxLength={300} inputMode="url" placeholder="https://maps.app.goo.gl/…" /></label>
+        <label className="ed-check"><input type="checkbox" checked={ev.venueIsPrivate} onChange={(e) => set("venueIsPrivate", e.target.checked)} />
+          <span><b>It&apos;s a home or private place</b><small>Guests see only the area until they have booked. The full address shows on their ticket.</small></span></label>
+      </section>
+
+      <section className="panel ed-sec">
+        <h2><i>3</i> Dates and spots <small>(at least one to put it on sale)</small></h2>
+        {ev.sessions.length === 0 && <p className="muted">No dates yet. Add one, or save as a draft and add dates later.</p>}
+        <ul className="ed-rows">
+          {ev.sessions.map((s, i) => (
+            <li key={s.id ?? `new-${i}`} className={s.cancelled ? "off" : ""}>
+              <label className="field"><span>Date and time <Req /></span>
+                <input type="datetime-local" value={toLocal(s.startsAt)} min={s.id ? undefined : nowLocal()} disabled={s.cancelled || (s.id ? new Date(s.startsAt) < new Date() : false)}
+                  onChange={(e) => setSession(i, { startsAt: fromLocal(e.target.value) })} required /></label>
+              <label className="field ed-num"><span>Spots <Req /></span>
+                <input type="number" min={Math.max(1, s.sold ?? 0)} max={5000} value={s.capacity} disabled={s.cancelled}
+                  onChange={(e) => setSession(i, { capacity: Number(e.target.value) })} required /></label>
+              <div className="ed-row-end">
+                {s.cancelled ? <span className="hd-status off">Called off</span>
+                  : s.booked ? <><span className="ed-sold">{s.sold} booked</span><CallOff session={s.id!} event={ev.id!} /></>
+                  : <button type="button" className="linkish" onClick={() => set("sessions", ev.sessions.filter((_, j) => j !== i))}>Remove</button>}
+              </div>
+            </li>
+          ))}
+        </ul>
+        <button type="button" className="btn ghost small" onClick={addSession}>+ Add a date</button>
+        <div className="ed-two ed-gap">
+          <label className="field"><span>How long (minutes) <Req /></span>
+            <input type="number" min={15} max={1440} step={15} value={ev.durationMin} onChange={(e) => set("durationMin", Number(e.target.value))} /></label>
+          <label className="field"><span>Most tickets in one booking <Req /></span>
+            <input type="number" min={1} max={20} value={ev.maxPerBooking} onChange={(e) => set("maxPerBooking", Number(e.target.value))} /></label>
+        </div>
+      </section>
+
+      <section className="panel ed-sec">
+        <h2><i>4</i> Tickets <small>(at least one)</small></h2>
+        <ul className="ed-rows">
+          {ev.tiers.map((t, i) => (
+            <li key={t.id ?? `t-${i}`}>
+              <label className="field"><span>Ticket name <Req /></span>
+                <input value={t.name} onChange={(e) => setTier(i, { name: e.target.value })} maxLength={40} required placeholder="e.g. Single seat" /></label>
+              <label className="field ed-num"><span>Price (₹) <Req /></span>
+                <input type="number" min={0} max={100000} value={t.pricePaise / 100} onChange={(e) => setTier(i, { pricePaise: Math.round(Number(e.target.value) * 100) })} required /></label>
+              <label className="field"><span>Note <small>(optional)</small></span>
+                <input value={t.note} onChange={(e) => setTier(i, { note: e.target.value })} maxLength={80} placeholder="e.g. Clay and tools included" /></label>
+              <div className="ed-row-end">
+                {t.booked ? <span className="ed-sold" title="Booked tickets cannot be removed">Booked</span>
+                  : ev.tiers.length > 1 && <button type="button" className="linkish" onClick={() => set("tiers", ev.tiers.filter((_, j) => j !== i))}>Remove</button>}
+              </div>
+            </li>
+          ))}
+        </ul>
+        {ev.tiers.length < 10 && <button type="button" className="btn ghost small" onClick={() => set("tiers", [...ev.tiers, { name: "", pricePaise: 0, note: "" }])}>+ Add a ticket type</button>}
+        <p className="muted fine">Price 0 makes the ticket free. Guests pay a small convenience fee on paid tickets; you get your full price, minus the payment gateway fee (see the host agreement).</p>
+      </section>
+
+      <section className="panel ed-sec">
+        <h2><i>5</i> Details <small>(optional)</small></h2>
+        <div className="ed-two">
+          <label className="field"><span>Language</span>
+            <input value={ev.language} onChange={(e) => set("language", e.target.value)} maxLength={40} placeholder="Hindi, English" /></label>
+          <label className="field"><span>Age</span>
+            <input value={ev.ageLimit} onChange={(e) => set("ageLimit", e.target.value)} maxLength={40} placeholder="All ages / 18+" /></label>
+        </div>
+        <ListField label={ev.kind === "workshop" ? "What you'll learn" : "What you'll do"} items={ev.learn} onChange={(v) => set("learn", v)} placeholder="One point per line" />
+        <ListField label="What's included" items={ev.included} onChange={(v) => set("included", v)} placeholder="e.g. Tea and snacks" />
+        <div className="field"><span>Poster colours</span>
+          <div className="ed-pal" role="radiogroup" aria-label="Poster colours">
+            {PALETTES.map((p) => (
+              <button type="button" key={p.join()} role="radio" aria-checked={p.join() === ev.colors.join()} onClick={() => set("colors", p)}
+                style={{ background: `linear-gradient(140deg, ${p[0]}, ${p[1]} 60%, ${p[2]})` }} aria-label={`Colours ${p.join(", ")}`} />
+            ))}
+          </div>
+          <small className="muted">We draw a poster from your title in these colours. Photo posters are coming soon.</small>
+        </div>
+      </section>
+
+      <section className="panel ed-sec">
+        <h2><i>6</i> Who can see it</h2>
+        <div className="ed-seg" role="radiogroup" aria-label="Who can see it">
+          <button type="button" role="radio" aria-checked={ev.privacy === "public"} onClick={() => set("privacy", "public")}>Public<small>Listed on Tickkut for everyone</small></button>
+          <button type="button" role="radio" aria-checked={ev.privacy === "link_only"} onClick={() => set("privacy", "link_only")}>Link only<small>Hidden; only people with the link can book</small></button>
+          <button type="button" role="radio" aria-checked={false} disabled>Approval needed<small>Coming soon</small></button>
+        </div>
+        {ev.privacy === "link_only" && (
+          <label className="field"><span>Invite code <small>(optional, guests type it to book)</small></span>
+            <input value={invite ?? ""} onChange={(e) => setInvite(e.target.value.toUpperCase().replace(/\s/g, ""))} maxLength={20}
+              placeholder={ev.hasInviteCode ? "A code is set. Type a new one to change it" : "e.g. ROOF24, or leave empty"} />
+            {ev.hasInviteCode && invite === null && <button type="button" className="linkish" onClick={() => setInvite("")}>Remove the code</button>}
+          </label>
+        )}
+      </section>
+
+      <section className="panel ed-sec">
+        <h2><i>7</i> Questions for guests <small>(optional)</small></h2>
+        <label className="ed-check"><input type="checkbox" checked={askQs} onChange={(e) => setAskQs(e.target.checked)} />
+          <span><b>Ask guests a few questions when they book</b><small>For example Instagram ID or veg / non-veg. Only you see the answers. We never allow questions about ID numbers, bank details, passwords, religion, caste or health.</small></span></label>
+        {askQs && (
+          <>
+            <ul className="ed-qs">
+              {ev.guestQuestions.map((q, i) => (
+                <li key={q.id}>
+                  <div className="ed-two">
+                    <label className="field"><span>{q.kind === "agree" ? "Rule guests must tick" : "Question"} <Req /></span>
+                      <input value={q.label} onChange={(e) => setQ(i, { label: e.target.value })} maxLength={160} required
+                        placeholder={q.kind === "agree" ? "I will respect everyone's privacy" : "Your Instagram ID"} /></label>
+                    <label className="field"><span>Answer type</span>
+                      <select value={q.kind} onChange={(e) => {
+                        const kind = e.target.value as GuestQuestion["kind"];
+                        setQ(i, { kind, required: kind === "agree" ? true : q.required, choices: kind === "choice" ? (q.choices?.length ? q.choices : ["", ""]) : undefined, other: kind === "choice" ? q.other : undefined });
+                      }}>{Q_KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
+                  </div>
+                  {q.kind === "choice" && (
+                    <ListField label="Choices" items={q.choices ?? []} onChange={(v) => setQ(i, { choices: v })} placeholder="One choice per line (2 to 8)" />
+                  )}
+                  <div className="ed-qfoot">
+                    {q.kind !== "agree" && <label className="ed-inline"><input type="checkbox" checked={q.required} onChange={(e) => setQ(i, { required: e.target.checked })} /> Required</label>}
+                    {q.kind === "choice" && <label className="ed-inline"><input type="checkbox" checked={!!q.other} onChange={(e) => setQ(i, { other: e.target.checked })} /> Add &quot;Other&quot;</label>}
+                    <button type="button" className="linkish" onClick={() => set("guestQuestions", ev.guestQuestions.filter((_, j) => j !== i))}>Remove</button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <button type="button" className="btn ghost small" onClick={() => set("guestQuestions", [...ev.guestQuestions, { id: `q${Date.now().toString(36)}`, label: "", kind: "text", required: false }])}>+ Add a question</button>
+          </>
+        )}
+      </section>
+
+      <section className="panel ed-sec ed-publish">
+        <h2><i>8</i> Ready?</h2>
+        <div className="ed-seg three" role="radiogroup" aria-label="Status">
+          <button type="button" role="radio" aria-checked={status === "draft"} onClick={() => setStatus("draft")}>Draft<small>Only you can see it</small></button>
+          <button type="button" role="radio" aria-checked={status === "coming_soon"} onClick={() => setStatus("coming_soon")}>Coming soon<small>Shown with &quot;Dates announced soon&quot;; people tap Interested</small></button>
+          <button type="button" role="radio" aria-checked={status === "published"} onClick={() => setStatus("published")}>On sale<small>Guests can book</small></button>
+        </div>
+        {status === "coming_soon" && (
+          <label className="field"><span>When will dates be out? <Req /></span>
+            <input value={ev.announceText} onChange={(e) => set("announceText", e.target.value)} maxLength={60} placeholder="e.g. in January" /></label>
+        )}
+        {state.error && <p className="form-err" role="alert">{state.error}</p>}
+        {state.saved && !pending && <p className="ed-ok" role="status">Saved.</p>}
+        <div className="ed-bar">
+          <button className="btn" disabled={pending}>{pending ? "Saving…" : isNew ? "Save event" : "Save changes"}</button>
+          <Link className="btn ghost" href="/host">Back to dashboard</Link>
+          {ev.id && initial.status !== "draft" && <Link className="hostlink" href={ev.privacy === "public" ? `/events/${ev.slug}` : `/e/${ev.code}`} target="_blank">View page</Link>}
+        </div>
+      </section>
+    </form>
+  );
+}
+
+/** Red star after a field that must be filled in. */
+function Req() {
+  return <abbr className="req" title="Required" aria-label="required">*</abbr>;
+}
+
+/** One point per line. Kept as text while typing, so empty lines do not vanish under the cursor. */
+function ListField({ label, items, onChange, placeholder }: { label: string; items: string[]; onChange: (v: string[]) => void; placeholder: string }) {
+  const [text, setText] = useState(items.join("\n"));
+  return (
+    <label className="field"><span>{label}</span>
+      <textarea rows={Math.min(8, Math.max(3, items.length + 1))} value={text} placeholder={placeholder}
+        onChange={(e) => { setText(e.target.value); onChange(e.target.value.split("\n").map((s) => s.trim()).filter(Boolean)); }} />
+    </label>
+  );
+}
+
+/** Calls off one saved date. Submits only the date id (with formNoValidate, so the rest of the editor is not checked or saved). */
+function CallOff({ session, event }: { session: string; event: string }) {
+  const [state, action, pending] = useActionState<SaveState, FormData>(cancelDate.bind(null, event), {});
+  const [sure, setSure] = useState(false);
+  if (!sure) return <button type="button" className="linkish" onClick={() => setSure(true)}>Call off this date</button>;
+  return (
+    <span className="ed-calloff">
+      <button type="submit" formAction={action} formNoValidate name="session" value={session} className="linkish bad" disabled={pending}>
+        {pending ? "Calling off…" : "Yes, call it off"}
+      </button>
+      <button type="button" className="linkish" onClick={() => setSure(false)}>Keep</button>
+      {state.error && <small className="form-err">{state.error}</small>}
+    </span>
+  );
+}

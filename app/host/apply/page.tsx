@@ -10,13 +10,13 @@ export const metadata = { title: "Become a host", robots: { index: false } };
 
 type Props = { searchParams: Promise<{ cat?: string }> };
 
-/** After signing up as a host: verify a mobile number, then the host profile. Creating events comes in phase 5. */
+/** After signing up as a host: verify a mobile number, then the host profile. Then the host dashboard (/host). */
 export default async function Page({ searchParams }: Props) {
   const cat = (await searchParams).cat?.slice(0, 40);
   if (!supabaseConfigured()) redirect("/for-hosts");
   const me = await currentUser();
   if (!me) redirect(`/signin?as=host${cat ? `&cat=${encodeURIComponent(cat)}` : ""}`);
-  if (me.host) redirect("/account");
+  if (me.host) redirect("/host");
   return (
     <>
       <section className="pagehead"><div className="wrap"><span className="badge">For hosts</span><h1>Become a <span>host</span></h1><p>Two quick steps. We check every host by hand.</p></div></section>
@@ -29,7 +29,7 @@ export default async function Page({ searchParams }: Props) {
           <h2>2. Your host profile</h2>
           {me.phoneVerified ? <HostForm cities={SITE.liveCities} cat={cat} /> : <p className="muted">Verify your number first.</p>}
         </div>
-        <p className="muted fine">Adding events opens soon. Questions? <Link className="hostlink" href="/policies/contact">Contact us</Link>.</p>
+        <p className="muted fine">Next you add your events from the host dashboard. Questions? <Link className="hostlink" href="/policies/contact">Contact us</Link>.</p>
       </div>
     </>
   );

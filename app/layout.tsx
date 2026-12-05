@@ -15,6 +15,7 @@ import "@/styles/fx.css";
 import "@/styles/policy.css";
 import "@/styles/booking.css";
 import "@/styles/auth.css";
+import "@/styles/host.css";
 
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], weight: ["600", "800"], variable: "--font-bricolage", display: "swap" });
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-jakarta", display: "swap" });

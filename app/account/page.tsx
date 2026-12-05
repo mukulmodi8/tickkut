@@ -24,7 +24,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ h
     <>
       <section className="pagehead"><div className="wrap"><h1>Hi, <span>{me.name.split(" ")[0] || "there"}</span></h1><p>Your Tickkut account.</p></div></section>
       <div className="wrap host-page account">
-        {fresh && <p className="notice cat-note"><b>Welcome to Tickkut hosting!</b> Your host profile is saved. We will check it soon; adding events opens shortly.</p>}
+        {fresh && <p className="notice cat-note"><b>Welcome to Tickkut hosting!</b> Your host profile is saved. <Link className="hostlink" href="/host">Add your first event</Link>.</p>}
         <div className="panel">
           <h2>Your details</h2>
           <dl className="kv">
@@ -38,7 +38,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ h
         <div className="panel">
           <h2>Hosting</h2>
           {me.host ? (
-            <p>{me.host.name}: {HOST_STATUS[me.host.status] ?? me.host.status} <Link className="hostlink" href={`/h/${me.host.slug}`}>See your page</Link></p>
+            <>
+              <p>{me.host.name}: {HOST_STATUS[me.host.status] ?? me.host.status} <Link className="hostlink" href={`/h/${me.host.slug}`}>See your page</Link></p>
+              <Link className="btn small" href="/host">Open host dashboard</Link>
+            </>
           ) : (
             <p className="muted">Run a workshop or event? <Link className="hostlink" href="/host/apply">Become a host</Link></p>
           )}

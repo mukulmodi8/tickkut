@@ -10,7 +10,7 @@ export interface Me {
   /** +91... once confirmed with an SMS code */
   phone: string | null;
   phoneVerified: boolean;
-  host: { slug: string; name: string; status: string } | null;
+  host: { slug: string; name: string; status: string; city: string } | null;
 }
 
 export const currentUser = cache(async (): Promise<Me | null> => {
@@ -20,7 +20,7 @@ export const currentUser = cache(async (): Promise<Me | null> => {
   if (!user) return null;
   const [{ data: p }, { data: h }] = await Promise.all([
     supabase.from("profiles").select("full_name, email, phone, phone_verified_at").eq("id", user.id).maybeSingle(),
-    supabase.from("hosts").select("slug, public_name, status").eq("profile_id", user.id).maybeSingle(),
+    supabase.from("hosts").select("slug, public_name, status, city").eq("profile_id", user.id).maybeSingle(),
   ]);
   return {
     id: user.id,
@@ -28,7 +28,7 @@ export const currentUser = cache(async (): Promise<Me | null> => {
     email: p?.email ?? user.email ?? null,
     phone: p?.phone ?? null,
     phoneVerified: Boolean(p?.phone_verified_at),
-    host: h ? { slug: h.slug, name: h.public_name, status: h.status } : null,
+    host: h ? { slug: h.slug, name: h.public_name, status: h.status, city: h.city } : null,
   };
 });
 

@@ -21,7 +21,20 @@
 @keyframes rotIn { from { transform: translateY(110%); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes rotOut { to { transform: translateY(-110%); opacity: 0; } }
 
+/* 3. Ticket stub that tears off (on My bookings, above a just-booked ticket) */
+.stub-wrap { position: relative; height: 58px; margin: 22px 0 -2px; perspective: 900px; overflow-x: clip; overflow-y: visible; }
+.stub { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; border: 0; border-radius: 14px 14px 0 0; width: 100%;
+  background: linear-gradient(90deg, #ffd84d, #ffab00); color: #2b0d12; font: 800 14px var(--font-head); letter-spacing: .12em; text-transform: uppercase;
+  user-select: none; transform-origin: 0% 100%; box-shadow: 0 6px 18px rgba(0,0,0,.18); z-index: 2; }
+.stub small { font: 600 11px var(--font-body); letter-spacing: .06em; opacity: .75; text-transform: none; }
+.stub::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; border-bottom: 3px dotted rgba(43,13,18,.55); }
+.stub.torn { animation: tear 1.15s cubic-bezier(.45,0,.75,.4) forwards; pointer-events: none; }
+@keyframes tear { 0% { transform: none; } 18% { transform: rotate(-4deg) translateY(-3px); } 32% { transform: rotate(-9deg) translate(6px,-4px); } 100% { transform: translate(30px,360px) rotate(-24deg); opacity: 0; } }
+.stub-hint { position: absolute; right: 12px; top: -20px; font-size: 12px; color: var(--muted); }
+.stub-wrap.done { height: 0; margin: 0; transition: height .35s ease .5s; }
+.stub-wrap.done .stub-hint { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
-  .rot-word.in span, .rot-word.out span { animation: none; }
+  .rot-word.in span, .rot-word.out span, .stub.torn { animation: none; }
   .glare { display: none !important; }
 }

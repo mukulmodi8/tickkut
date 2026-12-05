@@ -5,7 +5,6 @@ import { cancelBooking } from "@/lib/actions/booking";
 import { currentUser } from "@/lib/auth";
 import { myBooking } from "@/lib/bookings";
 import { inr, longDate, time } from "@/lib/format";
-import { SITE } from "@/lib/site";
 
 export const metadata = { title: "Checkout", robots: { index: false } };
 
@@ -18,8 +17,6 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!b) notFound();
   if (b.state === "confirmed") redirect(`/bookings?new=${b.id}`);
 
-  const feeEach = SITE.bookingFeeRupees * 100;
-  const paidTickets = feeEach ? Math.round(b.feePaise / feeEach) : 0;
   const count = b.items.reduce((n, i) => n + i.qty, 0);
 
   return (
@@ -42,7 +39,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <div key={i.name}><dt>{i.name} × {i.qty}</dt><dd>{inr(i.unitPaise * i.qty)}</dd></div>
             ))}
             {b.feePaise > 0 && (
-              <div><dt>Convenience fee <small>({inr(feeEach)} × {paidTickets} {paidTickets === 1 ? "ticket" : "tickets"})</small></dt><dd>{inr(b.feePaise)}</dd></div>
+              <div><dt>Convenience fee</dt><dd>{inr(b.feePaise)}</dd></div>
             )}
             <div className="co-total"><dt>Total ({count} {count === 1 ? "ticket" : "tickets"})</dt><dd>{inr(b.totalPaise)}</dd></div>
           </dl>

@@ -23,7 +23,9 @@ export default async function Page({ searchParams }: Props) {
   const sp = await searchParams;
   const mode = sp.as === "host" || sp.as === "host-login" || sp.as === "signup" ? sp.as : "guest";
   const hostNext = `/host/apply${sp.cat ? `?cat=${encodeURIComponent(sp.cat.slice(0, 40))}` : ""}`;
-  const next = mode.startsWith("host") ? hostNext : safeNext(sp.next, "/bookings");
+  // host login from a host page (e.g. door check-in) goes back there; /host/apply sends existing hosts to the dashboard
+  const back = safeNext(sp.next, "");
+  const next = mode === "host-login" && back.startsWith("/host") ? back : mode.startsWith("host") ? hostNext : safeNext(sp.next, "/bookings");
   if (await currentUser()) redirect(next);
   const { tag, h, p, side, perks } = HEAD[mode];
   return (
@@ -37,9 +39,9 @@ export default async function Page({ searchParams }: Props) {
             {perks.map((x) => <li key={x}>{x}</li>)}
           </ul>
           <div className="auth-stub" aria-hidden="true">
-            <span><b>ADMIT ONE</b><small>tick┊kut</small></span>
+            <span><b>ADMIT ONE</b><small>tick<em>kut</em></small></span>
             <i />
-            <code>T1CK·KUT</code>
+            <code>No. 0001</code>
           </div>
         </aside>
         <div className="auth-main">

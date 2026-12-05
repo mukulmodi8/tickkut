@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { currentUser } from "@/lib/auth";
 import { myBookings, type MyBooking } from "@/lib/bookings";
+import TearStub from "@/components/fx/TearStub";
 import { inr, longDate, time } from "@/lib/format";
 
 export const metadata = { title: "My bookings" };
@@ -8,7 +9,9 @@ export const metadata = { title: "My bookings" };
 function Ticket({ b, fresh }: { b: MyBooking; fresh: boolean }) {
   const count = b.items.reduce((n, i) => n + i.qty, 0);
   return (
-    <article className={`ticket${fresh ? " fresh" : ""}`} id={`b-${b.id}`}>
+    <div>
+      {fresh && <TearStub bookingId={b.id} admit={count} />}
+      <article className={`ticket${fresh ? " fresh" : ""}`} id={`b-${b.id}`}>
       <div className="tk-main">
         <span className="kicker">{longDate(b.startsAt)} · {time(b.startsAt)}</span>
         <h3><Link href={b.eventPath}>{b.event.title}</Link></h3>
@@ -22,7 +25,8 @@ function Ticket({ b, fresh }: { b: MyBooking; fresh: boolean }) {
         <b>{b.entryCode}</b>
         <small>{count} {count === 1 ? "person" : "people"}</small>
       </div>
-    </article>
+      </article>
+    </div>
   );
 }
 

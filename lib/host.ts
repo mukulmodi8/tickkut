@@ -1,0 +1,101 @@
+// Host tools: read the signed-in host's events, one event for the editor, and the guest list.
+// Everything goes through database functions that only ever return the host's own events.
+import { redirect } from "next/navigation";
+import { currentUser, type Me } from "@/lib/auth";
+import { supabaseConfigured } from "@/lib/data";
+import { supabaseServer } from "@/lib/supabase/server";
+import type { EventKind, EventStatus, GuestQuestion, Privacy } from "@/lib/types";
+
+export interface HostEventRow {
+  id: string; code: string; slug: string; title: string; status: EventStatus; privacy: Privacy; kind: EventKind;
+  category: string; colors: [string, string, string]; announceText: string | null;
+  nextStart: string | null; lastStart: string | null; dates: number;
+  capacity: number; sold: number; soldTotal: number; checkedIn: number; ticketPaise: number; interest: number;
+}
+
+export interface EditorSession { id?: string; startsAt: string; capacity: number; cancelled?: boolean; sold?: number; booked?: boolean }
+export interface EditorTier { id?: string; name: string; pricePaise: number; note: string; booked?: boolean }
+
+/** What the event editor works on. New events start from emptyEvent(). */
+export interface EditorEvent {
+  id?: string; code?: string; slug?: string;
+  title: string; tagline: string; about: string; kind: EventKind; category: string;
+  area: string; venueName: string; venueIsPrivate: boolean; fullAddress: string; mapLink: string;
+  colors: [string, string, string]; durationMin: number; language: string; ageLimit: string;
+  learn: string[]; included: string[]; status: EventStatus; privacy: Privacy; maxPerBooking: number;
+  guestQuestions: GuestQuestion[]; announceText: string; hasInviteCode: boolean;
+  sessions: EditorSession[]; tiers: EditorTier[];
+}
+
+export interface Guest {
+  id: string; sessionId: string; startsAt: string; entryCode: string; name: string; phone: string | null; email: string | null;
+  qty: number; items: string; answers: Record<string, string | boolean>; checkedIn: number; checkedInAt: string | null; bookedAt: string;
+}
+
+export function emptyEvent(): EditorEvent {
+  return {
+    title: "", tagline: "", about: "", kind: "workshop", category: "", area: "", venueName: "", venueIsPrivate: false,
+    fullAddress: "", mapLink: "", colors: ["#9f1239", "#e11d48", "#ffc21a"], durationMin: 120, language: "", ageLimit: "",
+    learn: [], included: [], status: "draft", privacy: "public", maxPerBooking: 6, guestQuestions: [], announceText: "",
+    hasInviteCode: false, sessions: [], tiers: [{ name: "Entry", pricePaise: 0, note: "" }],
+  };
+}
+
+/** For host pages: the signed-in host, or a redirect to sign in / become a host. */
+export async function requireHost(next: string): Promise<Me & { host: NonNullable<Me["host"]> }> {
+  if (!supabaseConfigured()) redirect("/for-hosts");
+  const me = await currentUser();
+  if (!me) redirect(`/signin?as=host-login&next=${encodeURIComponent(next)}`);
+  if (!me.host) redirect("/host/apply");
+  return me as Me & { host: NonNullable<Me["host"]> };
+}
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+export async function hostEvents(): Promise<HostEventRow[]> {
+  const { data, error } = await (await supabaseServer()).rpc("host_events");
+  if (error || !Array.isArray(data)) return [];
+  return data.map((r: any) => ({
+    id: r.id, code: r.code, slug: r.slug, title: r.title, status: r.status, privacy: r.privacy, kind: r.kind, category: r.category,
+    colors: r.colors, announceText: r.announce_text, nextStart: r.next_start, lastStart: r.last_start, dates: r.dates,
+    capacity: r.capacity, sold: r.sold, soldTotal: r.sold_total, checkedIn: r.checked_in, ticketPaise: r.ticket_paise, interest: r.interest,
+  }));
+}
+
+export async function hostEvent(id: string): Promise<EditorEvent | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const { data: r, error } = await (await supabaseServer()).rpc("host_event", { p_event: id }) as { data: any; error: unknown };
+  if (error || !r) return null;
+  return {
+    id: r.id, code: r.code, slug: r.slug, title: r.title, tagline: r.tagline, about: r.about, kind: r.kind, category: r.category,
+    area: r.area, venueName: r.venue_name, venueIsPrivate: r.venue_is_private, fullAddress: r.full_address, mapLink: r.map_link,
+    colors: r.colors, durationMin: r.duration_min, language: r.language, ageLimit: r.age_limit, learn: r.learn, included: r.included,
+    status: r.status, privacy: r.privacy, maxPerBooking: r.max_per_booking, guestQuestions: r.guest_questions ?? [],
+    announceText: r.announce_text ?? "", hasInviteCode: r.has_invite_code,
+    sessions: (r.sessions ?? []).map((s: any) => ({ id: s.id, startsAt: s.starts_at, capacity: s.capacity, cancelled: s.cancelled, sold: s.sold, booked: s.booked })),
+    tiers: (r.tiers ?? []).map((t: any) => ({ id: t.id, name: t.name, pricePaise: t.price_paise, note: t.note ?? "", booked: t.booked })),
+  };
+}
+
+export async function guestList(id: string): Promise<{ questions: GuestQuestion[]; guests: Guest[] } | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const { data: r, error } = await (await supabaseServer()).rpc("host_guest_list", { p_event: id }) as { data: any; error: unknown };
+  if (error || !r) return null;
+  return {
+    questions: r.questions ?? [],
+    guests: (r.guests ?? []).map((g: any) => ({
+      id: g.id, sessionId: g.session_id, startsAt: g.starts_at, entryCode: g.entry_code, name: g.name, phone: g.phone, email: g.email,
+      qty: g.qty, items: g.items ?? "", answers: g.answers ?? {}, checkedIn: g.checked_in, checkedInAt: g.checked_in_at, bookedAt: g.booked_at,
+    })),
+  };
+}
+/* eslint-enable @typescript-eslint/no-explicit-any */
+
+export async function categories(): Promise<{ name: string; kind: EventKind; icon: string }[]> {
+  const { data } = await (await supabaseServer()).from("categories").select("name, kind, icon").order("sort");
+  return (data ?? []) as { name: string; kind: EventKind; icon: string }[];
+}
+
+export const STATUS_LABEL: Record<EventStatus, string> = {
+  draft: "Draft", coming_soon: "Coming soon", published: "On sale", cancelled: "Cancelled", ended: "Ended",
+};
+
