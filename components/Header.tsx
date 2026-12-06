@@ -1,26 +1,30 @@
 import Link from "next/link";
+import AccountMenu from "./AccountMenu";
 import CityPicker from "./CityPicker";
 import Logo from "./Logo";
 import SearchBox from "./SearchBox";
 import SubNav from "./SubNav";
 
-/** Maroon top bar: logo, search, city and Sign in; the section links sit underneath. */
-export default function Header({ city, live, me }: { city: string; live: boolean; me: { name: string } | null }) {
+export type HeaderMe = { name: string; isHost: boolean } | null;
+
+/** Where hosts start: new people go to "For hosts", existing hosts straight to their dashboard. */
+export function hostLink(me: HeaderMe) {
+  return me?.isHost ? { href: "/host", label: "Host dashboard" } : { href: "/for-hosts", label: "Host an event" };
+}
+
+/** Maroon top bar: logo, search, a quiet host link (desktop), city and Sign in / account menu; section links underneath.
+ *  The host link is plain text on purpose: it is for hosts, so guests should not read it as a booking step. */
+export default function Header({ city, live, me }: { city: string; live: boolean; me: HeaderMe }) {
+  const host = hostLink(me);
   return (
     <header className="topbar">
       <div className="wrap topbar-in">
         <Logo />
         <SearchBox />
         <div className="top-actions">
+          <Link className="host-link" href={host.href}>{host.label}</Link>
           <CityPicker city={city} />
-          {me ? (
-            <Link className="signin me" href="/account" title="Your account">
-              <span className="me-av" aria-hidden="true">{(me.name.trim()[0] || "?").toUpperCase()}</span>
-              <span className="me-txt"><small>Welcome,</small>{me.name.split(/[\s@]/)[0]}</span>
-            </Link>
-          ) : (
-            <Link className="signin" href="/signin">Sign in</Link>
-          )}
+          {me ? <AccountMenu name={me.name} host={host} /> : <Link className="signin" href="/signin">Sign in</Link>}
         </div>
       </div>
       <SubNav live={live} />

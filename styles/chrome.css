@@ -57,6 +57,17 @@
 .me-txt { display: grid; min-width: 0; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .me-txt small { font-size: 11px; font-weight: 600; opacity: .75; }
 @media (max-width: 420px) { .signin.me { max-width: 170px; } }
+/* host link: quiet text (it is for hosts, not a guest step); on phones it lives in the account menu */
+.host-link { color: #f3d9dc; font-size: 14px; padding: 8px 10px; border-radius: 8px; white-space: nowrap; text-decoration: underline; text-decoration-color: rgba(255,255,255,.35); text-underline-offset: 4px; }
+.host-link:hover { color: #fff; text-decoration-color: currentColor; }
+@media (max-width: 760px) { .host-link { display: none; } }
+button.signin { border: 0; font: inherit; font-weight: 700; cursor: pointer; text-align: left; }
+.acct { position: relative; }
+.acct-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; min-width: 210px; display: grid; padding: 6px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+.acct-menu a, .acct-menu button { display: block; width: 100%; text-align: left; padding: 10px 12px; border-radius: 8px; font: inherit; font-size: 15px; color: inherit; background: none; border: 0; cursor: pointer; }
+.acct-menu a:hover, .acct-menu button:hover, .acct-menu a:focus-visible, .acct-menu button:focus-visible { background: var(--surface2); outline: none; }
+.acct-menu form button { color: var(--muted); }
+.acct-menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 6px; }
 .enq { display: grid; gap: 10px; margin: 12px 0 4px; }
 .enq input, .enq textarea { width: 100%; box-sizing: border-box; }
 .enq-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

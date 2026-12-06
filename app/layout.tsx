@@ -38,7 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en-IN" className={`${bricolage.variable} ${jakarta.variable}`}>
       <body>
-        <Header city={city} live={source.kind === "supabase"} me={me ? { name: me.name || me.email || "Account" } : null} />
+        <Header city={city} live={source.kind === "supabase"} me={me ? { name: me.name || me.email || "Account", isHost: Boolean(me.host) } : null} />
         <main id="main">{children}</main>
         <Footer devSeed={source.kind === "seed"} />
       </body>

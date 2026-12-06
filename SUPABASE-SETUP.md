@@ -11,7 +11,9 @@ Do them in order. Each takes a few minutes. Never paste keys or passwords into a
 
 ## 2. Create the tables
 
-In the project, open **SQL Editor → New query**, then for each file below: open it in this folder, copy everything, paste, press **Run**.
+**New, empty project?** Paste all of `supabase/full-setup.generated.sql` into **SQL Editor → New query** and press **Run** once: it is steps 1–3 below in one file (rebuild it from the files below if they change).
+
+Otherwise, in the project, open **SQL Editor → New query**, then for each file below: open it in this folder, copy everything, paste, press **Run**.
 
 1. Every file in `supabase/migrations/`, one at a time, oldest first (the names start with the date, so go in name order):
    `20261204000000_init.sql` (all the tables and security rules), then `20261205000000_guest_questions_more.sql`,
