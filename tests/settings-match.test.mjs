@@ -27,6 +27,14 @@ const pairs = [
   ["approvalPayHours", "approval_pay_hours", 1],
 ];
 
+// "I'm interested" consent: the database saves its own copy of the words for each version (consent_texts)
+test("lib/site.ts interest consent words and version are in consent_texts", () => {
+  const mig = readFileSync(new URL("../supabase/migrations/20261210000000_security_fixes.sql", import.meta.url), "utf8");
+  const words = site.match(/interestConsentText:\s*"([^"]+)"/)?.[1], version = site.match(/interestConsentVersion:\s*"([^"]+)"/)?.[1];
+  assert.ok(words && version, "could not read the consent words or version");
+  assert.ok(mig.includes(`('${version}', '${words}')`), `consent_texts has no row ('${version}', '${words}')`);
+});
+
 for (const [js, col, scale] of pairs) {
   test(`lib/site.ts ${js} matches app_settings.${col}`, () => {
     const a = fromSite(js), b = fromSql(col);

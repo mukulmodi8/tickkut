@@ -1,4 +1,5 @@
 "use server";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { safeNext } from "@/lib/auth";
 import { SITE } from "@/lib/site";
@@ -16,6 +17,8 @@ const MESSAGES: Record<string, string> = {
   over_limit: "You already have tickets for this date, and this would go over the most one person can book. Pick fewer tickets.",
   session_closed: "This date is no longer open for booking. Please pick another date.",
   not_on_sale: "This event is not open for booking right now.",
+  too_many_tries: "Too many wrong invite codes. Please check the code with the host and try again in an hour.",
+  too_many_checkouts: "You have unpaid checkouts for 3 other dates. Pay for or cancel one of them in My bookings first.",
 };
 
 /** Collects the booking box (date, tickets, answers, invite code) and starts the booking.
@@ -39,9 +42,16 @@ export async function startBooking(_prev: BookState, form: FormData): Promise<Bo
     answers[id] = raw === "Other" ? `Other: ${String(form.get(`${key}-other`) ?? "").trim()}` : raw.trim();
   }
 
+  // invite code: checked (and counted) on its own first, because a failed booking undoes everything it wrote
+  const session = String(form.get("session") ?? ""), invite = String(form.get("invite") ?? "").trim();
+  if (invite) {
+    const { data: check } = await supabase.rpc("check_invite", { p_session: session, p_code: invite });
+    if (check === "wrong") return { error: MESSAGES.invite_code_wrong };
+    if (check === "too_many_tries") return { error: MESSAGES.too_many_tries };
+  }
+
   const { data, error } = await supabase.rpc("start_booking", {
-    p_session: String(form.get("session") ?? ""), p_items: items, p_answers: answers,
-    p_invite: String(form.get("invite") ?? "").trim() || null, p_terms_version: SITE.termsVersion,
+    p_session: session, p_items: items, p_answers: answers, p_invite: null, p_terms_version: SITE.termsVersion,
   });
   if (error) {
     const code = Object.keys(MESSAGES).find((k) => error.message.includes(k));
@@ -55,4 +65,12 @@ export async function cancelBooking(form: FormData) {
   const supabase = await supabaseServer();
   await supabase.rpc("cancel_booking", { p_booking: String(form.get("booking") ?? "") });
   redirect(safeNext(String(form.get("back") ?? ""), "/bookings"));
+}
+
+/** Gives back a free ticket before the date starts, so someone else can have the spots. */
+export async function cancelFreeBooking(form: FormData) {
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("cancel_free_booking", { p_booking: String(form.get("booking") ?? "") });
+  revalidatePath("/bookings");
+  if (!error) redirect("/bookings?released=1");
 }

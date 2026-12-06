@@ -68,7 +68,7 @@ begin
   if (select status from public.events where id = 'eeeeeeee-0000-0000-0000-000000000003') <> 'coming_soon' then raise exception 'FAIL test event is no longer coming soon'; end if;
   update public.interest set opted_out_at = now() where user_id = auth.uid() and event_id = 'eeeeeeee-0000-0000-0000-000000000003';
   if not found then raise exception 'FAIL no interest record to stop'; end if;
-  perform public.register_interest('eeeeeeee-0000-0000-0000-000000000003', true, 'Also tell me about similar events in my city', '2026-12-07');
+  perform public.register_interest('eeeeeeee-0000-0000-0000-000000000003', true, 'Also tell me about similar events in my city', '2026-12-04');
   select opted_out_at, consent_similar into v_stop, v_similar from public.interest where user_id = auth.uid() and event_id = 'eeeeeeee-0000-0000-0000-000000000003';
   if v_stop is not null then raise exception 'FAIL interest stayed stopped after tapping again'; end if;
   if not v_similar then raise exception 'FAIL new consent not saved'; end if;

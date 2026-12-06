@@ -168,11 +168,18 @@ begin
   perform set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', true);
   perform public.cancel_date(s);
   if (select cancelled_at from public.sessions where id = s) is null then raise exception 'FAIL date not called off'; end if;
-  if exists (select 1 from public.bookings where session_id = s and status = 'confirmed') then raise exception 'FAIL free tickets still confirmed'; end if;
   raise notice 'PASS a date with only free tickets can be called off';
 end $$;
 
 reset role;
+
+-- (as postgres: hosts can no longer read the bookings table directly)
+do $$ begin
+  if exists (select 1 from public.bookings b join public.sessions s on s.id = b.session_id join public.events e on e.id = s.event_id
+             where e.slug = 'clay-night' and s.cancelled_at is not null and b.status = 'confirmed') then
+    raise exception 'FAIL free tickets still confirmed after the date was called off';
+  end if;
+end $$;
 
 do $$
 declare v uuid := (select id from public.events where slug = 'clay-night'); s uuid; b uuid;

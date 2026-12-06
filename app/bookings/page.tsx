@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { currentUser } from "@/lib/auth";
+import { cancelFreeBooking } from "@/lib/actions/booking";
 import { myBookings, type MyBooking } from "@/lib/bookings";
 import TearStub from "@/components/fx/TearStub";
 import { inr, longDate, time } from "@/lib/format";
@@ -19,6 +20,16 @@ function Ticket({ b, fresh }: { b: MyBooking; fresh: boolean }) {
         <p className="tk-where">{b.event.address ?? (b.event.venue === b.event.area ? b.event.area : `${b.event.venue}, ${b.event.area}`)}, {b.event.city}</p>
         <p className="tk-items">{b.items.map((i) => `${i.qty} × ${i.name}`).join(" · ")}{b.totalPaise > 0 && <> · Paid {inr(b.totalPaise)}</>}</p>
         {b.sessionCancelled && <p className="book-error">The host cancelled this date. Your refund is on its way.</p>}
+        {b.ticketPaise === 0 && new Date(b.startsAt).getTime() > Date.now() && (
+          <details className="tk-cancel">
+            <summary>Can&apos;t come?</summary>
+            <form action={cancelFreeBooking}>
+              <input type="hidden" name="booking" value={b.id} />
+              <span className="muted">Give your {count === 1 ? "spot" : `${count} spots`} back so someone else can come.</span>
+              <button type="submit" className="btn small ghost">Cancel my booking</button>
+            </form>
+          </details>
+        )}
       </div>
       <div className="tk-stub" style={{ background: `linear-gradient(160deg, ${b.event.colors[0]}, ${b.event.colors[1]})` }}>
         <small>Entry code</small>
@@ -43,7 +54,7 @@ function Row({ b }: { b: MyBooking }) {
 }
 
 /** My bookings. Signed out: sign in or create an account. Signed in: tickets with entry codes, then the rest. */
-export default async function Page({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ new?: string; released?: string }> }) {
   const [me, sp] = await Promise.all([currentUser(), searchParams]);
   const all = me ? await myBookings() : [];
   const now = Date.now();
@@ -77,6 +88,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
             {fresh && (
               <p className="booked-banner" role="status">You&apos;re booked for <b>{fresh.event.title}</b>! Show the entry code at the door.</p>
             )}
+            {sp.released === "1" && <p className="booked-banner" role="status">Done. Your booking is cancelled and the spots are free for someone else.</p>}
             {waiting.length > 0 && (
               <section className="bk-sec">
                 <h2>Finish your booking</h2>

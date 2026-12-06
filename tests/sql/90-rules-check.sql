@@ -71,6 +71,9 @@ end $$;
 
 reset role;
 
+-- place_hold() is internal since 20261209 (only start_booking() calls it); open it up here so its rules can be checked directly
+grant execute on function public.place_hold(uuid, int, text) to authenticated;
+
 -- ---- as guest 2222 (signed in) ----
 set role authenticated;
 
@@ -107,7 +110,8 @@ exception when raise_exception then
 end $$;
 
 do $$ begin
-  perform public.place_hold('5e550000-0000-0000-0000-000000000002', 1, ' roof24 ');
+  if public.check_invite('5e550000-0000-0000-0000-000000000002', ' roof24 ') <> 'ok' then raise exception 'FAIL right code refused by check_invite'; end if;
+  perform public.place_hold('5e550000-0000-0000-0000-000000000002', 1);
   raise notice 'PASS right invite code (any case) accepted';
 end $$;
 
@@ -212,5 +216,7 @@ do $$ begin
 end $$;
 
 reset role;
+
+revoke execute on function public.place_hold(uuid, int, text) from authenticated;
 
 select 'ALL CHECKS DONE' as result;

@@ -183,7 +183,7 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
         </div>
         {ev.privacy === "link_only" && (
           <label className="field"><span>Invite code <small>(optional, guests type it to book)</small></span>
-            <input value={invite ?? ""} onChange={(e) => setInvite(e.target.value.toUpperCase().replace(/\s/g, ""))} maxLength={20}
+            <input value={invite ?? ""} onChange={(e) => setInvite(e.target.value.toUpperCase().replace(/\s/g, ""))} minLength={6} maxLength={20}
               placeholder={ev.hasInviteCode ? "A code is set. Type a new one to change it" : "e.g. ROOF24, or leave empty"} />
             {ev.hasInviteCode && invite === null && <button type="button" className="linkish" onClick={() => setInvite("")}>Remove the code</button>}
           </label>

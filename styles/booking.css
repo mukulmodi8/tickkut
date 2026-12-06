@@ -39,6 +39,9 @@
 .tk-main p { margin: 4px 0; font-size: 14px; }
 .tk-where { font-weight: 600; }
 .tk-items { color: var(--muted); }
+.tk-cancel { margin-top: 8px; font-size: 14px; }
+.tk-cancel summary { cursor: pointer; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; width: max-content; }
+.tk-cancel form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; }
 .tk-stub { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #fff; padding: 12px 8px; text-align: center; border-left: 2px dashed rgba(255, 255, 255, .55); }
 .tk-stub::before, .tk-stub::after { content: ""; position: absolute; left: -9px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); }
 .tk-stub::before { top: -8px; } .tk-stub::after { bottom: -8px; }

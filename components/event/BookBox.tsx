@@ -60,7 +60,7 @@ export default function BookBox({ event: ev, live, signedIn, path }: { event: Ev
       {ev.privacy === "link_only" && (
         <label className="invite">
           <span>Invite code <small className="muted">(if the host gave you one)</small></span>
-          <input name="invite" autoComplete="off" maxLength={12} placeholder="e.g. ROOF24" />
+          <input name="invite" autoComplete="off" maxLength={20} placeholder="e.g. ROOF24" />
         </label>
       )}
       {ev.tiers.map((t) => {

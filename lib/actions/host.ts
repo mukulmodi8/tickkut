@@ -20,7 +20,7 @@ const MESSAGES: Record<string, string> = {
   too_many_points: "Keep \"What you'll do\" and \"What's included\" to 8 points each.",
   bad_questions: "One of your guest questions is not allowed. We never ask for ID numbers, bank details, passwords, religion, caste or health.",
   needs_announce: "Add a short note for coming-soon events, for example \"in January\".",
-  bad_invite_code: "The invite code should be 4 to 20 letters or numbers, no spaces.",
+  bad_invite_code: "The invite code should be 6 to 20 letters or numbers, no spaces.",
   too_many_rows: "That is more dates or ticket types than we allow (30 dates, 10 ticket types).",
   bad_capacity: "Each date needs between 1 and 5,000 spots.",
   date_in_past: "One of the new dates is in the past. Pick a future date and time.",
@@ -46,6 +46,8 @@ export async function saveEvent(_prev: SaveState, form: FormData): Promise<SaveS
   let p: Record<string, unknown>;
   try { p = JSON.parse(String(form.get("event") ?? "{}")); } catch { return { error: "Something went wrong. Please try again." }; }
   const id = typeof p.id === "string" && /^[0-9a-f-]{36}$/i.test(p.id) ? p.id : null;
+  // new invite codes: at least 6 characters (shorter ones are too easy to guess)
+  if (typeof p.invite_code === "string" && p.invite_code !== "" && p.invite_code.length < 6) return { error: MESSAGES.bad_invite_code };
   const supabase = await supabaseServer();
   const { data, error } = await supabase.rpc("save_event", { p_event: id, p });
   if (error) return { error: message(error) };
