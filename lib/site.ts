@@ -10,12 +10,16 @@ export const SITE = {
   liveCities: ["Jabalpur"],
   comingCities: ["Bhopal", "Indore", "Gwalior", "Ujjain"],
   defaultCity: "Jabalpur",
-  /** rupees per paid ticket, paid by the guest on top of the host's price */
-  bookingFeeRupees: 35,
-  /** Razorpay's fee, taken from the host's share (percent of the ticket price) */
+  /** convenience fee per paid ticket, paid by the guest on top of the host's price: feePercent of the price, at least
+   *  feeFloorRupees and at most feeMaxRupees; on very cheap tickets the floor drops to feeCheapPercent of the price,
+   *  but never below feeLowestRupees. The host gets 100% of the price and pays no commission. */
+  feePercent: 10,
+  feeCheapPercent: 15,
+  feeFloorRupees: 12,
+  feeLowestRupees: 10,
+  feeMaxRupees: 99,
+  /** Razorpay's fee: the guest pays it too, added inside the same "Convenience fee" line (percent of everything collected) */
   gatewayFeePercent: 2.36,
-  /** first N events of each host: Tickkut pays the gateway fee */
-  hostFreeGatewayEvents: 3,
   payoutDaysAfterEvent: 2,
   /** minutes an unpaid checkout keeps its seats */
   holdMinutes: 15,

@@ -69,7 +69,7 @@ begin
     '{"age":"Other: Thirty","ok":true,"ig":"  @meera  ","sneaky":"extra"}', null, 'v1');
   b := public.my_bookings(id1) -> 0;
   if b ->> 'state' <> 'awaiting_payment' then raise exception 'FAIL paid booking state %', b ->> 'state'; end if;
-  if (b ->> 'ticket_paise')::int <> 39800 or (b ->> 'fee_paise')::int <> 7000 or (b ->> 'total_paise')::int <> 46800 then raise exception 'FAIL price or fee wrong: %', b; end if;
+  if (b ->> 'ticket_paise')::int <> 39800 or (b ->> 'fee_paise')::int <> 5060 or (b ->> 'total_paise')::int <> 44860 then raise exception 'FAIL price or fee wrong: %', b; end if;
   if b ->> 'entry_code' is not null then raise exception 'FAIL entry code before payment'; end if;
   if b -> 'answers' <> '{"age":"Other: Thirty","ig":"@meera","ok":true}'::jsonb then raise exception 'FAIL answers not cleaned: %', b -> 'answers'; end if;
   if b -> 'event' ->> 'address' is not null or b -> 'event' ->> 'venue' <> 'Wright Town' then raise exception 'FAIL address shown before confirmation'; end if;
@@ -92,7 +92,7 @@ begin
   if public.seats_left('5e550000-0000-0000-0000-000000000004') <> 3 then raise exception 'FAIL free booking seats wrong'; end if;
   if exists (select 1 from public.holds where session_id = '5e550000-0000-0000-0000-000000000004') then raise exception 'FAIL free booking left a hold'; end if;
   id1 := public.start_booking('5e550000-0000-0000-0000-000000000004', '[{"tier_id":"7e000000-0000-0000-0000-000000000001","qty":1},{"tier_id":"7e000000-0000-0000-0000-000000000002","qty":1}]', '{"age":"18-25","ok":true}', null, 'v1');
-  if (public.my_bookings(id1) -> 0 ->> 'fee_paise')::int <> 3500 then raise exception 'FAIL fee charged on free tickets'; end if;
+  if (public.my_bookings(id1) -> 0 ->> 'fee_paise')::int <> 2530 then raise exception 'FAIL fee charged on free tickets'; end if;
   begin
     perform public.cancel_booking((select (x ->> 'id')::uuid from jsonb_array_elements(public.my_bookings()) x where x ->> 'state' = 'confirmed' limit 1));
     raise exception 'FAIL a confirmed booking was cancelled from checkout';

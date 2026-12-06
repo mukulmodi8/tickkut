@@ -1,5 +1,5 @@
 import { SITE } from "@/lib/site";
-import { N, contactLine, fee } from "./shared";
+import { N, contactLine, feeRule } from "./shared";
 import type { PolicyDoc } from "./types";
 
 export const hostTerms: PolicyDoc = {
@@ -33,8 +33,8 @@ export const hostTerms: PolicyDoc = {
       `Follow the age limits on your event page and check ID where needed. Do not serve alcohol at events listed on ${N}.`,
     ] },
     { h: "Prices, the convenience fee and your payout", body: [
-      `You set your ticket price. Guests pay online through ${N}, on a secure Razorpay page. Guests also pay a convenience fee of ${fee} per paid ticket. The convenience fee belongs to ${N} and is not taken out of your price.`,
-      `You receive your ticket price minus the payment gateway's fee (about ${SITE.gatewayFeePercent}% of the ticket price), paid to your bank account about ${SITE.payoutDaysAfterEvent} days after your event. Welcome offer: on your first ${SITE.hostFreeGatewayEvents} events, ${N} pays the gateway fee, so you receive your full ticket price.`,
+      `You set your ticket price. Guests pay online through ${N}, on a secure Razorpay page. Guests also pay a convenience fee on each paid ticket: ${feeRule}. The convenience fee belongs to ${N} and is not taken out of your price.`,
+      `You receive 100% of your ticket price, paid to your bank account about ${SITE.payoutDaysAfterEvent} days after your event. The payment gateway's fee (about ${SITE.gatewayFeePercent}%) is added to the guest's convenience fee, so it never comes out of your share. We charge hosts no commission at the moment.`,
       `Do not ask guests to pay you again, or pay you outside ${N}, for a ticket they booked here, and do not charge anything at the door that is not on your event page.`,
       "We may change our fees. We will tell you at least 14 days before, and the change applies only to events you publish after that.",
     ] },

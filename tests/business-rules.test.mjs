@@ -14,9 +14,9 @@ describe("seats and holds (phase 3)", () => {
 });
 
 describe("prices, fees and payouts (phase 4)", () => {
-  test.todo("guests pay a ₹35 convenience fee per PAID ticket; free tickets have no fee");
-  test.todo("host share = ticket price minus the gateway fee (2.36%); the convenience fee is never taken from the host");
-  test.todo("on a host's first 3 events Tickkut pays the gateway fee, so the host gets the full price");
+  test.todo("guests pay a convenience fee per PAID ticket (10% of the price, ₹12 to ₹99, plus Razorpay's cut); free tickets have no fee");
+  test.todo("host share = 100% of the ticket price; the convenience fee and the gateway fee are paid by the guest");
+  test.todo("no host commission for now (host_commission_percent = 0)");
   test.todo("payouts go out about 2 days after the event");
   test.todo("an open report on an event holds that event's payout");
   test.todo("a refund due after payout is recovered from the host (7 days) or from future payouts");

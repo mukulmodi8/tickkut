@@ -43,8 +43,7 @@ export default async function Page({ searchParams }: Props) {
           <h2>What it costs</h2>
           <ul>
             <li>Listing is free. No sign-up or monthly charges.</li>
-            <li>Guests pay a small convenience fee at checkout; nothing is taken from your price for it. The exact amount is in the <Link href="/policies/host-terms">host agreement</Link>.</li>
-            <li>Your first {SITE.hostFreeGatewayEvents} events: we pay the payment gateway fee for you.</li>
+            <li>You keep 100% of your ticket price, with no commission. Guests pay a convenience fee and the payment gateway fee at checkout. The rule is in the <Link href="/policies/host-terms">host agreement</Link>.</li>
             <li>New hosts start with up to {SITE.newHostEventLimit} live events and ₹{SITE.newHostSalesLimitRupees.toLocaleString("en-IN")} in sales until we verify you.</li>
           </ul>
           <p className="muted fine">You use the same Tickkut account to book tickets and to host. Hosts also verify a mobile number.</p>

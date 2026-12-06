@@ -6,15 +6,20 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const site = readFileSync(new URL("../lib/site.ts", import.meta.url), "utf8");
-const sql = readFileSync(new URL("../supabase/migrations/20261204000000_init.sql", import.meta.url), "utf8");
+// the fee numbers live in the fee-rules migration, the rest in the first one
+const sql = ["20261204000000_init.sql", "20261215000000_fee_rules.sql"]
+  .map((f) => readFileSync(new URL(`../supabase/migrations/${f}`, import.meta.url), "utf8")).join("\n");
 
 const fromSite = (name) => Number(site.match(new RegExp(`\\b${name}:\\s*([0-9.]+)`))?.[1]);
 const fromSql = (name) => Number(sql.match(new RegExp(`\\b${name}\\s+[a-z0-9(),]+\\s+not null default ([0-9.]+)`))?.[1]);
 
 const pairs = [
-  ["bookingFeeRupees", "booking_fee_paise", 100],
+  ["feePercent", "fee_percent", 1],
+  ["feeCheapPercent", "fee_cheap_percent", 1],
+  ["feeFloorRupees", "fee_floor_paise", 100],
+  ["feeLowestRupees", "fee_lowest_paise", 100],
+  ["feeMaxRupees", "fee_max_paise", 100],
   ["gatewayFeePercent", "gateway_fee_percent", 1],
-  ["hostFreeGatewayEvents", "host_free_gateway_events", 1],
   ["payoutDaysAfterEvent", "payout_days_after_event", 1],
   ["holdMinutes", "hold_minutes", 1],
   ["newHostEventLimit", "new_host_event_limit", 1],

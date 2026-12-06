@@ -151,7 +151,7 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
           ))}
         </ul>
         {ev.tiers.length < 10 && <button type="button" className="btn ghost small" onClick={() => set("tiers", [...ev.tiers, { name: "", pricePaise: 0, note: "" }])}>+ Add a ticket type</button>}
-        <p className="muted fine">Price 0 makes the ticket free. Guests pay a small convenience fee on paid tickets; you get your full price, minus the payment gateway fee (see the host agreement).</p>
+        <p className="muted fine">Price 0 makes the ticket free. Guests pay a small convenience fee on paid tickets; you get your full price, with no commission (see the host agreement).</p>
       </section>
 
       <section className="panel ed-sec">

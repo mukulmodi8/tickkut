@@ -36,7 +36,7 @@ export default function BookBox({ event: ev, live, signedIn, path, access }: { e
   const n = Object.values(qty).reduce((a, b) => a + b, 0);
   const cap = Math.min(ev.maxPerBooking, s.left);
   const tickets = ev.tiers.reduce((sum, t) => sum + (qty[t.id] ?? 0) * t.pricePaise, 0);
-  // The convenience fee (SITE.bookingFeeRupees per paid ticket) is shown at checkout, not here (owner's rule, as on the first site).
+  // The convenience fee (fee rules in lib/site.ts, worked out in the database) is shown at checkout, not here (owner's rule, as on the first site).
   const add = (id: string, d: number) => setQty((q) => ({ ...q, [id]: Math.max(0, (q[id] ?? 0) + d) }));
 
   return (

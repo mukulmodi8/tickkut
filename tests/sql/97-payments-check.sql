@@ -37,20 +37,20 @@ declare b uuid; tok text;
 begin
   b := public.start_booking('5e550000-0000-0000-0000-000000000097', '[{"tier_id":"7e000000-0000-0000-0000-000000000097","qty":2}]', '{}', null, 'v1');
   perform set_config('t.b1', b::text, false);
-  -- total = 2 x 500 + 2 x 35 fee = 1070 rupees
-  tok := public.test_sign('order:' || b || ':order_TEST000001:107000');
+  -- total = 2 x 500 + 2 x (fee 50 + Razorpay part 13.30) = 1126.60 rupees
+  tok := public.test_sign('order:' || b || ':order_TEST000001:112660');
   begin perform public.attach_order(b, 'order_TEST000001', 50000, public.test_sign('order:' || b || ':order_TEST000001:50000'));
     raise exception 'FAIL order for the wrong amount attached';
   exception when raise_exception then if sqlerrm <> 'bad_amount' then raise; end if; end;
-  begin perform public.attach_order(b, 'order_TEST000001', 107000, 'made-up-token');
+  begin perform public.attach_order(b, 'order_TEST000001', 112660, 'made-up-token');
     raise exception 'FAIL order with a made-up token attached';
   exception when raise_exception then if sqlerrm <> 'bad_token' then raise; end if; end;
-  begin perform public.attach_order(b, 'not an order', 107000, tok);
+  begin perform public.attach_order(b, 'not an order', 112660, tok);
     raise exception 'FAIL malformed order id attached';
   exception when raise_exception then if sqlerrm <> 'bad_order' then raise; end if; end;
-  perform public.attach_order(b, 'order_TEST000001', 107000, tok);
+  perform public.attach_order(b, 'order_TEST000001', 112660, tok);
   if public.booking_order(b) <> 'order_TEST000001' then raise exception 'FAIL order not saved on the booking'; end if;
-  begin perform public.attach_order(b, 'order_TEST000009', 107000, public.test_sign('order:' || b || ':order_TEST000009:107000'));
+  begin perform public.attach_order(b, 'order_TEST000009', 112660, public.test_sign('order:' || b || ':order_TEST000009:112660'));
     raise exception 'FAIL second order attached';
   exception when raise_exception then if sqlerrm <> 'order_exists' then raise; end if; end;
   raise notice 'PASS orders attach only with the server''s token, for the exact total, once';
@@ -62,7 +62,7 @@ do $$
 declare b uuid := current_setting('t.b1')::uuid;
 begin
   if public.booking_order(b) is not null then raise exception 'FAIL another guest sees the order'; end if;
-  begin perform public.attach_order(b, 'order_TEST000008', 107000, public.test_sign('order:' || b || ':order_TEST000008:107000'));
+  begin perform public.attach_order(b, 'order_TEST000008', 112660, public.test_sign('order:' || b || ':order_TEST000008:112660'));
     raise exception 'FAIL another guest attached an order';
   exception when raise_exception then if sqlerrm <> 'not_found' then raise; end if; end;
   raise notice 'PASS orders are private to the guest';
@@ -99,7 +99,7 @@ declare b uuid;
 begin
   b := public.start_booking('5e550000-0000-0000-0000-000000000097', '[{"tier_id":"7e000000-0000-0000-0000-000000000097","qty":1}]', '{}', null, 'v1');
   perform set_config('t.b2', b::text, false);
-  perform public.attach_order(b, 'order_TEST000002', 53500, public.test_sign('order:' || b || ':order_TEST000002:53500'));
+  perform public.attach_order(b, 'order_TEST000002', 56330, public.test_sign('order:' || b || ':order_TEST000002:56330'));
 end $$;
 
 reset role;
@@ -115,7 +115,7 @@ declare b uuid;
 begin
   b := public.start_booking('5e550000-0000-0000-0000-000000000097', '[{"tier_id":"7e000000-0000-0000-0000-000000000097","qty":1}]', '{}', null, 'v1');
   perform set_config('t.b3', b::text, false);
-  perform public.attach_order(b, 'order_TEST000003', 53500, public.test_sign('order:' || b || ':order_TEST000003:53500'));
+  perform public.attach_order(b, 'order_TEST000003', 56330, public.test_sign('order:' || b || ':order_TEST000003:56330'));
 end $$;
 
 select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
