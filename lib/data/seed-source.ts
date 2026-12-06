@@ -2,7 +2,7 @@
 // lib/data/index.ts only loads this file when NODE_ENV is "development" and no Supabase keys are set.
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import type { EventDetail, EventSummary, GuestQuestion, HostSummary } from "@/lib/types";
+import type { EventDetail, EventSummary, GuestQuestion, HostSummary, PastEvent } from "@/lib/types";
 import type { DataSource } from "./source";
 
 interface SeedSession { day: number; time: string; capacity: number; sold: number }
@@ -66,6 +66,15 @@ export const seedSource: DataSource = {
     const e = s.events.find((x) => x.slug === slug);
     const d = e && toDetail(e, s.hosts);
     return d && d.privacy === "public" && visible(d) ? d : null;
+  },
+  async pastEventBySlug(slug): Promise<PastEvent | null> {
+    const s = await load();
+    const e = s.events.find((x) => x.slug === slug);
+    const d = e && toDetail(e, s.hosts);
+    if (!e || !d || d.privacy !== "public" || visible(d) || e.status === "draft") return null;
+    const last = e.sessions.map((x) => startIso(x.day, x.time)).sort().at(-1) ?? "";
+    return { slug: d.slug, title: d.title, tagline: d.tagline, kind: d.kind, category: d.category, city: d.city, area: d.area,
+      status: d.status, host: { slug: d.host.slug, name: d.host.name }, lastStart: last };
   },
   async eventByCode(code) {
     const s = await load();

@@ -36,7 +36,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [city, source, me] = await Promise.all([currentCity(), getSource(), currentUser()]);
   return (
-    <html lang="en" className={`${bricolage.variable} ${jakarta.variable}`}>
+    <html lang="en-IN" className={`${bricolage.variable} ${jakarta.variable}`}>
       <body>
         <Header city={city} live={source.kind === "supabase"} me={me ? { name: me.name || me.email || "Account" } : null} />
         <main id="main">{children}</main>

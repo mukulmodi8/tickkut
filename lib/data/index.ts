@@ -17,5 +17,6 @@ export const getSource = cache(async (): Promise<DataSource> => {
 
 export const listEvents = cache(async (city: string) => (await getSource()).listEvents(city));
 export const eventBySlug = cache(async (slug: string) => (await getSource()).eventBySlug(slug));
+export const pastEventBySlug = cache(async (slug: string) => (await getSource()).pastEventBySlug(slug));
 export const eventByCode = cache(async (code: string) => (await getSource()).eventByCode(code));
 export const hostPage = cache(async (slug: string) => (await getSource()).hostPage(slug));

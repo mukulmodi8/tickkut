@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { startBooking } from "@/lib/actions/booking";
 import { inr, relDay, time } from "@/lib/format";
-import type { EventDetail } from "@/lib/types";
+import type { EventAccess, EventDetail } from "@/lib/types";
 import GuestQuestions from "./GuestQuestions";
 
 function spotInfo(left: number, cap: number): [string, string] {
@@ -14,7 +14,8 @@ function spotInfo(left: number, cap: number): [string, string] {
 
 /** Session picker, ticket counts and total. With Supabase connected the button starts a real booking:
  *  free tickets are confirmed at once, paid ones go to checkout (fee shown there) with the seats held. */
-export default function BookBox({ event: ev, live, signedIn, path }: { event: EventDetail; live: boolean; signedIn: boolean; path: string }) {
+/** access: what a link-only event asks for ("code", "guest_list" or "open"); unknown in sample mode, so the code box shows. */
+export default function BookBox({ event: ev, live, signedIn, path, access }: { event: EventDetail; live: boolean; signedIn: boolean; path: string; access?: EventAccess }) {
   const [state, action, pending] = useActionState(startBooking, {});
   const firstOpen = Math.max(0, ev.sessions.findIndex((s) => s.left > 0));
   const [si, setSi] = useState(firstOpen);
@@ -39,7 +40,9 @@ export default function BookBox({ event: ev, live, signedIn, path }: { event: Ev
   const add = (id: string, d: number) => setQty((q) => ({ ...q, [id]: Math.max(0, (q[id] ?? 0) + d) }));
 
   return (
-    <form className="book" id="book" aria-labelledby="book-h" action={action}>
+    // onSubmit sends the form ourselves, so React does not clear the code and answers when the booking comes back with an error
+    <form className="book" id="book" aria-labelledby="book-h" action={action}
+      onSubmit={(e) => { e.preventDefault(); const data = new FormData(e.currentTarget); startTransition(() => action(data)); }}>
       <input type="hidden" name="session" value={s.id} />
       <input type="hidden" name="items" value={JSON.stringify(ev.tiers.filter((t) => qty[t.id]).map((t) => ({ tier_id: t.id, qty: qty[t.id] })))} />
       <input type="hidden" name="back" value={path} />
@@ -57,7 +60,10 @@ export default function BookBox({ event: ev, live, signedIn, path }: { event: Ev
         })}
       </div>
       <div className="bar" title={`${s.capacity - s.left} of ${s.capacity} booked`}><i style={{ width: `${Math.round(((s.capacity - s.left) / s.capacity) * 100)}%` }} /></div>
-      {ev.privacy === "link_only" && (
+      {ev.privacy === "link_only" && access === "guest_list" && (
+        <p className="notice invite" role="note"><b>Invite only.</b> Book with the phone number or email the host invited.</p>
+      )}
+      {ev.privacy === "link_only" && (access === undefined || access === "code") && (
         <label className="invite">
           <span>Invite code <small className="muted">(if the host gave you one)</small></span>
           <input name="invite" autoComplete="off" maxLength={20} placeholder="e.g. ROOF24" />

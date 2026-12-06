@@ -66,13 +66,16 @@ export interface EventSummary {
 export interface GuestQuestion {
   id: string;
   label: string;
-  /** "agree" = a rule the guest must tick (always required; up to 3, not counted in the 8 questions) */
-  kind: "yes_no" | "text" | "number" | "choice" | "agree";
+  /** "text" = short answer, "long" = paragraph (up to 1000 characters), "choice" = pick one, "multi" = tick any,
+   *  "agree" = a rule the guest must tick (always required; up to 3, not counted in the 8 questions) */
+  kind: "yes_no" | "text" | "long" | "number" | "choice" | "multi" | "agree";
   required: boolean;
-  /** only for "choice" */
+  /** only for "choice" and "multi" */
   choices?: string[];
-  /** only for "choice": adds "Other" with a short text box */
+  /** only for "choice" and "multi": adds "Other" with a short text box */
   other?: boolean;
+  /** only for "text": the most characters (10 to 200, default 80) */
+  max?: number;
 }
 
 export interface EventDetail extends EventSummary {
@@ -96,4 +99,13 @@ export interface EventDetail extends EventSummary {
 export interface HostPage {
   host: HostSummary;
   events: EventSummary[];
+}
+
+/** What a link-only event's booking box asks for: the invite code, a guest-list account, or nothing. */
+export type EventAccess = "open" | "code" | "guest_list";
+
+/** What an event page shows after the event is over (no address, no booking). */
+export interface PastEvent {
+  slug: string; title: string; tagline: string; kind: EventKind; category: string; city: string; area: string;
+  status: EventStatus; host: { slug: string; name: string }; lastStart: string;
 }

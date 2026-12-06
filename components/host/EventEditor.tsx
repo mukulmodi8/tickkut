@@ -14,7 +14,8 @@ const PALETTES: [string, string, string][] = [
 ];
 
 const Q_KINDS: [GuestQuestion["kind"], string][] = [
-  ["text", "Short answer"], ["yes_no", "Yes / No"], ["number", "Number"], ["choice", "Pick one"], ["agree", "Rule to tick"],
+  ["text", "Short answer"], ["long", "Paragraph (long answer)"], ["yes_no", "Yes / No"], ["number", "Number"],
+  ["choice", "Pick one"], ["multi", "Tick any (checkboxes)"], ["agree", "Rule to tick"],
 ];
 
 /** India time <-> the value of an <input type="datetime-local"> */
@@ -40,7 +41,7 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
     area: ev.area, venue_name: ev.venueName, venue_is_private: ev.venueIsPrivate, full_address: ev.fullAddress, map_link: ev.mapLink,
     colors: ev.colors, duration_min: ev.durationMin, language: ev.language, age_limit: ev.ageLimit,
     learn: ev.learn, included: ev.included, status, privacy: ev.privacy, max_per_booking: ev.maxPerBooking,
-    guest_questions: askQs ? ev.guestQuestions : [], announce_text: ev.announceText,
+    guest_questions: askQs ? ev.guestQuestions.map((q) => (q.kind === "text" && q.max !== undefined ? { ...q, max: Math.min(200, Math.max(10, q.max || 80)) } : q)) : [], announce_text: ev.announceText,
     sessions: ev.sessions.filter((s) => !s.cancelled).map((s) => ({ id: s.id, starts_at: s.startsAt, capacity: s.capacity })),
     tiers: ev.tiers.map((t) => ({ id: t.id, name: t.name, price_paise: t.pricePaise, note: t.note })),
     ...(invite !== null ? { invite_code: invite } : {}),
@@ -206,15 +207,21 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
                     <label className="field"><span>Answer type</span>
                       <select value={q.kind} onChange={(e) => {
                         const kind = e.target.value as GuestQuestion["kind"];
-                        setQ(i, { kind, required: kind === "agree" ? true : q.required, choices: kind === "choice" ? (q.choices?.length ? q.choices : ["", ""]) : undefined, other: kind === "choice" ? q.other : undefined });
+                        const listed = kind === "choice" || kind === "multi";
+                        setQ(i, { kind, required: kind === "agree" ? true : q.required, choices: listed ? (q.choices?.length ? q.choices : ["", ""]) : undefined, other: listed ? q.other : undefined, max: kind === "text" ? q.max : undefined });
                       }}>{Q_KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
                   </div>
-                  {q.kind === "choice" && (
-                    <ListField label="Choices" items={q.choices ?? []} onChange={(v) => setQ(i, { choices: v })} placeholder="One choice per line (2 to 8)" />
+                  {(q.kind === "choice" || q.kind === "multi") && (
+                    <ListField label={q.kind === "multi" ? "Options guests can tick" : "Choices"} items={q.choices ?? []} onChange={(v) => setQ(i, { choices: v })} placeholder="One option per line (2 to 8)" />
                   )}
+                  {q.kind === "text" && (
+                    <label className="field ed-max"><span>Most characters <small>(10 to 200)</small></span>
+                      <input type="number" min={10} max={200} value={q.max ?? 80} onChange={(e) => setQ(i, { max: e.target.value === "" ? undefined : Math.round(Number(e.target.value)) })} /></label>
+                  )}
+                  {q.kind === "long" && <small className="muted">Guests get a big box for up to 1,000 characters (plain text).</small>}
                   <div className="ed-qfoot">
-                    {q.kind !== "agree" && <label className="ed-inline"><input type="checkbox" checked={q.required} onChange={(e) => setQ(i, { required: e.target.checked })} /> Required</label>}
-                    {q.kind === "choice" && <label className="ed-inline"><input type="checkbox" checked={!!q.other} onChange={(e) => setQ(i, { other: e.target.checked })} /> Add &quot;Other&quot;</label>}
+                    {q.kind !== "agree" && <label className="ed-inline"><input type="checkbox" checked={q.required} onChange={(e) => setQ(i, { required: e.target.checked })} /> {q.kind === "multi" ? "Must tick at least one" : "Required"}</label>}
+                    {(q.kind === "choice" || q.kind === "multi") && <label className="ed-inline"><input type="checkbox" checked={!!q.other} onChange={(e) => setQ(i, { other: e.target.checked })} /> Add &quot;Other&quot;</label>}
                     <button type="button" className="linkish" onClick={() => set("guestQuestions", ev.guestQuestions.filter((_, j) => j !== i))}>Remove</button>
                   </div>
                 </li>

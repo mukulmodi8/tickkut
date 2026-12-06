@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import EventEditor from "@/components/host/EventEditor";
-import { categories, hostEvent, requireHost, STATUS_LABEL } from "@/lib/host";
+import GuestListBox from "@/components/host/GuestListBox";
+import { categories, guestInvites, hostEvent, requireHost, STATUS_LABEL } from "@/lib/host";
 
 export const metadata = { title: "Edit event", robots: { index: false } };
 
@@ -10,7 +11,7 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: 
 export default async function Page({ params, searchParams }: Props) {
   const { id } = await params;
   const me = await requireHost(`/host/events/${id}`);
-  const [ev, cats, sp] = await Promise.all([hostEvent(id), categories(), searchParams]);
+  const [ev, cats, sp, invites] = await Promise.all([hostEvent(id), categories(), searchParams, guestInvites(id)]);
   if (!ev) notFound();
   const closed = ev.status === "ended" || ev.status === "cancelled";
   const booked = ev.sessions.some((s) => s.booked);
@@ -27,7 +28,10 @@ export default async function Page({ params, searchParams }: Props) {
       </section>
       <div className="wrap host-page">
         {closed ? <p className="notice">This event has {ev.status === "ended" ? "ended" : "been cancelled"}, so it can no longer be changed.</p>
-          : <EventEditor initial={ev} cats={cats} hostCity={me.host.city} saved={sp.saved === "1"} />}
+          : <>
+            <EventEditor initial={ev} cats={cats} hostCity={me.host.city} saved={sp.saved === "1"} />
+            {ev.privacy === "link_only" && <GuestListBox event={id} on={invites.on} entries={invites.entries} />}
+          </>}
       </div>
     </>
   );

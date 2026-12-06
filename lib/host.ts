@@ -76,6 +76,13 @@ export async function hostEvent(id: string): Promise<EditorEvent | null> {
   };
 }
 
+/** The guest list of a link-only event (who may book), for the host's editor. */
+export async function guestInvites(id: string): Promise<{ on: boolean; entries: string[] }> {
+  const { data } = await (await supabaseServer()).rpc("host_guest_invites", { p_event: id });
+  const r = data as { on?: boolean; entries?: string[] } | null;
+  return { on: Boolean(r?.on), entries: r?.entries ?? [] };
+}
+
 export async function guestList(id: string): Promise<{ questions: GuestQuestion[]; guests: Guest[] } | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const { data: r, error } = await (await supabaseServer()).rpc("host_guest_list", { p_event: id }) as { data: any; error: unknown };

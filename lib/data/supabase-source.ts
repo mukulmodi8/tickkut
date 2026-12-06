@@ -1,7 +1,7 @@
 // Reads from Supabase with the public (anon) key. Row-level security in supabase/migrations decides what is visible:
 // only published or coming-soon PUBLIC events can be listed; link-only events come back only through event_detail(p_code).
 import { createClient } from "@supabase/supabase-js";
-import type { EventDetail, EventSummary, GuestQuestion, HostSummary } from "@/lib/types";
+import type { EventDetail, EventSummary, GuestQuestion, HostSummary, PastEvent } from "@/lib/types";
 import type { DataSource } from "./source";
 
 function db() {
@@ -79,6 +79,15 @@ export const supabaseSource: DataSource = {
   },
   eventBySlug: (slug) => eventDetail({ p_slug: slug }),
   eventByCode: (code) => eventDetail({ p_code: code }),
+  async pastEventBySlug(slug) {
+    const { data, error } = await db().rpc("past_event", { p_slug: slug });
+    if (error || !data) return null; // before the SEO migration runs, ended events simply show "not found"
+    const j = data as Record<string, string>;
+    return {
+      slug: j.slug!, title: j.title!, tagline: j.tagline ?? "", kind: j.kind as PastEvent["kind"], category: j.category!, city: j.city!,
+      area: j.area ?? "", status: j.status as PastEvent["status"], host: { slug: j.host_slug!, name: j.host_name! }, lastStart: j.last_start ?? "",
+    };
+  },
   async hostPage(slug) {
     const sb = db();
     const { data: h, error } = await sb.from("host_cards").select("*").eq("slug", slug).maybeSingle();

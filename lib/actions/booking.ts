@@ -11,7 +11,9 @@ const MESSAGES: Record<string, string> = {
   sold_out: "Sorry, there are not enough spots left on this date. Try fewer tickets or another date.",
   answer_required: "Please answer the host's required questions and tick the box at the end.",
   answer_invalid: "One of your answers did not look right. Please check them and try again.",
-  invite_code_wrong: "That invite code is not right. Check it with the host, or leave it empty if you were not given one.",
+  invite_code_wrong: "That invite code is not right. Check it with the host and type it again.",
+  invite_code_missing: "This event needs an invite code. Ask the host for it and type it in the Invite code box.",
+  not_on_guest_list: "This event is for the host's guest list only. Sign in with the phone number or email the host invited, or ask the host to add you.",
   approval_required: "This event needs the host's approval before you can book.",
   bad_quantity: "Please choose how many tickets you want.",
   over_limit: "You already have tickets for this date, and this would go over the most one person can book. Pick fewer tickets.",
@@ -32,14 +34,16 @@ export async function startBooking(_prev: BookState, form: FormData): Promise<Bo
   let items: unknown;
   try { items = JSON.parse(String(form.get("items") ?? "[]")); } catch { return { error: MESSAGES.bad_quantity }; }
 
-  // Answers: radio/text fields are named gq-<id>; "Other" adds gq-<id>-other; rule ticks send "on".
-  const answers: Record<string, string | boolean> = {};
+  // Answers: fields are named gq-<id>; "Other" adds gq-<id>-other; rule ticks send "on"; tick-any boxes send one gq-<id> per tick.
+  const answers: Record<string, string | boolean | string[]> = {};
   for (const [key, raw] of form.entries()) {
     if (!key.startsWith("gq-") || key.endsWith("-other") || typeof raw !== "string") continue;
     const id = key.slice(3);
     const kind = String(form.get(`kind-${id}`) ?? "");
+    const value = raw === "Other" ? `Other: ${String(form.get(`${key}-other`) ?? "").trim()}` : raw.trim();
     if (kind === "agree") { answers[id] = raw === "on"; continue; }
-    answers[id] = raw === "Other" ? `Other: ${String(form.get(`${key}-other`) ?? "").trim()}` : raw.trim();
+    if (kind === "multi") { answers[id] = [...((answers[id] as string[] | undefined) ?? []), value]; continue; }
+    answers[id] = value;
   }
 
   // invite code: checked (and counted) on its own first, because a failed booking undoes everything it wrote
@@ -54,6 +58,7 @@ export async function startBooking(_prev: BookState, form: FormData): Promise<Bo
     p_session: session, p_items: items, p_answers: answers, p_invite: null, p_terms_version: SITE.termsVersion,
   });
   if (error) {
+    if (error.message.includes("invite_code_wrong") && !invite) return { error: MESSAGES.invite_code_missing };
     const code = Object.keys(MESSAGES).find((k) => error.message.includes(k));
     return { error: code ? MESSAGES[code] : "Something went wrong. Please try again." };
   }

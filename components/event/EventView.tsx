@@ -6,7 +6,7 @@ import { currentUser } from "@/lib/auth";
 import { getSource } from "@/lib/data";
 import { supabaseServer } from "@/lib/supabase/server";
 import { duration, fromPrice, longDate, soonNote, time } from "@/lib/format";
-import type { EventDetail } from "@/lib/types";
+import type { EventAccess, EventDetail } from "@/lib/types";
 import BookBox from "./BookBox";
 
 export default async function EventView({ event: ev }: { event: EventDetail }) {
@@ -16,6 +16,11 @@ export default async function EventView({ event: ev }: { event: EventDetail }) {
   if (me && ev.status === "coming_soon") {
     const { data } = await (await supabaseServer()).from("interest").select("id").eq("event_id", ev.id).eq("user_id", me.id).is("opted_out_at", null).limit(1);
     already = Boolean(data?.length);
+  }
+  let access: EventAccess | undefined;
+  if (live && ev.privacy === "link_only") {
+    const { data } = await (await supabaseServer()).rpc("event_access", { p_event: ev.id });
+    access = data === "guest_list" || data === "code" || data === "open" ? data : undefined; // unknown: show the code box
   }
   const soon = ev.status === "coming_soon";
   const next = ev.sessions[0];
@@ -98,7 +103,7 @@ export default async function EventView({ event: ev }: { event: EventDetail }) {
             <InterestButton eventId={ev.id} path={sharePath} state={!live ? "off" : me ? "in" : "out"} already={already} />
           </aside>
         ) : (
-          <BookBox event={ev} live={live} signedIn={Boolean(me)} path={sharePath} />
+          <BookBox event={ev} live={live} signedIn={Boolean(me)} path={sharePath} access={access} />
         )}
       </div>
     </>

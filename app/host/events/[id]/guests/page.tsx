@@ -44,7 +44,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                       <td>{g.phone && <a href={`tel:${g.phone}`}>{g.phone}</a>}{g.phone && g.email && <br />}{g.email && <a href={`mailto:${g.email}`}>{g.email}</a>}</td>
                       <td>{g.items}</td>
                       <td><code>{g.entryCode}</code></td>
-                      {qs.map((q) => <td key={q.id}>{String(g.answers[q.id] ?? "—")}</td>)}
+                      {qs.map((q) => <td key={q.id} className={q.kind === "long" ? "gl-long" : undefined}>{String(g.answers[q.id] ?? "—")}</td>)}
                       <td>{g.checkedIn ? <span className="vtick">✓ {g.checkedIn}/{g.qty}</span> : <span className="muted">0/{g.qty}</span>}</td>
                     </tr>
                   ))}

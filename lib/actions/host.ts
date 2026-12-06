@@ -33,6 +33,9 @@ const MESSAGES: Record<string, string> = {
   has_bookings: "People have booked this event, so it cannot go back to draft. Call off dates instead.",
   new_host_limit: "New hosts can have 2 events on sale at a time. We lift this once we have verified you.",
   bad_status: "Pick Save draft, Coming soon or Put on sale.",
+  guest_list_link_only: "A guest list works only for Link only events. Pick Link only and save first.",
+  guest_list_empty: "Add at least one phone number or email before turning the guest list on.",
+  too_many_guests: "A guest list can have up to 500 people.",
   paid_tickets: "This date has paid tickets. Calling it off needs refunds, which open with online payments. Write to us for now.",
 };
 
@@ -65,6 +68,23 @@ export async function cancelDate(eventId: string, _prev: SaveState, form: FormDa
   revalidatePath(`/host/events/${eventId}`);
   revalidatePath("/host");
   return { saved: true };
+}
+
+export type GuestListState = SaveState & { count?: number };
+
+/** Saves the guest list of a link-only event: one phone number or email per line. */
+export async function saveGuestList(eventId: string, _prev: GuestListState, form: FormData): Promise<GuestListState> {
+  const on = form.get("on") === "on";
+  const entries = String(form.get("entries") ?? "").split(/[\n,;]+/).map((s) => s.trim()).filter(Boolean);
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc("set_guest_list", { p_event: eventId, p_on: on, p_entries: entries });
+  if (error) {
+    const bad = /bad_guest_entry: (.*)/.exec(error.message)?.[1];
+    if (bad) return { error: `"${bad}" is not a 10-digit phone number or an email. Fix or remove that line.` };
+    return { error: message(error) };
+  }
+  revalidatePath(`/host/events/${eventId}`);
+  return { saved: true, count: data as number };
 }
 
 export type CheckInResult = {

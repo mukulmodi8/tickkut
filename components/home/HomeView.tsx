@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import EventCard, { eventHref } from "@/components/EventCard";
 import RotatingLine from "@/components/fx/RotatingLine";
 import { dayKey } from "@/lib/format";
+import { isThisWeekend } from "@/lib/seo";
 import type { EventKind, EventSummary } from "@/lib/types";
 
 const DATES = [["any", "Any date"], ["today", "Today"], ["tomorrow", "Tomorrow"], ["weekend", "This weekend"], ["week", "Next 7 days"]] as const;
@@ -17,10 +18,7 @@ function inRange(iso: string, k: DateKey, now = new Date()) {
   if (k === "today") return d === day(0);
   if (k === "tomorrow") return d === day(1);
   if (k === "week") return d >= day(0) && d <= day(7);
-  // weekend: the coming Saturday and Sunday (today counts if it is one)
-  const wd = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Kolkata" })).getDay();
-  const toSat = wd === 0 ? -1 : 6 - wd;
-  return d === day(toSat) || d === day(toSat + 1);
+  return isThisWeekend(iso, now);
 }
 
 /** the header search: every word must appear in the title, category, area, host or tagline */

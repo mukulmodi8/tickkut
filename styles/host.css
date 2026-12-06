@@ -146,3 +146,5 @@
   .ci { grid-template-columns: minmax(0, 1fr); }
   .ci-in input { font-size: 24px; letter-spacing: .18em; }
 }
+.ed-guests { max-width: 820px; margin-top: 16px; }
+.gl-long { min-width: 220px; max-width: 360px; white-space: pre-wrap; }

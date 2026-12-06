@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SITE } from "@/lib/site";
 
-export const metadata = { title: "For hosts" };
+export const metadata = { title: "Host workshops & events in Jabalpur", description: "List your workshop, class or event on Tickkut, sell tickets online and check guests in at the door.", alternates: { canonical: "/for-hosts" } };
 
 type Props = { searchParams: Promise<{ cat?: string }> };
 

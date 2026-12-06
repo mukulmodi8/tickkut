@@ -93,8 +93,9 @@
 .gq legend { font-weight: 700; font-size: 15px; padding: 12px 0 0; float: left; width: 100%; }
 .gq-row { display: grid; gap: 6px; font-size: 14px; }
 .gq-label small { color: var(--muted); }
-.gq-row input[type="text"], .gq-row input[type="number"], .gq-other { border: 1.5px solid var(--line); border-radius: 9px; padding: 9px 11px; background: var(--surface); }
-.gq-row input:focus { outline: none; border-color: var(--brand); }
+.gq-row input[type="text"], .gq-row input[type="number"], .gq-row textarea, .gq-other { border: 1.5px solid var(--line); border-radius: 9px; padding: 9px 11px; background: var(--surface); }
+.gq-row textarea { font: inherit; resize: vertical; min-height: 88px; }
+.gq-row input:focus, .gq-row textarea:focus { outline: none; border-color: var(--brand); }
 .gq-opts { display: flex; flex-wrap: wrap; gap: 8px; }
 .gq-opts label { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--line); border-radius: 9px; padding: 6px 12px; cursor: pointer; }
 .gq-opts label:has(input:checked) { border-color: var(--brand); background: var(--surface2); }

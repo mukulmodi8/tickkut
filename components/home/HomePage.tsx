@@ -4,6 +4,8 @@ import { currentCity } from "@/lib/city";
 import { listEvents } from "@/lib/data";
 import { isLiveCity } from "@/lib/site";
 import type { EventKind } from "@/lib/types";
+import CityAbout from "@/components/city/CityAbout";
+import { dated, isThisWeekend, slugify } from "@/lib/seo";
 import HeroSlider from "./HeroSlider";
 import HomeView from "./HomeView";
 import HostIdeas from "./HostIdeas";
@@ -14,13 +16,25 @@ const HEAD = {
   event: { h: <>Go out. Meet <span>people</span>.</>, p: "House parties, meetups, board games, heritage walks and more happening near you." },
 };
 
-/** Home, Workshops and Local events all use this page; kind narrows the list. */
-export default async function HomePage({ kind }: { kind?: EventKind }) {
-  const city = await currentCity();
+export interface HomePageProps {
+  kind?: EventKind;
+  /** set on /jabalpur pages; otherwise the visitor's chosen city */
+  city?: string;
+  weekend?: boolean;
+  category?: string;
+}
+
+/** Home, Workshops, Local events and the city pages (/jabalpur/...) all use this page; the props narrow the list. */
+export default async function HomePage({ kind, city: cityProp, weekend, category }: HomePageProps) {
+  const city = cityProp ?? (await currentCity());
   const all = await listEvents(city);
-  const live = all.filter((e) => e.status === "published" && e.nextStart && (!kind || e.kind === kind))
-    .sort((a, b) => a.nextStart.localeCompare(b.nextStart));
-  const soon = all.filter((e) => e.status === "coming_soon" && (!kind || e.kind === kind));
+  const fits = (e: (typeof all)[number]) => (!kind || e.kind === kind) && (!category || e.category === category);
+  const live = dated(all).filter((e) => fits(e) && (!weekend || isThisWeekend(e.nextStart)));
+  const soon = weekend ? [] : all.filter((e) => e.status === "coming_soon" && fits(e));
+  const head = category
+    ? { h: <>{category} <span>in {city}</span></>, p: kind === "workshop" ? `Hands-on ${category.toLowerCase()} workshops in ${city}.` : `${category} happening in ${city}.` }
+    : weekend ? { h: <>This <span>weekend</span></>, p: `Workshops and events in ${city} on the coming Saturday and Sunday.` }
+    : kind ? HEAD[kind] : null;
 
   const hostBar = (
     <div className="hostbar">
@@ -39,13 +53,24 @@ export default async function HomePage({ kind }: { kind?: EventKind }) {
         <section className="empty-hero">
           <div className="wrap">
             <span className="kicker">{isLiveCity(city) ? "Lining up" : "Launching soon"} · {city}</span>
-            <h1>{city}&apos;s first {what}, coming your way</h1>
-            <p>We&apos;re lining up the first events right now. Check back soon, or host the very first one yourself.</p>
-            <div className="empty-actions"><Link className="btn" href="/for-hosts">Host the first event</Link><Link className="btn ghost" href="/bookings">My bookings</Link></div>
+            {weekend || category ? (
+              <>
+                <h1>{weekend ? `Nothing on this weekend in ${city} yet` : `No ${category} dates in ${city} right now`}</h1>
+                <p>New events are added by local hosts all the time. See everything coming up, or host one yourself.</p>
+                <div className="empty-actions"><Link className="btn" href={`/${slugify(city)}`}>Everything in {city}</Link><Link className="btn ghost" href="/for-hosts">Host an event</Link></div>
+              </>
+            ) : (
+              <>
+                <h1>{city}&apos;s first {what}, coming your way</h1>
+                <p>We&apos;re lining up the first events right now. Check back soon, or host the very first one yourself.</p>
+                <div className="empty-actions"><Link className="btn" href="/for-hosts">Host the first event</Link><Link className="btn ghost" href="/bookings">My bookings</Link></div>
+              </>
+            )}
           </div>
         </section>
         <SoonStrip events={soon} />
-        {!kind && <HostIdeas />}
+        {!kind && !weekend && <HostIdeas />}
+        <CityAbout city={city} />
       </>
     );
   }
@@ -53,8 +78,8 @@ export default async function HomePage({ kind }: { kind?: EventKind }) {
   return (
     <>
       {hostBar}
-      {kind ? (
-        <section className="pagehead"><div className="wrap"><h1>{HEAD[kind].h}</h1><p>{HEAD[kind].p}</p></div></section>
+      {head ? (
+        <section className="pagehead"><div className="wrap"><h1>{head.h}</h1><p>{head.p}</p></div></section>
       ) : (
         <HeroSlider events={[...live].sort((a, b) => Number(b.host.verified) - Number(a.host.verified)).slice(0, 4)} />
       )}
@@ -62,7 +87,8 @@ export default async function HomePage({ kind }: { kind?: EventKind }) {
       <Suspense>
         <HomeView events={live} city={city} kind={kind} />
       </Suspense>
-      {!kind && <HostIdeas />}
+      {!kind && !weekend && <HostIdeas />}
+      <CityAbout city={city} />
     </>
   );
 }

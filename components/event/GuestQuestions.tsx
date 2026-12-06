@@ -3,11 +3,12 @@ import { useState } from "react";
 import type { GuestQuestion } from "@/lib/types";
 
 const OTHER = "Other";
+const optionsOf = (q: GuestQuestion) => (q.kind === "yes_no" ? ["Yes", "No"] : [...(q.choices ?? []), ...(q.other ? [OTHER] : [])]);
 
 function PickOne({ q }: { q: GuestQuestion }) {
   const [picked, setPicked] = useState("");
   const id = `gq-${q.id}`;
-  const opts = q.kind === "yes_no" ? ["Yes", "No"] : [...(q.choices ?? []), ...(q.other ? [OTHER] : [])];
+  const opts = optionsOf(q);
   return (
     <div className="gq-row" role="radiogroup" aria-labelledby={`${id}-l`}>
       <span id={`${id}-l`} className="gq-label">{q.label}{!q.required && <small> (optional)</small>}</span>
@@ -18,6 +19,30 @@ function PickOne({ q }: { q: GuestQuestion }) {
       </div>
       {q.other && picked === OTHER && (
         <input className="gq-other" name={`${id}-other`} type="text" maxLength={60} required={q.required}
+          placeholder="Type your answer" aria-label={`${q.label}: other`} autoFocus />
+      )}
+    </div>
+  );
+}
+
+/** Tick any of the host's options. "Must tick at least one" is checked here before sending, and again by the database. */
+function TickAny({ q }: { q: GuestQuestion }) {
+  const [picked, setPicked] = useState<string[]>([]);
+  const id = `gq-${q.id}`;
+  const opts = optionsOf(q);
+  const toggle = (o: string, on: boolean) => setPicked((p) => (on ? [...p, o] : p.filter((x) => x !== o)));
+  return (
+    <div className="gq-row" role="group" aria-labelledby={`${id}-l`}>
+      <span id={`${id}-l`} className="gq-label">{q.label}{q.required ? <small> (tick at least one)</small> : <small> (optional, tick any)</small>}</span>
+      <div className="gq-opts gq-ticks">
+        {opts.map((o, i) => (
+          <label key={o}><input type="checkbox" name={id} value={o} onChange={(e) => toggle(o, e.target.checked)}
+            required={q.required && picked.length === 0 && i === 0} /> {o}</label>
+        ))}
+      </div>
+      <input type="hidden" name={`kind-${q.id}`} value="multi" />
+      {q.other && picked.includes(OTHER) && (
+        <input className="gq-other" name={`${id}-other`} type="text" maxLength={60} required
           placeholder="Type your answer" aria-label={`${q.label}: other`} autoFocus />
       )}
     </div>
@@ -36,12 +61,19 @@ export default function GuestQuestions({ questions, host }: { questions: GuestQu
       <legend>{asks.length ? "A few questions from the host" : "Before you book"}</legend>
       {asks.map((q) => {
         if (q.kind === "yes_no" || q.kind === "choice") return <PickOne key={q.id} q={q} />;
+        if (q.kind === "multi") return <TickAny key={q.id} q={q} />;
         const id = `gq-${q.id}`;
+        if (q.kind === "long") return (
+          <label className="gq-row" key={q.id} htmlFor={id}>
+            <span className="gq-label">{q.label}{!q.required && <small> (optional)</small>}</span>
+            <textarea id={id} name={id} rows={4} maxLength={1000} required={q.required} />
+          </label>
+        );
         return (
           <label className="gq-row" key={q.id} htmlFor={id}>
             <span className="gq-label">{q.label}{!q.required && <small> (optional)</small>}</span>
             <input id={id} name={id} type={q.kind === "number" ? "number" : "text"} inputMode={q.kind === "number" ? "numeric" : undefined}
-              min={q.kind === "number" ? 1 : undefined} maxLength={q.kind === "text" ? 80 : undefined} required={q.required} />
+              min={q.kind === "number" ? 1 : undefined} maxLength={q.kind === "text" ? (q.max ?? 80) : undefined} required={q.required} />
           </label>
         );
       })}
