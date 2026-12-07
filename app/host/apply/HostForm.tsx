@@ -3,12 +3,18 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { applyAsHost, type ApplyState } from "./actions";
 
-export default function HostForm({ cities, cat }: { cities: readonly string[]; cat?: string }) {
+/** askPhone: SMS is off, so the host types a mobile number for the owner to check by hand. */
+export default function HostForm({ cities, cat, askPhone }: { cities: readonly string[]; cat?: string; askPhone?: boolean }) {
   const [state, action, pending] = useActionState<ApplyState, FormData>(applyAsHost, {});
   return (
     <form action={action} className="signin-step host-form">
       <label className="field"><span>Host name (shown to guests)</span>
         <input name="name" maxLength={60} placeholder="e.g. Mitti Studio, or your own name" required /></label>
+      {askPhone && (
+        <label className="field"><span>Mobile number (only Tickkut sees it)</span>
+          <span className="phone-in"><b>+91</b><input name="phone" inputMode="numeric" autoComplete="tel-national" pattern="[6-9][0-9]{9}"
+            maxLength={10} placeholder="98XXXXXXXX" title="Your 10-digit mobile number" required /></span></label>
+      )}
       <label className="field"><span>City</span>
         <select name="city" defaultValue={cities[0]}>{cities.map((c) => <option key={c}>{c}</option>)}</select></label>
       <label className="field"><span>About you (optional)</span>

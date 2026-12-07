@@ -14,8 +14,9 @@ function spotInfo(left: number, cap: number): [string, string] {
 
 /** Session picker, ticket counts and total. With Supabase connected the button starts a real booking:
  *  free tickets are confirmed at once, paid ones go to checkout (fee shown there) with the seats held. */
-/** access: what a link-only event asks for ("code", "guest_list" or "open"); unknown in sample mode, so the code box shows. */
-export default function BookBox({ event: ev, live, signedIn, path, access }: { event: EventDetail; live: boolean; signedIn: boolean; path: string; access?: EventAccess }) {
+/** access: what a link-only event asks for ("code", "guest_list" or "open"); unknown in sample mode, so the code box shows.
+ *  paidOpen: false until the Razorpay keys are set on the server; paid tickets then show "Opens soon" and free ones still book. */
+export default function BookBox({ event: ev, live, paidOpen, signedIn, path, access }: { event: EventDetail; live: boolean; paidOpen: boolean; signedIn: boolean; path: string; access?: EventAccess }) {
   const [state, action, pending] = useActionState(startBooking, {});
   const firstOpen = Math.max(0, ev.sessions.findIndex((s) => s.left > 0));
   const [si, setSi] = useState(firstOpen);
@@ -75,11 +76,11 @@ export default function BookBox({ event: ev, live, signedIn, path, access }: { e
           <div className="tier" key={t.id}>
             <div className="t"><b>{t.name}</b>{t.note && <small>{t.note}</small>}</div>
             <span className="pr">{inr(t.pricePaise)}</span>
-            <div className="qty">
+            {t.pricePaise > 0 && !paidOpen ? <small className="muted">Opens soon</small> : <div className="qty">
               <button type="button" aria-label={`Remove one ${t.name}`} disabled={q === 0} onClick={() => add(t.id, -1)}>−</button>
               <span aria-live="polite">{q}</span>
               <button type="button" aria-label={`Add one ${t.name}`} disabled={n >= cap} onClick={() => add(t.id, 1)}>+</button>
-            </div>
+            </div>}
           </div>
         );
       })}
@@ -99,8 +100,9 @@ export default function BookBox({ event: ev, live, signedIn, path, access }: { e
         </button>
       )}
       <p className="sub book-fine">
-        {s.left <= 0 ? "This session is sold out." : `Pay securely online by UPI, card or netbanking when you book. ${ev.maxPerBooking === 1 ? "One ticket per person." : `Up to ${ev.maxPerBooking} tickets per booking.`}`}
+        {s.left <= 0 ? "This session is sold out." : `${paidOpen ? "Pay securely online by UPI, card or netbanking when you book. " : ""}${ev.maxPerBooking === 1 ? "One ticket per person." : `Up to ${ev.maxPerBooking} tickets per booking.`}`}
         {!live && n > 0 && " Online booking switches on soon."}
+        {live && !paidOpen && ev.tiers.some((t) => t.pricePaise > 0) && " Paid tickets open for booking soon."}
       </p>
       <Link className="report-link" href="/policies/contact">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5" /></svg>Report this event

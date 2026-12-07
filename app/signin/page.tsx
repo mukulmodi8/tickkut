@@ -12,7 +12,7 @@ const GUEST_PERKS = ["All your tickets in one place", "Entry code right on your 
 const HOST_PERKS = ["List workshops and local events", "Guests book and pay online", "Ask guests your own questions"];
 
 const HEAD = {
-  host: { tag: "For hosts", h: "Sign up as a host", p: "Create your account, verify your mobile number, then tell us what you host.", side: "Fill your seats, without the WhatsApp chaos.", perks: HOST_PERKS },
+  host: { tag: "For hosts", h: "Sign up as a host", p: "Create your account, then tell us what you host and how to reach you.", side: "Fill your seats, without the WhatsApp chaos.", perks: HOST_PERKS },
   "host-login": { tag: "For hosts", h: "Host login", p: "Log in with the account you host with.", side: "Welcome back. Your guests are waiting.", perks: HOST_PERKS },
   signup: { tag: "New here", h: "Create your account", p: "Free, and takes under a minute.", side: "Workshops, meetups and local events near you.", perks: GUEST_PERKS },
   guest: { tag: "Welcome back", h: "Sign in", p: "Book tickets and see your bookings.", side: "Your next plan is one tap away.", perks: GUEST_PERKS },
@@ -49,7 +49,7 @@ export default async function Page({ searchParams }: Props) {
           <h1>{h}</h1>
           <p className="muted">{p}</p>
           <SignInForm next={next} error={sp.error} />
-          {mode.startsWith("host") && <p className="muted fine">Hosts also verify a mobile number, so guests and Tickkut can reach you about your events.</p>}
+          {mode.startsWith("host") && <p className="muted fine">Hosts also give us a mobile number, so Tickkut can reach you about your events.</p>}
           <p className="signin-alt">
             {mode === "guest" && <>New here? <Link href="/signin?as=signup">Create an account</Link><br />Want to host? <Link href="/for-hosts">Go to For hosts</Link></>}
             {mode === "signup" && <>Already have an account? <Link href="/signin">Sign in</Link></>}

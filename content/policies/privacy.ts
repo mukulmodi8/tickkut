@@ -8,8 +8,8 @@ export const privacy: PolicyDoc = {
   short: "Privacy",
   sections: [
     { h: "How you sign in", body: [
-      "You can sign in with Google, with your mobile number and a one-time code sent by SMS, or with a one-time code sent to your email. If you use Google, we receive your name and email address from Google; we do not see your Google password. You can link a phone number and a Google account to the same account.",
-      "Hosts must also verify a mobile number.",
+      (SITE.smsOn ? "You can sign in with Google, with your mobile number and a one-time code sent by SMS, or with a one-time code sent to your email." : "You can sign in with Google, or with a one-time code sent to your email.") + " If you use Google, we receive your name and email address from Google; we do not see your Google password. You can link a phone number and a Google account to the same account.",
+      SITE.smsOn ? "Hosts must also verify a mobile number." : "Hosts also give us a mobile number, which only Tickkut sees, so we can check who they are and reach them about their events.",
     ] },
     { h: "What we collect", body: [
       "When you book we collect your name, your mobile number or email, and the details of your booking.",

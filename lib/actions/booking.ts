@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { safeNext } from "@/lib/auth";
+import { razorpayKeys } from "@/lib/razorpay";
 import { SITE } from "@/lib/site";
 import { supabaseServer } from "@/lib/supabase/server";
 
@@ -21,6 +22,7 @@ const MESSAGES: Record<string, string> = {
   not_on_sale: "This event is not open for booking right now.",
   too_many_tries: "Too many wrong invite codes. Please check the code with the host and try again in an hour.",
   too_many_checkouts: "You have unpaid checkouts for 3 other dates. Pay for or cancel one of them in My bookings first.",
+  paid_closed: "Paid tickets open for booking soon. You can book free tickets now.",
 };
 
 /** Collects the booking box (date, tickets, answers, invite code) and starts the booking.
@@ -33,6 +35,15 @@ export async function startBooking(_prev: BookState, form: FormData): Promise<Bo
 
   let items: unknown;
   try { items = JSON.parse(String(form.get("items") ?? "[]")); } catch { return { error: MESSAGES.bad_quantity }; }
+
+  // No Razorpay keys on the server (live mode not approved yet): only free tickets can be booked, so no seats are held
+  // for a checkout that cannot be paid.
+  if (!razorpayKeys()) {
+    const ids = Array.isArray(items) ? items.map((i) => String((i as { tier_id?: unknown })?.tier_id ?? "")) : [];
+    const { data: tiers, error: tierError } = await supabase.from("tiers").select("price_paise").in("id", ids);
+    if (tierError) return { error: MESSAGES.bad_quantity };
+    if (tiers.some((t) => t.price_paise > 0)) return { error: MESSAGES.paid_closed };
+  }
 
   // Answers: fields are named gq-<id>; "Other" adds gq-<id>-other; rule ticks send "on"; tick-any boxes send one gq-<id> per tick.
   const answers: Record<string, string | boolean | string[]> = {};

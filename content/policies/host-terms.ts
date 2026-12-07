@@ -13,8 +13,10 @@ export const hostTerms: PolicyDoc = {
       `You are the organiser of your event and are responsible for running it: the venue, the activity, the safety of your guests and everything promised on your event page. ${N} is not the organiser of your event, not your partner in it and not your employer.`,
     ] },
     { h: "Your host account", body: [
-      "You can sign in with Google, your mobile number or an email code, but every host must verify a mobile number. Keep your phone and your codes to yourself: anything done from your host login counts as done by you.",
-      `Give us true details (your name, email and city) and keep them up to date. We check every new host and may ask for ID or proof of your business. Until we have verified you, you can have up to ${SITE.newHostEventLimit} upcoming events, you can sell up to ₹${SITE.newHostSalesLimitRupees.toLocaleString("en-IN")} in paid tickets, and your ticket money is paid out only after verification.`,
+      (SITE.smsOn
+        ? "You can sign in with Google, your mobile number or an email code, but every host must verify a mobile number."
+        : `You can sign in with Google or an email code. Every host gives us a mobile number, and we call or message you on it before we verify your host profile.`) + " Keep your phone and your codes to yourself: anything done from your host login counts as done by you.",
+      `Give us true details (your name, email and city) and keep them up to date. We check every new host and may ask for ID or proof of your business. Until we have verified you, your events are not shown to guests and you can get up to ${SITE.newHostEventLimit} upcoming events ready. Once we verify you, they go live.`,
     ] },
     { h: "Your event page", body: [
       "Make sure everything on your event page is correct and stays up to date: title, date, start time, duration, venue and area, price, number of spots, what is included and age limits. Do not sell more spots than you can host.",

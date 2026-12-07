@@ -12,12 +12,15 @@ function slugify(s: string) {
   return s.toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_]+/g, "-").replace(/-+/g, "-").slice(0, 32).replace(/^-|-$/g, "");
 }
 
-/** Creates the host profile (status "pending" until the owner verifies it). The database checks the phone is verified. */
+/** Creates the host profile (status "pending" until the owner verifies it).
+ *  SMS on: the phone must be verified. SMS off: the typed number is saved in host_contacts for the owner to check. */
 export async function applyAsHost(_: ApplyState, form: FormData): Promise<ApplyState> {
   const me = await currentUser();
   if (!me) redirect("/signin?as=host");
-  if (!me.phoneVerified) return { error: "Please verify your mobile number first." };
+  if (SITE.smsOn && !me.phoneVerified) return { error: "Please verify your mobile number first." };
   if (me.host) redirect("/host");
+  const phone = String(form.get("phone") ?? "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+  if (!SITE.smsOn && !/^[6-9]\d{9}$/.test(phone)) return { error: "Please enter your 10-digit mobile number." };
   const name = String(form.get("name") ?? "").trim().replace(/\s+/g, " ");
   const about = String(form.get("about") ?? "").trim().slice(0, 1000);
   const city = String(form.get("city") ?? "");
@@ -31,7 +34,13 @@ export async function applyAsHost(_: ApplyState, form: FormData): Promise<ApplyS
   for (let i = 0; i < 4; i++) {
     const slug = i === 0 ? base : `${base}-${Math.random().toString(36).slice(2, 6)}`;
     const { error } = await supabase.from("hosts").insert({ profile_id: me.id, slug, public_name: name, about, city, avatar_colors: colors });
-    if (!error) redirect("/host?welcome=1");
+    if (!error) {
+      if (!SITE.smsOn) {
+        const { data: host } = await supabase.from("hosts").select("id").eq("profile_id", me.id).single();
+        if (host) await supabase.from("host_contacts").insert({ host_id: host.id, phone: `+91${phone}` });
+      }
+      redirect("/host?welcome=1");
+    }
     if (error.code !== "23505" || !/slug/.test(error.message)) return { error: "Could not save your host profile. Please try again." };
   }
   return { error: "That name is taken. Try adding your area, e.g. \"Mitti Studio Napier Town\"." };

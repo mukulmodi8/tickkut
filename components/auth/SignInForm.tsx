@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { SITE } from "@/lib/site";
 import { supabaseBrowser, supabaseReady } from "@/lib/supabase/browser";
 
 type Step = "pick" | "phone" | "email" | "code" | "name";
@@ -17,7 +18,7 @@ const MAIL = (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7 8 6 8-6" /></svg>
 );
 
-/** Continue with Google, mobile number + SMS code, or email code. New people are signed up the same way. */
+/** Continue with Google, mobile number + SMS code (only when SITE.smsOn), or email code. New people are signed up the same way. */
 export default function SignInForm({ next, error }: { next: string; error?: string }) {
   const router = useRouter();
   const [step, setStep] = useState<Step>("pick");
@@ -101,11 +102,15 @@ export default function SignInForm({ next, error }: { next: string; error?: stri
     <div className="signin-box">
       {step === "pick" && <>
         <button className="btn google block" onClick={google} disabled={busy}>{GOOGLE} {busy ? "Opening Google…" : "Continue with Google"}</button>
-        <p className="auth-or"><span>or get a one-time code</span></p>
-        <div className="auth-two">
-          <button className="btn ghost auth-opt" onClick={() => { setMsg(""); setEmail(""); setStep("phone"); }}>{PHONE}<span>Mobile<small>SMS code</small></span></button>
-          <button className="btn ghost auth-opt" onClick={() => { setMsg(""); setPhone(""); setStep("email"); }}>{MAIL}<span>Email<small>Email code</small></span></button>
-        </div>
+        <p className="auth-or"><span>{SITE.smsOn ? "or get a one-time code" : "or get a code by email"}</span></p>
+        {SITE.smsOn ? (
+          <div className="auth-two">
+            <button className="btn ghost auth-opt" onClick={() => { setMsg(""); setEmail(""); setStep("phone"); }}>{PHONE}<span>Mobile<small>SMS code</small></span></button>
+            <button className="btn ghost auth-opt" onClick={() => { setMsg(""); setPhone(""); setStep("email"); }}>{MAIL}<span>Email<small>Email code</small></span></button>
+          </div>
+        ) : (
+          <button className="btn ghost block" onClick={() => { setMsg(""); setPhone(""); setStep("email"); }}>{MAIL} Continue with email</button>
+        )}
       </>}
 
       {(step === "phone" || step === "email") && (

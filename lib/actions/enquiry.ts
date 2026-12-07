@@ -1,5 +1,6 @@
 "use server";
 import { supabaseConfigured } from "@/lib/data";
+import { sendEnquiryNotification } from "@/lib/email";
 import { supabaseServer } from "@/lib/supabase/server";
 import { ENQUIRY_CONSENT } from "@/lib/site";
 
@@ -18,13 +19,20 @@ export async function submitEnquiry(_prev: EnquiryState, form: FormData): Promis
   if (!supabaseConfigured()) return { error: "Enquiries switch on once the site is connected." };
   const get = (k: string) => String(form.get(k) ?? "").trim();
   if (get("website")) return { ok: true }; // a hidden field only bots fill in
+  const city = get("city"), name = get("name"), phone = get("phone"), email = get("email"), what = get("what"), message = get("message");
   const { error } = await (await supabaseServer()).rpc("submit_enquiry", {
-    p_city: get("city"), p_name: get("name"), p_phone: get("phone"), p_email: get("email"),
-    p_hosts_what: get("what"), p_message: get("message"), p_consent_text: ENQUIRY_CONSENT,
+    p_city: city, p_name: name, p_phone: phone, p_email: email,
+    p_hosts_what: what, p_message: message, p_consent_text: ENQUIRY_CONSENT,
   });
   if (error) {
     const code = Object.keys(MESSAGES).find((k) => error.message.includes(k));
     return { error: code ? MESSAGES[code] : "Something went wrong. Please try again." };
+  }
+  try {
+    await sendEnquiryNotification({ city, name, phone, email, what, message });
+  } catch (err) {
+    // The enquiry is already saved in Supabase; log email failures without blocking the visitor's confirmation.
+    console.error("Enquiry notification failed:", err);
   }
   return { ok: true };
 }

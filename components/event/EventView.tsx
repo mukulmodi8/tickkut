@@ -3,6 +3,7 @@ import InterestButton from "@/components/home/InterestButton";
 import { PosterArt } from "@/components/Poster";
 import ShareButton from "@/components/ShareButton";
 import { currentUser } from "@/lib/auth";
+import { razorpayKeys } from "@/lib/razorpay";
 import { getSource } from "@/lib/data";
 import { supabaseServer } from "@/lib/supabase/server";
 import { duration, fromPrice, longDate, soonNote, time } from "@/lib/format";
@@ -103,7 +104,7 @@ export default async function EventView({ event: ev }: { event: EventDetail }) {
             <InterestButton eventId={ev.id} path={sharePath} state={!live ? "off" : me ? "in" : "out"} already={already} />
           </aside>
         ) : (
-          <BookBox event={ev} live={live} signedIn={Boolean(me)} path={sharePath} access={access} />
+          <BookBox event={ev} live={live} paidOpen={razorpayKeys() !== null} signedIn={Boolean(me)} path={sharePath} access={access} />
         )}
       </div>
     </>

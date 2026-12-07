@@ -16,8 +16,10 @@ do $$ begin
   raise notice 'PASS phone counts only after the SMS code';
 end $$;
 
-insert into public.hosts (id, profile_id, slug, public_name, city) values
-  ('aaaaaaaa-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 'asha-studio', 'Asha Studio', 'Jabalpur');
+-- approved: guests only see events of approved hosts (20261217000000_hide_unverified_hosts.sql); the new-host limit check
+-- below switches it back to pending for a moment
+insert into public.hosts (id, profile_id, slug, public_name, city, status) values
+  ('aaaaaaaa-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 'asha-studio', 'Asha Studio', 'Jabalpur', 'approved');
 
 insert into public.events (id, code, slug, host_id, title, kind, category, city, area, status, privacy, max_per_booking) values
   ('eeeeeeee-0000-0000-0000-000000000001', 'pub1code', 'public-one', 'aaaaaaaa-0000-0000-0000-000000000001', 'Public One', 'workshop', 'Art & Craft', 'Jabalpur', 'Napier Town', 'published', 'public', 4),
@@ -121,10 +123,25 @@ do $$ begin
   raise notice 'PASS address hidden before a confirmed booking';
 end $$;
 
+-- Hosts without SMS (20261216000000_hosts_without_sms.sql): anyone signed in can apply as a pending host and leave a
+-- phone number that only the owner can read. Everything is undone at the end so later checks see no new host.
 do $$ begin
-  insert into public.hosts (profile_id, slug, public_name, city) values ('22222222-2222-2222-2222-222222222222', 'ravi-x', 'Ravi', 'Jabalpur');
-  raise exception 'FAIL host without verified phone accepted';
-exception when insufficient_privilege then raise notice 'PASS hosts must verify a phone';
+  begin
+    insert into public.hosts (profile_id, slug, public_name, city) values ('22222222-2222-2222-2222-222222222222', 'ravi-x', 'Ravi', 'Jabalpur');
+    if (select status from public.hosts where slug = 'ravi-x') <> 'pending' then raise exception 'FAIL new host not pending'; end if;
+    begin
+      insert into public.host_contacts (host_id, phone) values ((select id from public.hosts where slug <> 'ravi-x' limit 1), '+919876543210');
+      raise exception 'FAIL phone saved on another host';
+    exception when insufficient_privilege then null; end;
+    begin
+      insert into public.host_contacts (host_id, phone) values (public.my_host_id(), '12345');
+      raise exception 'FAIL bad phone saved';
+    exception when check_violation then null; end;
+    insert into public.host_contacts (host_id, phone) values (public.my_host_id(), '+919876543210');
+    if exists (select 1 from public.host_contacts) then raise exception 'FAIL a host can read host phone numbers'; end if;
+    raise exception 'undo';
+  exception when raise_exception then if sqlerrm <> 'undo' then raise; end if; end;
+  raise notice 'PASS hosts apply without SMS; their phone is saved for the owner only';
 end $$;
 
 do $$ begin
@@ -170,6 +187,7 @@ end $$;
 reset role;
 
 do $$ begin
+  update public.hosts set status = 'pending' where id = 'aaaaaaaa-0000-0000-0000-000000000001'; -- undone with the block
   update public.events set status = 'published' where id = 'eeeeeeee-0000-0000-0000-000000000003';
   raise exception 'FAIL new host published a 3rd upcoming event';
 exception when raise_exception then

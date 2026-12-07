@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import AddPhone from "@/components/auth/AddPhone";
 import { currentUser } from "@/lib/auth";
+import { SITE } from "@/lib/site";
 import { supabaseServer } from "@/lib/supabase/server";
 import { stopInterest } from "./actions";
 
@@ -30,9 +31,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ h
           <dl className="kv">
             <dt>Name</dt><dd>{me.name || "—"}</dd>
             <dt>Email</dt><dd>{me.email || "—"}</dd>
-            <dt>Mobile</dt><dd>{me.phoneVerified ? <>{me.phone} <span className="vtick">✓ verified</span></> : "Not added"}</dd>
+            {(SITE.smsOn || me.phoneVerified) && <><dt>Mobile</dt><dd>{me.phoneVerified ? <>{me.phone} <span className="vtick">✓ verified</span></> : "Not added"}</dd></>}
           </dl>
-          {!me.phoneVerified && <AddPhone label="Add your mobile number (for SMS updates; hosts need one)" />}
+          {SITE.smsOn && !me.phoneVerified && <AddPhone label="Add your mobile number (for SMS updates; hosts need one)" />}
         </div>
 
         <div className="panel">

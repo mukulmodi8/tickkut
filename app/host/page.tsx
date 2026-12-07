@@ -26,9 +26,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ w
         </div>
       </section>
       <div className="wrap host-page hd">
-        {welcome && <p className="booked-banner" role="status"><b>Your host profile is ready.</b> Add your first event below. We check new hosts by hand; until then you can have {SITE.newHostEventLimit} events on sale.</p>}
+        {welcome && <p className="booked-banner" role="status"><b>Your host profile is ready.</b> Add your first event below. We check new hosts by hand: your events show to guests once we have called or messaged you and verified your profile.</p>}
         {me.host.status === "pending" && !welcome && (
-          <p className="notice cat-note">We are checking your host profile. Until then you can have {SITE.newHostEventLimit} events on sale at a time.</p>
+          <p className="notice cat-note">We are checking your host profile. Your events show to guests once you are verified; until then you can get up to {SITE.newHostEventLimit} events ready.</p>
         )}
         {me.host.status === "paused" && <p className="book-error">Hosting is paused for your account. Write to us if you think this is a mistake.</p>}
 

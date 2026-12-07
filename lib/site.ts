@@ -43,7 +43,10 @@ export const SITE = {
   interestConsentVersion: "2026-12-04",
   /** saved with every booking: the attendee terms the guest agreed to (change when the terms change) */
   termsVersion: "2026-12-04",
-  contactEmail: "", // fill in before launch, e.g. hello@tickkut.com (also switches on "Mail us" for coming-soon cities)
+  /** SMS codes need an SMS provider + DLT registration (not set up). Off: no phone sign-in, hosts type a phone number
+   *  the owner checks by hand. Turn on only together with the old hosts_apply policy (see 20261216000000_hosts_without_sms.sql). */
+  smsOn: false,
+  contactEmail: "hello@tickkut.com", // also switches on "Mail us" for coming-soon cities
   grievanceOfficer: "", // name of the grievance officer, before launch
   policiesUpdated: "December 2026",
 } as const;
