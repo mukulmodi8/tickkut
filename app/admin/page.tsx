@@ -9,7 +9,7 @@ export const metadata = { title: "Owner", robots: { index: false } };
 type AdminHost = {
   id: string; slug: string; name: string; city: string; about: string; status: "pending" | "approved" | "paused" | "closed";
   created_at: string; verified_at: string | null; phone: string | null; email: string | null; account_name: string;
-  events: { title: string; slug: string; status: string }[];
+  events: { title: string; slug: string; code: string; status: string }[];
 };
 
 const LABEL: Record<AdminHost["status"], string> = { pending: "Waiting for check", approved: "Approved", paused: "Paused", closed: "Rejected" };
@@ -60,7 +60,7 @@ export default async function Page() {
         </p>
         {h.about && <p className="fine">{h.about}</p>}
         <p className="fine muted">
-          {h.events.length ? <>Events: {h.events.map((e, i) => <span key={e.slug}>{i ? ", " : ""}<Link className="hostlink" href={`/events/${e.slug}`}>{e.title}</Link> ({e.status.replace("_", " ")})</span>)}</> : "No events yet."}
+          {h.events.length ? <>Events: {h.events.map((e, i) => <span key={e.slug}>{i ? ", " : ""}{e.status === "published" || e.status === "coming_soon" ? <Link className="hostlink" href={`/e/${e.code}`}>{e.title}</Link> : e.title} ({e.status.replace("_", " ")})</span>)}</> : "No events yet."}
           {" · "}<Link className="hostlink" href={`/h/${h.slug}`}>Host page</Link>
         </p>
       </li>

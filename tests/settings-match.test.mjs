@@ -40,6 +40,14 @@ test("lib/site.ts interest consent words and version are in consent_texts", () =
   assert.ok(mig.includes(`('${version}', '${words}')`), `consent_texts has no row ('${version}', '${words}')`);
 });
 
+// Booking emails are written by the database with app_settings.site_url; the site itself uses SITE.url.
+test("lib/site.ts url matches app_settings.site_url", () => {
+  const mig = readFileSync(new URL("../supabase/migrations/20261218000000_booking_emails.sql", import.meta.url), "utf8");
+  const url = site.match(/\burl:\s*"([^"]+)"/)?.[1], col = mig.match(/site_url text not null default '([^']+)'/)?.[1];
+  assert.ok(url && col, "could not read SITE.url or site_url");
+  assert.equal(url, col);
+});
+
 for (const [js, col, scale] of pairs) {
   test(`lib/site.ts ${js} matches app_settings.${col}`, () => {
     const a = fromSite(js), b = fromSql(col);

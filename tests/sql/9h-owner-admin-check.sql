@@ -73,6 +73,51 @@ end $$;
 
 reset role;
 
+-- 20261222: the owner can open the page of an unchecked host's event (on sale), others cannot; drafts stay hidden
+update public.hosts set status = 'pending' where id = 'aaaaaaaa-0000-0000-0000-0000000009b0';
+
+insert into public.events (id, code, slug, host_id, title, kind, category, city, area, status, privacy, max_per_booking) values
+  ('eeeeeeee-0000-0000-0000-0000000009b1', 'neha9hon', 'neha-on-sale-9h', 'aaaaaaaa-0000-0000-0000-0000000009b0', 'Neha Live', 'workshop', 'Art & Craft', 'Jabalpur', 'Civil Lines', 'published', 'link_only', 2),
+  ('eeeeeeee-0000-0000-0000-0000000009b2', 'neha9hdr', 'neha-draft-9h', 'aaaaaaaa-0000-0000-0000-0000000009b0', 'Neha Draft', 'workshop', 'Art & Craft', 'Jabalpur', 'Civil Lines', 'draft', 'public', 2);
+
+insert into public.sessions (event_id, starts_at, capacity) values ('eeeeeeee-0000-0000-0000-0000000009b1', now() + interval '4 days', 10);
+
+set role authenticated;
+
+do $$ begin
+  if public.event_detail(p_code => 'neha9hon') is null then raise exception 'FAIL owner cannot open an unchecked host event'; end if;
+  if public.event_detail(p_code => 'neha9hdr') is not null then raise exception 'FAIL owner sees a draft as an event page'; end if;
+  if public.admin_hosts() -> 0 -> 'events' -> 0 ->> 'code' is null then raise exception 'FAIL admin_hosts has no event code'; end if;
+  raise notice 'PASS the owner can open unchecked hosts'' events from /admin (not drafts)';
+end $$;
+
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
+
+do $$ begin
+  if public.event_detail(p_code => 'neha9hon') is not null then raise exception 'FAIL non-owner sees an unchecked host event'; end if;
+  raise notice 'PASS others still cannot see unchecked hosts'' events';
+end $$;
+
+reset role;
+
+delete from public.events where host_id = 'aaaaaaaa-0000-0000-0000-0000000009b0';
+
+-- 20261222: the nightly clean-up deletes booking emails older than personal_data_days
+insert into public.email_outbox (booking_id, kind, to_email, subject, body_text, body_html, created_at)
+select id, 'reminder', 'old@example.com', 'old', 'old', 'old', now() - interval '100 days' from public.bookings order by created_at limit 1;
+
+insert into public.email_outbox (booking_id, kind, to_email, subject, body_text, body_html)
+select id, 'reminder', 'new@example.com', 'new', 'new', 'new' from public.bookings order by created_at desc limit 1;
+
+do $$ begin
+  perform public.purge_personal_data();
+  if exists (select 1 from public.email_outbox where subject = 'old') then raise exception 'FAIL old booking email kept'; end if;
+  if not exists (select 1 from public.email_outbox where subject = 'new') then raise exception 'FAIL recent booking email deleted'; end if;
+  raise notice 'PASS old booking emails are deleted with the other personal data';
+end $$;
+
+delete from public.email_outbox where subject = 'new';
+
 update public.profiles set is_owner = false where id = '22222222-2222-2222-2222-222222222222';
 
 delete from public.hosts where id = 'aaaaaaaa-0000-0000-0000-0000000009b0';

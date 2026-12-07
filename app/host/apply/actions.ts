@@ -37,7 +37,12 @@ export async function applyAsHost(_: ApplyState, form: FormData): Promise<ApplyS
     if (!error) {
       if (!SITE.smsOn) {
         const { data: host } = await supabase.from("hosts").select("id").eq("profile_id", me.id).single();
-        if (host) await supabase.from("host_contacts").insert({ host_id: host.id, phone: `+91${phone}` });
+        const { error: phoneError } = host ? await supabase.from("host_contacts").insert({ host_id: host.id, phone: `+91${phone}` }) : { error: { message: "host row not found" } };
+        // the profile is saved, but without the number we cannot call the host to verify them
+        if (phoneError) {
+          console.error("host_contacts:", phoneError.message);
+          return { error: `Your host profile is saved, but we could not save your mobile number. Please write to us at ${SITE.contactEmail} with it so we can verify you.` };
+        }
       }
       redirect("/host?welcome=1");
     }
