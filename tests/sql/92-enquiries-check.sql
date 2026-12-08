@@ -5,35 +5,39 @@ set role anon;
 
 do $$ begin
   perform public.submit_enquiry('Bhopal', 'Neha Arts', '98765 43210', '', 'Pottery workshops', 'Weekends only', 'We use these details only to reply to you.');
-  perform public.submit_enquiry('Indore', 'Ravi', '', 'Ravi@Example.com', 'Board game nights', null, 'We use these details only to reply to you.');
+  perform public.submit_enquiry('Indore', 'Ravi', '098765 12345', 'Ravi@Example.com', 'Board game nights', 'Monthly game nights for 20 people', 'We use these details only to reply to you.');
   raise notice 'PASS a visitor can send an enquiry';
 end $$;
 
 do $$ begin
   begin
-    perform public.submit_enquiry('Bhopal', 'Neha', '', '', 'Pottery', null, 'consent');
-    raise exception 'FAIL enquiry without phone or email accepted';
-  exception when raise_exception then if sqlerrm <> 'contact_required' then raise; end if; end;
+    perform public.submit_enquiry('Bhopal', 'Neha', '', 'neha@example.com', 'Pottery', 'Weekend classes', 'consent');
+    raise exception 'FAIL enquiry without a phone accepted';
+  exception when raise_exception then if sqlerrm <> 'phone_required' then raise; end if; end;
   begin
-    perform public.submit_enquiry('Bhopal', 'Neha', '12345', '', 'Pottery', null, 'consent');
+    perform public.submit_enquiry('Bhopal', 'Neha', '9876543210', '', 'Pottery', '  ', 'consent');
+    raise exception 'FAIL enquiry without a plan accepted';
+  exception when raise_exception then if sqlerrm <> 'plan_required' then raise; end if; end;
+  begin
+    perform public.submit_enquiry('Bhopal', 'Neha', '12345', '', 'Pottery', 'Weekend classes', 'consent');
     raise exception 'FAIL bad phone accepted';
   exception when raise_exception then if sqlerrm <> 'bad_phone' then raise; end if; end;
   begin
-    perform public.submit_enquiry('Bhopal', 'Neha', '', 'not-an-email', 'Pottery', null, 'consent');
+    perform public.submit_enquiry('Bhopal', 'Neha', '9876543210', 'not-an-email', 'Pottery', 'Weekend classes', 'consent');
     raise exception 'FAIL bad email accepted';
   exception when raise_exception then if sqlerrm <> 'bad_email' then raise; end if; end;
   begin
-    perform public.submit_enquiry('Bhopal', 'N', '9876543210', '', 'Pottery', null, 'consent');
+    perform public.submit_enquiry('Bhopal', 'N', '9876543210', '', 'Pottery', 'Weekend classes', 'consent');
     raise exception 'FAIL one-letter name accepted';
   exception when raise_exception then if sqlerrm <> 'bad_input' then raise; end if; end;
   raise notice 'PASS enquiries are checked';
 end $$;
 
 do $$ begin
-  perform public.submit_enquiry('Bhopal', 'Neha Arts', '+91 98765 43210', '', 'Pottery', null, 'consent');
-  perform public.submit_enquiry('Bhopal', 'Neha Arts', '9876543210', '', 'Pottery', null, 'consent');
+  perform public.submit_enquiry('Bhopal', 'Neha Arts', '+91 98765 43210', '', 'Pottery', 'Weekend classes', 'consent');
+  perform public.submit_enquiry('Bhopal', 'Neha Arts', '9876543210', '', 'Pottery', 'Weekend classes', 'consent');
   begin
-    perform public.submit_enquiry('Bhopal', 'Neha Arts', '9876543210', '', 'Pottery', null, 'consent');
+    perform public.submit_enquiry('Bhopal', 'Neha Arts', '9876543210', '', 'Pottery', 'Weekend classes', 'consent');
     raise exception 'FAIL fourth enquiry in a day accepted';
   exception when raise_exception then if sqlerrm <> 'too_many' then raise; end if; end;
   raise notice 'PASS enquiries are rate-limited';
