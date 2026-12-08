@@ -59,6 +59,38 @@ If the secrets in Vault and `.env.local` do not match, the Pay button says "Onli
 
 On Vercel later: **Project → Settings → Environment Variables**, add the same two names and values.
 
+## 5. One deploy for the site and the database (do this once)
+
+After this, you never paste SQL again for new changes. You push to GitHub (or Claude does, when you say so), and two things happen by themselves:
+- **Vercel** publishes the new website.
+- **Supabase** runs any **new** file in `supabase/migrations/` on your live database.
+
+Supabase still runs your database on its own servers (that is what you pay Supabase for); you just never have to set it up by hand again. Free plans are fine for this.
+
+**A. Tell Supabase what is already done** (only if you set this database up by pasting SQL, which you did)
+1. Make sure every file in `supabase/migrations/` has been run in this project (the newest is `20261226000000_host_instagram.sql`).
+2. Open `supabase/mark-existing-migrations.sql`, copy all of it, paste it into **SQL Editor → New query**, and press **Run**. It only writes down which files are done. It changes no data. If a file is missing, it stops with a message saying which one to run first.
+3. Do this in the project the real site uses. If you have a separate test project, it needs its own run only if you connect it too.
+
+**B. Connect Supabase to GitHub**
+1. Supabase → your project → **Project Settings → Integrations → GitHub Integration → Authorize GitHub**, and allow access to the `mukulmodi8/tickkut` repository.
+2. Choose the repository `mukulmodi8/tickkut`. **Working directory**: `.` (a single dot). **Production branch**: `main`.
+3. Switch on **Deploy to production**, then press **Enable integration**.
+
+**C. Connect Supabase to Vercel** (this fills in the keys for you)
+1. Vercel → your Tickkut project → **Settings → Integrations → Browse Marketplace → Supabase → Add Integration**.
+2. Pick **Specific Projects**, then your Tickkut Vercel project and the same Supabase project as in step B.
+3. Vercel → Tickkut project → **Settings → Environment Variables**. If you added `NEXT_PUBLIC_SUPABASE_URL` or `NEXT_PUBLIC_SUPABASE_ANON_KEY` by hand earlier, **delete those two**. The integration's own ones replace them, and the site reads the integration's key first.
+4. Vercel → **Deployments** → the newest one → **⋯ → Redeploy**, so the site picks up the keys.
+
+The integration also stores some **secret** values in Vercel (`SUPABASE_SECRET_KEY`, `POSTGRES_PASSWORD` and similar). They stay on the server, and the website never reads or shows them. Keep two-step sign-in on for your Vercel, Supabase and GitHub accounts.
+
+**What still stays by hand** (one-time setup that the GitHub integration does not copy):
+- Vault secrets (`razorpay_key_secret`, `resend_api_key`), `supabase/cron.sql` and `supabase/email-setup.sql`.
+- Everything under **Authentication** (Google, email templates, SMTP, URLs).
+
+**When something goes wrong:** Supabase → **Project Settings → Integrations → GitHub** shows each run. If a new database file fails, Supabase undoes that file and changes nothing, and the website keeps working. Tell Claude what the message says. The site and the database update at about the same time. For a minute or so after a push, a brand-new feature may show "Something went wrong" until the database part has finished.
+
 ## If something does not work
 
 Tell Claude what you see on the screen (not the keys). Common ones:

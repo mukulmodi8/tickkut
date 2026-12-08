@@ -1,11 +1,12 @@
 // Reads from Supabase with the public (anon) key. Row-level security in supabase/migrations decides what is visible:
 // only published or coming-soon PUBLIC events can be listed; link-only events come back only through event_detail(p_code).
 import { createClient } from "@supabase/supabase-js";
+import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 import type { EventDetail, EventSummary, GuestQuestion, HostSummary, PastEvent } from "@/lib/types";
 import type { DataSource } from "./source";
 
 function db() {
-  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+  return createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }

@@ -15,7 +15,9 @@ const files = [path.join(here, "00-supabase-stub.sql"),
   path.join(mig, "..", "sample-data.sql"), path.join(here, "95-sample-data-check.sql"),
   // run it a second time: it must clear its own earlier rows instead of failing on duplicates
   path.join(mig, "..", "sample-data.sql"), path.join(here, "95-sample-data-check.sql"),
-  path.join(mig, "..", "remove-sample-data.sql"), path.join(here, "96-sample-removed-check.sql")];
+  path.join(mig, "..", "remove-sample-data.sql"), path.join(here, "96-sample-removed-check.sql"),
+  // the one-time "already done" marker for the automatic deploy: run twice, must not fail or duplicate
+  path.join(mig, "..", "mark-existing-migrations.sql"), path.join(mig, "..", "mark-existing-migrations.sql"), path.join(here, "9y-migration-history-check.sql")];
 const client = new pg.Client({ connectionString: process.argv[2] });
 await client.connect();
 client.on("notice", (n) => console.log(n.message));

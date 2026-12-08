@@ -2,9 +2,10 @@
 // Does nothing until the Supabase keys are set.
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 
 export async function proxy(request: NextRequest) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const url = SUPABASE_URL, key = SUPABASE_KEY;
   let response = NextResponse.next({ request });
   if (!url || !key) return response;
   const supabase = createServerClient(url, key, {

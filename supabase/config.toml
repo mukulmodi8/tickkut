@@ -1,0 +1,7 @@
+# Supabase project settings for the GitHub integration and the Supabase CLI.
+# On a push to main, Supabase's GitHub integration ("Deploy to production") runs any NEW file in supabase/migrations
+# on the live database. Auth, API and seed settings here are NOT pushed to production; set those in the dashboard.
+project_id = "tickkut"
+
+[db]
+major_version = 17

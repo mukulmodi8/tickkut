@@ -60,7 +60,7 @@ Nothing here needs money yet. Do these when we start phase 2:
 1. **GitHub**: create a free account and an empty **private** repository called `tickkut-app`. Then push this folder (it already has its own git history; nothing is committed yet).
 2. **Supabase**: follow **`SUPABASE-SETUP.md`** (project in Mumbai, tables, sign-in settings for Google / email / SMS, keys).
 3. **Vercel**: create an account, "Import" the GitHub repository. Framework: Next.js (found by itself).
-4. **Keys**: in Supabase open Project settings → API and copy the **Project URL** and the **anon public** key. Paste them yourself:
+4. **Keys**: easiest is to let Vercel fill them in (see **SUPABASE-SETUP.md, step 5**: one deploy for the site and the database). Or copy the **Project URL** and the **anon public** key from Supabase → Project settings → API and paste them yourself:
    - on Vercel: Project → Settings → Environment Variables, as `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`;
    - on this PC: copy `.env.example` to `.env.local` and fill in the same two lines.
    Never paste the **service_role** key anywhere in this project, and never share keys in chat.

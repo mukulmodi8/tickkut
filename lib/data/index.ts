@@ -4,10 +4,9 @@
 // - No keys in a production build              -> empty site (no demo mode).
 import { cache } from "react";
 import { emptySource, type DataSource } from "./source";
+import { supabaseConfigured } from "@/lib/supabase/env";
 
-export function supabaseConfigured() {
-  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
-}
+export { supabaseConfigured };
 
 export const getSource = cache(async (): Promise<DataSource> => {
   if (supabaseConfigured()) return (await import("./supabase-source")).supabaseSource;
