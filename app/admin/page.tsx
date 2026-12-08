@@ -1,82 +1,57 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
-import { supabaseServer } from "@/lib/supabase/server";
-import { setHostStatus } from "./actions";
+import { ADMIN_TABS, doneText, errorText, isAdminTab, isOwner } from "@/lib/admin";
+import BookingsTab from "./_tabs/bookings";
+import CategoriesTab from "./_tabs/categories";
+import EmailsTab from "./_tabs/emails";
+import EventsTab from "./_tabs/events";
+import HostsTab from "./_tabs/hosts";
+import InboxTab from "./_tabs/inbox";
+import LogTab from "./_tabs/log";
+import OverviewTab from "./_tabs/overview";
+import PeopleTab from "./_tabs/people";
+import SettingsTab from "./_tabs/settings";
 
 export const metadata = { title: "Owner", robots: { index: false } };
 
-type AdminHost = {
-  id: string; slug: string; name: string; city: string; about: string; status: "pending" | "approved" | "paused" | "closed";
-  created_at: string; verified_at: string | null; phone: string | null; email: string | null; account_name: string;
-  events: { title: string; slug: string; code: string; status: string }[];
-};
+type Params = { tab?: string; q?: string; f?: string; ok?: string; err?: string };
 
-const LABEL: Record<AdminHost["status"], string> = { pending: "Waiting for check", approved: "Approved", paused: "Paused", closed: "Rejected" };
-
-const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
-
-function Act({ host, status, label, ghost }: { host: string; status: string; label: string; ghost?: boolean }) {
-  return (
-    <form action={setHostStatus}>
-      <input type="hidden" name="host" value={host} />
-      <input type="hidden" name="status" value={status} />
-      <button className={`btn small${ghost ? " ghost" : ""}`}>{label}</button>
-    </form>
-  );
-}
-
-/** Owner page: every host with the mobile number they gave. Call them, then approve. Hidden (404) from everyone else. */
-export default async function Page() {
-  const me = await currentUser();
+/** Owner page: runs the whole site. Hidden (404) from everyone who is not an owner; the database checks it again
+ *  in every admin_* function, and logs each change. */
+export default async function Page({ searchParams }: { searchParams: Promise<Params> }) {
+  const [me, sp] = await Promise.all([currentUser(), searchParams]);
   if (!me) redirect("/signin?next=/admin");
-  const { data } = await (await supabaseServer()).rpc("admin_hosts");
-  if (!data) notFound(); // not the owner
-  const hosts = data as AdminHost[];
-  const pending = hosts.filter((h) => h.status === "pending");
-  const rest = hosts.filter((h) => h.status !== "pending");
-
-  const card = (h: AdminHost) => {
-    const digits = h.phone?.replace(/\D/g, "") ?? "";
-    return (
-      <li key={h.id} className="panel adm-host">
-        <div className="adm-top">
-          <div>
-            <b>{h.name}</b> <small className={`adm-st adm-${h.status}`}>{LABEL[h.status]}</small>
-            <p className="muted fine">{h.city} · signed up {when(h.created_at)}{h.account_name && h.account_name !== h.name ? ` · account: ${h.account_name}` : ""}</p>
-          </div>
-          <div className="adm-acts">
-            {h.status !== "approved" && <Act host={h.id} status="approved" label="Approve" />}
-            {h.status === "approved" && <Act host={h.id} status="paused" label="Pause" ghost />}
-            {h.status === "pending" && <Act host={h.id} status="closed" label="Reject" ghost />}
-          </div>
-        </div>
-        <p className="adm-contact">
-          {h.phone ? <>
-            <a className="btn small ghost" href={`tel:${h.phone}`}>Call {h.phone}</a>
-            <a className="btn small ghost" href={`https://wa.me/${digits}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
-          </> : <span className="muted">No phone given</span>}
-          {h.email && <a className="hostlink" href={`mailto:${h.email}`}>{h.email}</a>}
-        </p>
-        {h.about && <p className="fine">{h.about}</p>}
-        <p className="fine muted">
-          {h.events.length ? <>Events: {h.events.map((e, i) => <span key={e.slug}>{i ? ", " : ""}{e.status === "published" || e.status === "coming_soon" ? <Link className="hostlink" href={`/e/${e.code}`}>{e.title}</Link> : e.title} ({e.status.replace("_", " ")})</span>)}</> : "No events yet."}
-          {" · "}<Link className="hostlink" href={`/h/${h.slug}`}>Host page</Link>
-        </p>
-      </li>
-    );
-  };
+  if (!(await isOwner())) notFound();
+  const tab = isAdminTab(sp.tab) ? sp.tab : "overview";
+  const q = sp.q?.trim().slice(0, 100) || undefined;
+  const f = sp.f?.slice(0, 20) || undefined;
+  const ok = sp.ok ? doneText(sp.ok) : null;
+  const title = ADMIN_TABS.find(([k]) => k === tab)?.[1] ?? "Owner";
 
   return (
     <>
       <section className="pagehead">
-        <div className="wrap"><span className="badge">Owner</span><h1>Hosts</h1><p>Call or WhatsApp each new host, then approve them. Their events show to guests once approved.</p></div>
+        <div className="wrap"><span className="badge">Owner</span><h1>{title}</h1></div>
       </section>
-      <div className="wrap host-page">
-        <h2>Waiting for check ({pending.length})</h2>
-        {pending.length ? <ul className="adm-list">{pending.map(card)}</ul> : <p className="muted">No hosts waiting. </p>}
-        <h2>All other hosts ({rest.length})</h2>
-        {rest.length ? <ul className="adm-list">{rest.map(card)}</ul> : <p className="muted">None yet.</p>}
+      <div className="wrap host-page adm-page">
+        <nav className="adm-tabs" aria-label="Owner sections">
+          {ADMIN_TABS.map(([k, label]) => (
+            <Link key={k} href={`/admin?tab=${k}`} className="chip" aria-pressed={k === tab} aria-current={k === tab ? "page" : undefined}>{label}</Link>
+          ))}
+        </nav>
+        {ok && <p className="adm-msg adm-msg-ok" role="status">{ok}</p>}
+        {sp.err && <p className="adm-msg adm-msg-bad" role="alert">{errorText(sp.err)}</p>}
+        {tab === "overview" && <OverviewTab />}
+        {tab === "hosts" && <HostsTab />}
+        {tab === "events" && <EventsTab q={q} />}
+        {tab === "bookings" && <BookingsTab q={q} f={f} />}
+        {tab === "people" && <PeopleTab q={q} />}
+        {tab === "inbox" && <InboxTab />}
+        {tab === "categories" && <CategoriesTab />}
+        {tab === "settings" && <SettingsTab />}
+        {tab === "emails" && <EmailsTab f={f} />}
+        {tab === "log" && <LogTab />}
       </div>
     </>
   );
