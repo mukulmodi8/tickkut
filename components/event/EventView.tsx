@@ -80,7 +80,8 @@ export default async function EventView({ event: ev }: { event: EventDetail }) {
                   <p>This is free. If you can&apos;t come, cancel from My bookings so someone else can have your spot.</p>
                 ) : <>
                   <p>Paid tickets cannot be cancelled or refunded once booked.</p>
-                  <p>If the host cancels the event, or changes the date, time or place, you get a full refund of everything you paid.</p>
+                  <p>If the host cancels the event, you get a full refund of everything you paid.</p>
+                  <p>If the date, time or place changes, we will tell you, and you choose: keep your ticket, or cancel for a full refund.</p>
                 </>}
                 <p className="muted fine">By booking you accept the <a href="/policies/terms" target="_blank" rel="noopener">attendee terms</a> and this <a href="/policies/refunds" target="_blank" rel="noopener">cancellation policy</a>.</p>
               </div>

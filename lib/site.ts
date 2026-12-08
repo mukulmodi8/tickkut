@@ -47,7 +47,14 @@ export const SITE = {
    *  the owner checks by hand. Turn on only together with the old hosts_apply policy (see 20261216000000_hosts_without_sms.sql). */
   smsOn: false,
   contactEmail: "hello@tickkut.com", // also switches on "Mail us" for coming-soon cities
-  grievanceOfficer: "", // name of the grievance officer, before launch
+  /** Shown on the Contact page (Consumer Protection (E-Commerce) Rules 2020 and IT Rules 2021). Fill in before launch:
+   *  each line shows once it is set. */
+  legalName: "Tickkut",
+  businessAddress: "", // full postal address of the business
+  supportPhone: "", // public customer-care number, e.g. "+91 98XXX XXXXX"
+  grievanceOfficer: "", // name of the grievance officer
+  grievancePhone: "", // grievance officer's phone (can be the same as supportPhone)
+  grievanceEmail: "grievance@tickkut.com",
   policiesUpdated: "December 2026",
 } as const;
 

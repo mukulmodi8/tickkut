@@ -1,5 +1,5 @@
 import { SITE } from "@/lib/site";
-import { N, contactLine, grievance } from "./shared";
+import { N, complaintTimes, contactLine, grievance } from "./shared";
 import type { PolicyDoc } from "./types";
 
 export const terms: PolicyDoc = {
@@ -39,7 +39,7 @@ export const terms: PolicyDoc = {
     { h: "Things nobody controls", body: ["Weather, illness, venue problems and other events outside anyone's control can affect an event. The host will tell you as soon as they can and offer a new date or a refund of what you paid."] },
     { h: "Limits of our responsibility", body: ["We work to keep listings accurate, but events can change. As far as the law allows, we are not responsible for what happens at events run by hosts. Nothing here limits any right you have under the law, including your rights as a consumer."] },
     { h: "Complaints", body: [
-      `If something goes wrong with a booking or an event, write to us${grievance}. We confirm we have received your complaint within 48 hours and aim to resolve it within one month.`,
+      `If something goes wrong with a booking or an event, write to us${grievance}. ${complaintTimes} Our grievance officer's details are on the Contact page.`,
       `If a host did not hold the event, or refused you entry with a valid ticket, tell us as soon as you can, ideally within ${SITE.payoutDaysAfterEvent} days after the event, so we can look into it before the host is paid.`,
     ] },
     { h: "Law", body: ["These terms are governed by the laws of India."] },

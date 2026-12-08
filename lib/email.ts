@@ -1,4 +1,5 @@
 // Resend email helper, server side only. Uses RESEND_API_KEY from .env.local / Vercel (never NEXT_PUBLIC_).
+import "server-only"; // build error if a browser component ever imports this
 import { SITE } from "@/lib/site";
 
 export interface EnquiryEmail {

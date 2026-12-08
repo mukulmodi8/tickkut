@@ -37,7 +37,8 @@ export default function BookBox({ event: ev, live, paidOpen, signedIn, path, acc
   const n = Object.values(qty).reduce((a, b) => a + b, 0);
   const cap = Math.min(ev.maxPerBooking, s.left);
   const tickets = ev.tiers.reduce((sum, t) => sum + (qty[t.id] ?? 0) * t.pricePaise, 0);
-  // The convenience fee (fee rules in lib/site.ts, worked out in the database) is shown at checkout, not here (owner's rule, as on the first site).
+  // The convenience fee amount (fee rules in lib/site.ts, worked out in the database) is shown at checkout; the box says a fee is added
+  // (owner's rule kept, plus a notice so the price is not "drip pricing" under the 2023 dark patterns guidelines).
   const add = (id: string, d: number) => setQty((q) => ({ ...q, [id]: Math.max(0, (q[id] ?? 0) + d) }));
 
   return (
@@ -90,6 +91,7 @@ export default function BookBox({ event: ev, live, paidOpen, signedIn, path, acc
         <span>{n ? `${n} ${n === 1 ? "ticket" : "tickets"}` : "No tickets selected"}</span>
         <b>{n ? (tickets === 0 ? "Free" : inr(tickets)) : "—"}</b>
       </div>
+      {tickets > 0 && <p className="sub book-fee">Plus a convenience fee, shown before you pay.</p>}
       {state.error && <p className="book-error" role="alert">{state.error}</p>}
       {!live ? (
         <button type="button" className="btn block" disabled>{n ? "Booking opens soon" : "Select tickets"}</button>

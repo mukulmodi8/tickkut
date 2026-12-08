@@ -1,5 +1,6 @@
 // Razorpay, server side only. The keys come from .env.local / Vercel (RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET),
 // never NEXT_PUBLIC_, so the secret never reaches a browser.
+import "server-only"; // build error if a browser component ever imports this
 import { createHmac } from "node:crypto";
 
 export function razorpayKeys() {

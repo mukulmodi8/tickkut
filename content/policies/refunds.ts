@@ -9,7 +9,7 @@ export const refunds: PolicyDoc = {
     { h: "Paid tickets are final", body: ["Once you have booked and paid, a ticket cannot be cancelled or refunded. Please check the date, time, place and number of tickets before you pay.", "If you cannot come, ask the host before the event whether a friend can use your place. Please do not resell tickets."] },
     { h: "When you do get a full refund", body: ["You get all your money back, convenience fee included, when:", { list: [
       "the host cancels the event, or it does not happen as listed;",
-      "the host changes the date, time or place, and the new plan does not suit you;",
+      "the host changes the date, time or place: we tell you, and you choose to keep your ticket or cancel for a full refund;",
       "the host turns you away with a valid ticket (unless it was for your behaviour or the event's age rule);",
       "you were charged twice, or you paid but got no ticket.",
     ] }, "The refund goes back to the way you paid. You never pay anything for a cancellation that was not your choice."] },

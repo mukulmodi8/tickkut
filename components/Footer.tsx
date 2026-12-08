@@ -12,6 +12,7 @@ export default function Footer({ devSeed }: { devSeed: boolean }) {
         <nav className="foot-links" aria-label="Policies">
           <Link href="/for-hosts"><b>Host on Tickkut</b></Link>
           {POLICIES.filter((p) => p.slug !== "host-terms").map((p) => <Link key={p.slug} href={`/policies/${p.slug}`}>{p.short}</Link>)}
+          <Link href="/policies/contact#grievance">Grievance</Link>
         </nav>
         {devSeed && <span className="dev-note">Development: showing local sample events from scripts/seed (not connected to Supabase).</span>}
       </div>

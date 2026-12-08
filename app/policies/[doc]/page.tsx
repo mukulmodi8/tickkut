@@ -30,7 +30,7 @@ export default async function Page({ params }: Props) {
       <h1>{doc.title}</h1>
       {doc.slug !== "contact" && <p className="muted">Last updated: {SITE.policiesUpdated}</p>}
       {doc.sections.map((s) => (
-        <section key={s.h}>
+        <section key={s.h} id={s.id}>
           <h2>{s.h}</h2>
           {s.body.map((b, i) => typeof b === "string"
             ? <p key={i}>{b}</p>
