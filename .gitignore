@@ -13,3 +13,4 @@ screenshots/
 
 # one-paste database setup, rebuilt from supabase/*.sql
 supabase/full-setup.generated.sql
+supabase/demo-setup.generated.sql

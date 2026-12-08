@@ -36,7 +36,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cod
         </div>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
           <div style={{ display: "flex", fontSize: 64, fontWeight: 700, color: "#ffc21a", letterSpacing: -2 }}>Scan to book</div>
-          <div style={{ display: "flex", fontSize: 36, opacity: 0.9 }}>{`tickkut.com/e/${e.code}`}</div>
+          <div style={{ display: "flex", fontSize: 36, opacity: 0.9 }}>{`${SITE.url.replace(/^https?:\/\//, "")}/e/${e.code}`}</div>
         </div>
       </div>
     ),

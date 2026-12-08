@@ -8,6 +8,7 @@ import { SITE } from "@/lib/site";
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  if (SITE.demo) return [];
   const u = (p: string) => new URL(p, SITE.url).toString();
   const now = new Date();
   const out: MetadataRoute.Sitemap = [

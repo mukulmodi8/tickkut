@@ -74,3 +74,6 @@ button.signin { border: 0; font: inherit; font-weight: 700; cursor: pointer; tex
 .enq-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .enq-note { font-size: 12px; color: var(--muted); margin: 0; }
 .enq-done { margin: 14px 0 6px; }
+
+/* demo copy only (NEXT_PUBLIC_DEMO=1) */
+.demo-bar { background: #ffc21a; color: #2b0d12; font-size: 13px; line-height: 1.4; text-align: center; padding: 7px 14px; }

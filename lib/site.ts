@@ -4,7 +4,10 @@
 
 export const SITE = {
   name: "Tickkut",
-  url: "https://tickkut.com",
+  /** the real site; the demo copy sets NEXT_PUBLIC_SITE_URL to its own address */
+  url: process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || "https://tickkut.com",
+  /** demo copy for showing hosts (NEXT_PUBLIC_DEMO=1): demo bar on every page, kept out of search engines */
+  demo: process.env.NEXT_PUBLIC_DEMO === "1",
   tagline: "Workshops and local events, made easy to find and book.",
   /** cities open for events; the rest show as coming soon */
   liveCities: ["Jabalpur"],

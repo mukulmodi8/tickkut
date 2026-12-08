@@ -5,6 +5,9 @@ import { logoFont, ogLogo } from "@/lib/og-logo";
 import { eventByCode } from "@/lib/data";
 import { longDate, time } from "@/lib/format";
 import { placeOf } from "@/lib/seo";
+import { SITE } from "@/lib/site";
+
+const SITE_HOST = SITE.url.replace(/^https?:\/\//, "");
 
 // "I'm going!" story card (1080x1920) a guest can save or share after booking: /e/<code>/going?at=<date of their booking>.
 // One picture per event and date, never the guest's name, entry code or full address, so it is safe to post publicly.
@@ -42,7 +45,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <div style={{ display: "flex", fontSize: 40, opacity: 0.85 }}>{e.privacy === "public" ? "Book your spot" : "Workshops & events near you"}</div>
-          <div style={{ display: "flex", fontSize: 54, fontWeight: 700 }}>{e.privacy === "public" ? `tickkut.com/e/${e.code}` : "tickkut.com"}</div>
+          <div style={{ display: "flex", fontSize: 54, fontWeight: 700 }}>{e.privacy === "public" ? `${SITE_HOST}/e/${e.code}` : SITE_HOST}</div>
         </div>
       </div>
     ),

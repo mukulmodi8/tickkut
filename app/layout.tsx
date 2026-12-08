@@ -24,6 +24,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: "Tickkut – Book workshops, experiences & local events", template: "%s · Tickkut" },
   description: "Discover and book workshops, experiences and local events near you, or host your own.",
+  ...(SITE.demo ? { robots: { index: false, follow: false } } : {}),
 };
 
 export const viewport: Viewport = {
@@ -38,6 +39,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en-IN" className={`${bricolage.variable} ${jakarta.variable}`}>
       <body>
+        {SITE.demo && <div className="demo-bar" role="note"><b>Demo site.</b> Sample events for trying Tickkut. Bookings are not real and payments use Razorpay test mode, so no money moves.</div>}
         <Header city={city} live={source.kind === "supabase"} me={me ? { name: me.name || me.email || "Account", isHost: Boolean(me.host) } : null} />
         <main id="main">{children}</main>
         <Footer devSeed={source.kind === "seed"} />
