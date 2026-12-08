@@ -23,7 +23,8 @@ export default function EnquiryForm({ city }: { city: string }) {
         <label className="field">Mobile number<input name="phone" type="tel" inputMode="numeric" maxLength={14} placeholder="10 digits" autoComplete="tel-national" /></label>
         <label className="field">or Email<input name="email" type="email" maxLength={120} autoComplete="email" /></label>
       </div>
-      <label className="field">Anything else? <small className="muted">(optional)</small><textarea name="message" rows={2} maxLength={500} /></label>
+      <label className="field">Tell us about your plan <small className="muted">(optional)</small><textarea name="message" rows={3} maxLength={500}
+        placeholder="e.g. A weekend pottery class for 15 people, starting in January. I'd like to sell tickets on Tickkut." /></label>
       {state.error && <p className="book-error" role="alert">{state.error}</p>}
       <button type="submit" className="btn block" disabled={pending}>{pending ? "Sending…" : "Send enquiry"}</button>
       <p className="enq-note">{ENQUIRY_CONSENT}</p>
