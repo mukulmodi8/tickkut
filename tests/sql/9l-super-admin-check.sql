@@ -101,8 +101,17 @@ do $$ begin
      or (select phone from public.host_contacts where host_id = 'aaaaaaaa-0000-0000-0000-000000000001') <> '+919876543210' then
     raise exception 'FAIL host edit did not save';
   end if;
-  perform public.admin_update_host('aaaaaaaa-0000-0000-0000-000000000001', '{"phone": ""}');
-  if exists (select 1 from public.host_contacts where host_id = 'aaaaaaaa-0000-0000-0000-000000000001') then raise exception 'FAIL host phone not removed'; end if;
+  -- a host's phone is required (20261229000000_profile_edit.sql): it can be changed, not removed
+  begin
+    perform public.admin_update_host('aaaaaaaa-0000-0000-0000-000000000001', '{"about": "Not saved", "phone": ""}');
+    raise exception 'FAIL a host phone was removed';
+  exception when raise_exception then
+    if sqlerrm <> 'phone_required' then raise; end if;
+  end;
+  if (select phone from public.host_contacts where host_id = 'aaaaaaaa-0000-0000-0000-000000000001') <> '+919876543210'
+     or (select about from public.hosts where id = 'aaaaaaaa-0000-0000-0000-000000000001') <> 'Edited by owner' then
+    raise exception 'FAIL a refused phone removal changed the host';
+  end if;
   begin
     perform public.admin_update_host('aaaaaaaa-0000-0000-0000-000000000001', '{"phone": "12345"}');
     raise exception 'FAIL a bad phone was saved';
@@ -115,7 +124,7 @@ do $$ begin
   exception when raise_exception then
     if sqlerrm <> 'bad_city' then raise; end if;
   end;
-  raise notice 'PASS the owner can edit a host, change and remove their phone; bad phones and cities are refused';
+  raise notice 'PASS the owner can edit a host, change their phone (never remove it); bad phones and cities are refused';
 end $$;
 
 do $$ begin
@@ -303,7 +312,7 @@ reset role;
 
 do $$ begin
   if exists (select 1 from public.admin_log where details::text ~ '[6-9][0-9]{9}') then raise exception 'FAIL a phone number was written to the admin log'; end if;
-  if not exists (select 1 from public.admin_log where action = 'host_edit' and details::text like '%phone removed%') then raise exception 'FAIL phone removal not logged'; end if;
+  if not exists (select 1 from public.admin_log where action = 'host_edit' and details::text like '%phone changed%') then raise exception 'FAIL phone change not logged'; end if;
   raise notice 'PASS the admin log says a phone changed or was removed, never the number';
 end $$;
 

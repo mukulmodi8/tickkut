@@ -138,7 +138,15 @@ do $$ begin
       raise exception 'FAIL bad phone saved';
     exception when check_violation then null; end;
     insert into public.host_contacts (host_id, phone) values (public.my_host_id(), '+919876543210');
-    if exists (select 1 from public.host_contacts) then raise exception 'FAIL a host can read host phone numbers'; end if;
+    -- a host sees only their own phone (20261229000000_profile_edit.sql), and can change it but not remove it
+    if exists (select 1 from public.host_contacts where host_id <> public.my_host_id()) then raise exception 'FAIL a host can read host phone numbers'; end if;
+    if not exists (select 1 from public.host_contacts where host_id = public.my_host_id()) then raise exception 'FAIL a host cannot see their own phone'; end if;
+    update public.host_contacts set phone = '+919876500000' where host_id = public.my_host_id();
+    if (select phone from public.host_contacts where host_id = public.my_host_id()) <> '+919876500000' then raise exception 'FAIL a host cannot change their phone'; end if;
+    begin
+      delete from public.host_contacts where host_id = public.my_host_id();
+      raise exception 'FAIL a host removed their phone';
+    exception when insufficient_privilege then null; end;
     raise exception 'undo';
   exception when raise_exception then if sqlerrm <> 'undo' then raise; end if; end;
   raise notice 'PASS hosts apply without SMS; their phone is saved for the owner only';

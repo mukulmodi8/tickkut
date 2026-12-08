@@ -8,6 +8,7 @@ export type SaveState = { error?: string; saved?: boolean };
 const MESSAGES: Record<string, string> = {
   not_a_host: "Only hosts can add events. Create your host profile first.",
   host_paused: "Hosting is paused for your account. Write to us if you think this is a mistake.",
+  host_phone_required: "Add your mobile number on your account page first (Account → Your host details). Until then you can save this event as a draft.",
   not_found: "We could not find that event. It may have been removed.",
   event_closed: "This event has ended or was cancelled, so it cannot be changed.",
   approval_later: "\"Approval needed\" events are coming soon. Pick Public or Link only for now.",

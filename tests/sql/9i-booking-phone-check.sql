@@ -32,11 +32,12 @@ do $$ begin
     perform public.start_booking('5e550000-0000-0000-0000-0000000009c1', '[{"tier_id":"7e000000-0000-0000-0000-0000000009c0","qty":1}]', '{}', null, 'v1', '5876543210');
     raise exception 'FAIL a number starting with 5 was taken';
   exception when raise_exception then if sqlerrm <> 'phone_invalid' then raise; end if; end;
+  -- since 20261229000000_profile_edit.sql a guest can change or remove their saved number on /account, but only a real one
   begin
-    update public.profiles set contact_phone = '+919000000000' where id = auth.uid();
-    raise exception 'FAIL a guest set their saved number directly';
-  exception when insufficient_privilege then null; end;
-  raise notice 'PASS bad mobile numbers are refused, and the saved number can only be set by booking';
+    update public.profiles set contact_phone = '+91500000000' where id = auth.uid();
+    raise exception 'FAIL a guest saved a bad number';
+  exception when check_violation then null; end;
+  raise notice 'PASS bad mobile numbers are refused, also when a guest edits their saved number';
 end $$;
 
 select public.start_booking('5e550000-0000-0000-0000-0000000009c1', '[{"tier_id":"7e000000-0000-0000-0000-0000000009c0","qty":1}]', '{}', null, 'v1', '+91 98765-43210');

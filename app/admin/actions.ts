@@ -44,9 +44,9 @@ export async function updateHost(form: FormData) {
   }, "saved");
 }
 
+/** A host's contact phone can be changed, never removed (the database refuses an empty one with phone_required). */
 export async function setHostPhone(form: FormData) {
-  const phone = form.get("remove") ? "" : str(form, "phone");
-  await run(form, "admin_update_host", { p_host: str(form, "host"), p: { phone } }, phone ? "phone_saved" : "phone_removed", !phone);
+  await run(form, "admin_update_host", { p_host: str(form, "host"), p: { phone: str(form, "phone") } }, "phone_saved", false);
 }
 
 // ---------- events ----------

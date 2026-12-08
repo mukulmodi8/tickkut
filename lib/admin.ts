@@ -33,6 +33,7 @@ const ERRORS: Record<string, string> = {
   not_found: "That item was not found. It may have changed; reload the page.",
   confirm_required: "Tick “I'm sure” first (or type the words exactly).",
   bad_phone: "That is not a 10-digit Indian mobile number.",
+  phone_required: "Hosts must keep a phone number. Type the new number to change it.",
   bad_name: "The name must be 2 to 60 characters (categories: 2 to 40).",
   bad_city: "Pick a city from the list.",
   bad_instagram: "Instagram usernames use only letters, numbers, dots and underscores (up to 30).",

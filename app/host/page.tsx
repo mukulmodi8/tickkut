@@ -1,7 +1,7 @@
 import Link from "next/link";
 import EventRow from "@/components/host/EventRow";
 import { inr } from "@/lib/format";
-import { hostEvents, requireHost } from "@/lib/host";
+import { hostEvents, hostHasPhone, requireHost } from "@/lib/host";
 import { SITE } from "@/lib/site";
 
 export const metadata = { title: "Host dashboard", robots: { index: false } };
@@ -10,7 +10,7 @@ export const metadata = { title: "Host dashboard", robots: { index: false } };
 export default async function Page({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
   const me = await requireHost("/host");
   const welcome = (await searchParams).welcome === "1";
-  const events = await hostEvents();
+  const [events, hasPhone] = await Promise.all([hostEvents(), hostHasPhone(me)]);
   const live = events.filter((e) => e.status === "published" && e.nextStart);
   const totals = {
     upcoming: live.length,
@@ -29,6 +29,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ w
         {welcome && <p className="booked-banner" role="status"><b>Your host profile is ready.</b> Add your first event below. We check new hosts by hand: your events show to guests once we have called or messaged you and verified your profile.</p>}
         {me.host.status === "pending" && !welcome && (
           <p className="notice cat-note">We are checking your host profile. Your events show to guests once you are verified; until then you can get up to {SITE.newHostEventLimit} events ready.</p>
+        )}
+        {!hasPhone && (
+          <p className="book-error" role="alert"><b>Add your mobile number.</b> Your events can only go on sale once we can reach you. <Link className="hostlink" href="/account#host">Add it on your account page</Link></p>
         )}
         {me.host.status === "paused" && <p className="book-error">Hosting is paused for your account. Write to us if you think this is a mistake.</p>}
 

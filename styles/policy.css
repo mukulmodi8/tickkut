@@ -38,6 +38,10 @@
 .signin-box .fine a { color: var(--brand-text); text-decoration: underline; }
 .account { display: grid; gap: 16px; }
 .account h2 { font-size: 20px; margin-bottom: 8px; }
+.account h3 { font-size: 17px; margin: 22px 0 8px; scroll-margin-top: 90px; }
+.account .panel { scroll-margin-top: 90px; }
+.account-form { display: grid; gap: 12px; margin-top: 12px; max-width: 520px; }
+.account-form .btn { justify-self: start; }
 .kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0 0 14px; }
 .kv dt { color: var(--muted); }
 .kv dd { margin: 0; overflow-wrap: anywhere; }

@@ -85,12 +85,11 @@ export default async function HostsTab() {
           <form action={setHostPhone} className="adm-form">
             <Back tab="hosts" />
             <input type="hidden" name="host" value={h.id} />
-            <label className="field"><span>Contact phone <small>(the number you call; only owners see it)</small></span>
-              <input name="phone" type="tel" defaultValue={h.contact_phone ?? ""} placeholder="98XXXXXXXX" />
+            <label className="field"><span>Contact phone <small>(required for hosts: it can be changed, not removed; only owners and the host see it)</small></span>
+              <input name="phone" type="tel" defaultValue={h.contact_phone ?? ""} placeholder="98XXXXXXXX" required />
             </label>
             <div className="adm-row">
               <button className="btn small">Save phone</button>
-              {h.contact_phone && <><Sure label="I'm sure, remove it" required={false} /><button className="btn small ghost" name="remove" value="1" formNoValidate>Remove phone</button></>}
             </div>
           </form>
         </Fold>

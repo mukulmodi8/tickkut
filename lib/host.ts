@@ -52,6 +52,17 @@ export async function requireHost(next: string): Promise<Me & { host: NonNullabl
   return me as Me & { host: NonNullable<Me["host"]> };
 }
 
+/** Whether Tickkut can reach this host: a saved contact phone, or the SMS-verified sign-in phone.
+ *  Events go on sale only when this is true (20261229000000_profile_edit.sql). */
+export async function hostHasPhone(me: Me): Promise<boolean> {
+  if (me.phoneVerified) return true;
+  const supabase = await supabaseServer();
+  const { data: host } = await supabase.from("hosts").select("id").eq("profile_id", me.id).maybeSingle();
+  if (!host) return false;
+  const { data } = await supabase.from("host_contacts").select("host_id").eq("host_id", host.id).maybeSingle();
+  return Boolean(data);
+}
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export async function hostEvents(): Promise<HostEventRow[]> {
   const { data, error } = await (await supabaseServer()).rpc("host_events");
