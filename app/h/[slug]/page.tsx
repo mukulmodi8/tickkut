@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import EventCard from "@/components/EventCard";
-import { TrustRow } from "@/components/event/HostCard";
+import { InstagramLink, TrustRow } from "@/components/event/HostCard";
 import ShareButton from "@/components/ShareButton";
 import { hostPage } from "@/lib/data";
 import { dated } from "@/lib/seo";
@@ -35,6 +35,7 @@ export default async function Page({ params }: Props) {
           <TrustRow host={host} />
           <p>{host.city} · {upcoming.length ? `${upcoming.length} upcoming ${upcoming.length === 1 ? "event" : "events"}` : "No dates out right now"}</p>
           {host.about && <p className="host-about">{host.about}</p>}
+          {host.instagram && <p><InstagramLink handle={host.instagram} /></p>}
           <ShareButton path={`/h/${host.slug}`} title={`${host.name} on Tickkut`} label="Share this page" />
         </div>
       </section>

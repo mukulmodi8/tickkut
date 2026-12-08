@@ -17,6 +17,9 @@ export default function HostForm({ cities, cat, askPhone }: { cities: readonly s
       )}
       <label className="field"><span>City</span>
         <select name="city" defaultValue={cities[0]}>{cities.map((c) => <option key={c}>{c}</option>)}</select></label>
+      <label className="field"><span>Instagram (optional, shown on your events)</span>
+        <span className="phone-in"><b>@</b><input name="instagram" maxLength={80} autoComplete="off" autoCapitalize="none" spellCheck={false}
+          placeholder="your.instagram" /></span></label>
       <label className="field"><span>About you (optional)</span>
         <textarea name="about" maxLength={1000} rows={4} placeholder={cat ? `What kind of ${cat} events will you host?` : "What do you host? A line or two is enough."} /></label>
       <label className="consent-row"><input type="checkbox" name="agree" required />

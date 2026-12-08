@@ -110,3 +110,7 @@
 .book-phone-in i { display: flex; align-items: center; padding: 0 10px; font-style: normal; font-weight: 600; border: 1.5px solid var(--line); border-right: 0; border-radius: 9px 0 0 9px; background: var(--surface2, var(--surface)); }
 .gq-row .book-phone-in input { flex: 1 1 auto; min-width: 0; border: 1.5px solid var(--line); border-radius: 0 9px 9px 0; padding: 9px 11px; background: var(--surface); }
 .gq-row .book-phone-in input[readonly] { color: var(--muted); cursor: default; }
+
+/* host Instagram link (event "Hosted by" card and host page) */
+.insta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-left: auto; width: 42px; height: 42px; border-radius: 10px; color: #fff; background: linear-gradient(45deg, #f9a825, #e1306c 50%, #833ab4); flex: 0 0 auto; }
+.insta:hover { filter: brightness(1.1); }

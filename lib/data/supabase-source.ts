@@ -20,7 +20,7 @@ interface CardRow {
 /** one row of the host_cards view */
 interface HostRow {
   slug: string; name: string; about: string; city: string; verified: boolean;
-  rating_avg: number | null; rating_count: number; events_hosted: number; colors: string[] | null;
+  rating_avg: number | null; rating_count: number; events_hosted: number; colors: string[] | null; instagram?: string | null;
 }
 
 const COLORS: [string, string, string] = ["#9f1239", "#e11d48", "#ffc21a"];
@@ -41,6 +41,7 @@ function host(r: HostRow): HostSummary {
     slug: r.slug, name: r.name, about: r.about ?? "", city: r.city, verified: r.verified,
     rating: r.rating_avg != null ? { avg: Number(r.rating_avg), count: r.rating_count } : undefined,
     eventsHosted: r.events_hosted, colors: (r.colors?.length === 2 ? r.colors : ["#e11d48", "#f97316"]) as [string, string],
+    instagram: r.instagram || undefined,
   };
 }
 

@@ -1,6 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
+import { instagramHandle } from "@/lib/instagram";
 import { SITE } from "@/lib/site";
 import { supabaseServer } from "@/lib/supabase/server";
 
@@ -26,6 +27,8 @@ export async function applyAsHost(_: ApplyState, form: FormData): Promise<ApplyS
   const city = String(form.get("city") ?? "");
   if (name.length < 2 || name.length > 60) return { error: "Your host name should be 2 to 60 characters." };
   if (!(SITE.liveCities as readonly string[]).includes(city)) return { error: "Pick your city." };
+  const instagram = instagramHandle(String(form.get("instagram") ?? ""));
+  if (instagram === null) return { error: "That Instagram username does not look right. Type it like mitti.studio, or leave it empty." };
   if (form.get("agree") !== "on") return { error: "Please accept the host agreement to continue." };
   let base = slugify(name);
   if (base.length < 3) base = `host-${base || "tk"}`;
@@ -33,7 +36,7 @@ export async function applyAsHost(_: ApplyState, form: FormData): Promise<ApplyS
   const colors = COLORS[Math.floor(Math.random() * COLORS.length)]!;
   for (let i = 0; i < 4; i++) {
     const slug = i === 0 ? base : `${base}-${Math.random().toString(36).slice(2, 6)}`;
-    const { error } = await supabase.from("hosts").insert({ profile_id: me.id, slug, public_name: name, about, city, avatar_colors: colors });
+    const { error } = await supabase.from("hosts").insert({ profile_id: me.id, slug, public_name: name, about, city, avatar_colors: colors, ...(instagram ? { instagram } : {}) });
     if (!error) {
       if (!SITE.smsOn) {
         const { data: host } = await supabase.from("hosts").select("id").eq("profile_id", me.id).single();

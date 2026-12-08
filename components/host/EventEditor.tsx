@@ -27,6 +27,7 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
   const [ev, setEv] = useState<EditorEvent>(initial);
   const [invite, setInvite] = useState<string | null>(null);   // null = keep the current code
   // duration is saved in minutes; the host can type it in hours or minutes (hours when it is a whole or half hour)
+  const [blankSpots, setBlankSpots] = useState(20); // spots typed in the empty date row before a date is picked
   const [durUnit, setDurUnit] = useState<"hours" | "minutes">(initial.durationMin % 30 === 0 ? "hours" : "minutes");
   const [askQs, setAskQs] = useState(initial.guestQuestions.length > 0);
   const [state, action, pending] = useActionState<SaveState, FormData>(saveEvent, saved ? { saved: true } : {});
@@ -52,14 +53,6 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
   const setSession = (i: number, patch: Partial<EditorSession>) => set("sessions", ev.sessions.map((s, j) => (j === i ? { ...s, ...patch } : s)));
   const setTier = (i: number, patch: Partial<EditorTier>) => set("tiers", ev.tiers.map((t, j) => (j === i ? { ...t, ...patch } : t)));
   const setQ = (i: number, patch: Partial<GuestQuestion>) => set("guestQuestions", ev.guestQuestions.map((q, j) => (j === i ? { ...q, ...patch } : q)));
-
-  const addSession = () => {
-    const last = ev.sessions.filter((s) => !s.cancelled).at(-1);
-    const next = last ? new Date(new Date(last.startsAt).getTime() + 7 * 864e5).toISOString() : (() => {
-      const d = new Date(Date.now() + 7 * 864e5); return fromLocal(toLocal(d.toISOString()).slice(0, 11) + "11:00");
-    })();
-    set("sessions", [...ev.sessions, { startsAt: next, capacity: last?.capacity ?? 20 }]);
-  };
 
   return (
     <form action={action} className="ed">
@@ -110,7 +103,6 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
 
       <section className="panel ed-sec">
         <h2><i>3</i> Date and spots <small>(needed to put it on sale)</small></h2>
-        {ev.sessions.length === 0 && <p className="muted">No date yet. Add it, or save as a draft and add the date later.</p>}
         <ul className="ed-rows">
           {ev.sessions.map((s, i) => (
             <li key={s.id ?? `new-${i}`} className={s.cancelled ? "off" : ""}>
@@ -127,8 +119,19 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
               </div>
             </li>
           ))}
+          {!ev.sessions.some((s) => !s.cancelled) && (
+            // no date yet: an empty row to type into (a draft can be saved without it)
+            <li key={`new-${ev.sessions.length}`}> {/* same key as the row it turns into, so typing keeps focus */}
+              <label className="field"><span>Date and time <Req /></span>
+                <input type="datetime-local" value="" min={nowLocal()}
+                  onChange={(e) => e.target.value && set("sessions", [...ev.sessions, { startsAt: fromLocal(e.target.value), capacity: blankSpots }])} /></label>
+              <label className="field ed-num"><span>Spots <Req /></span>
+                <input type="number" min={1} max={5000} value={blankSpots} onChange={(e) => setBlankSpots(Number(e.target.value))} /></label>
+              <div className="ed-row-end" />
+            </li>
+          )}
         </ul>
-        {!ev.sessions.some((s) => !s.cancelled) && <button type="button" className="btn ghost small" onClick={addSession}>+ Add a date</button>}
+        {!ev.sessions.some((s) => !s.cancelled) && <p className="muted fine">Type the date and time of your event. You can save a draft without it.</p>}
         <div className="ed-two ed-gap">
           <label className="field"><span>How long <Req /></span>
             <span className="ed-dur">

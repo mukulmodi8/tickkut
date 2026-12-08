@@ -34,6 +34,8 @@ export interface HostSummary {
   eventsHosted: number;
   /** two colours for the avatar circle */
   colors: [string, string];
+  /** Instagram username (no @), if the host added one */
+  instagram?: string;
 }
 
 export interface EventSummary {
