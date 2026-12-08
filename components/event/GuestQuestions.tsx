@@ -53,8 +53,9 @@ function TickAny({ q }: { q: GuestQuestion }) {
  *  Questions first, then any rules the guest must agree to.
  *  Field names: gq-<id> (and gq-<id>-other for "Other"); lib/actions/booking.ts reads them and the database checks them. */
 /** The host's questions. When the guest can book (ask), every event also asks first whether they have been to this host's events
- *  before, then the guest's mobile number when the account has no SMS-checked phone, so the host can always reach their guests. */
-export default function GuestQuestions({ questions, host, ask, phone }: { questions: GuestQuestion[]; host: string; ask?: boolean; phone?: { saved: string | null } }) {
+ *  before, then the guest's mobile number, so the host can always reach their guests. An SMS-checked number on the account is
+ *  shown locked (the booking uses it); otherwise the guest types one, filled in from their last booking. */
+export default function GuestQuestions({ questions, host, ask, phone }: { questions: GuestQuestion[]; host: string; ask?: boolean; phone?: { verified: string | null; saved: string | null } }) {
   if (!questions.length && !ask) return null;
   const asks = questions.filter((q) => q.kind !== "agree");
   const rules = questions.filter((q) => q.kind === "agree");
@@ -73,8 +74,11 @@ export default function GuestQuestions({ questions, host, ask, phone }: { questi
       {ask && phone && (
         <label className="gq-row" htmlFor="gq-phone">
           <span className="gq-label">Your mobile number <small>(so {host} can reach you about this event)</small></span>
-          <span className="book-phone-in"><i>+91</i><input id="gq-phone" name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" required
-            maxLength={15} placeholder="98765 43210" defaultValue={phone.saved?.replace(/^\+91/, "") ?? ""} /></span>
+          <span className="book-phone-in"><i>+91</i>{phone.verified
+            ? <input id="gq-phone" type="tel" value={phone.verified.replace(/^\+91/, "")} readOnly aria-describedby="gq-phone-note" />
+            : <input id="gq-phone" name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" required
+                maxLength={15} placeholder="98765 43210" defaultValue={phone.saved?.replace(/^\+91/, "") ?? ""} />}</span>
+          {phone.verified && <small id="gq-phone-note" className="muted">The number on your account.</small>}
         </label>
       )}
       {asks.map((q) => {
