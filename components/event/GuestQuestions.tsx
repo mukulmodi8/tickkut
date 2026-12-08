@@ -52,13 +52,31 @@ function TickAny({ q }: { q: GuestQuestion }) {
 /** The host's optional questions, shown in the booking box only when the host added some.
  *  Questions first, then any rules the guest must agree to.
  *  Field names: gq-<id> (and gq-<id>-other for "Other"); lib/actions/booking.ts reads them and the database checks them. */
-export default function GuestQuestions({ questions, host }: { questions: GuestQuestion[]; host: string }) {
-  if (!questions.length) return null;
+/** The host's questions. When the guest can book (ask), every event also asks first whether they have been to this host's events
+ *  before, then the guest's mobile number when the account has no SMS-checked phone, so the host can always reach their guests. */
+export default function GuestQuestions({ questions, host, ask, phone }: { questions: GuestQuestion[]; host: string; ask?: boolean; phone?: { saved: string | null } }) {
+  if (!questions.length && !ask) return null;
   const asks = questions.filter((q) => q.kind !== "agree");
   const rules = questions.filter((q) => q.kind === "agree");
   return (
     <fieldset className="gq">
-      <legend>{asks.length ? "A few questions from the host" : "Before you book"}</legend>
+      <legend>{asks.length || ask ? "A few questions from the host" : "Before you book"}</legend>
+      {ask && (
+        <div className="gq-row" role="radiogroup" aria-labelledby="gq-been-l">
+          <span id="gq-been-l" className="gq-label">Have you ever attended {host}&apos;s event before?</span>
+          <div className="gq-opts">
+            <label><input type="radio" name="been_before" value="yes" required /> Yes</label>
+            <label><input type="radio" name="been_before" value="no" required /> No, first time</label>
+          </div>
+        </div>
+      )}
+      {ask && phone && (
+        <label className="gq-row" htmlFor="gq-phone">
+          <span className="gq-label">Your mobile number <small>(so {host} can reach you about this event)</small></span>
+          <span className="book-phone-in"><i>+91</i><input id="gq-phone" name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" required
+            maxLength={15} placeholder="98765 43210" defaultValue={phone.saved?.replace(/^\+91/, "") ?? ""} /></span>
+        </label>
+      )}
       {asks.map((q) => {
         if (q.kind === "yes_no" || q.kind === "choice") return <PickOne key={q.id} q={q} />;
         if (q.kind === "multi") return <TickAny key={q.id} q={q} />;
@@ -83,7 +101,7 @@ export default function GuestQuestions({ questions, host }: { questions: GuestQu
           <input type="hidden" name={`kind-${q.id}`} value="agree" />
         </label>
       ))}
-      {asks.length > 0 && <p className="gq-note">Your answers go only to {host}, and are deleted 90 days after the event.</p>}
+      {(asks.length > 0 || ask) && <p className="gq-note">Your answers go only to {host}, and are deleted 90 days after the event.</p>}
     </fieldset>
   );
 }

@@ -61,6 +61,7 @@ export async function startBooking(_prev: BookState, form: FormData): Promise<Bo
 
   // mobile number for the host: needed when the account has no number yet (SMS sign-in is off at launch)
   const phone = String(form.get("phone") ?? "").trim();
+  const beenBefore = String(form.get("been_before") ?? "");
   if (!phone) {
     const { data: p } = await supabase.from("profiles").select("phone, contact_phone").eq("id", user.id).maybeSingle();
     if (!p?.phone && !p?.contact_phone) return { error: MESSAGES.phone_required };
@@ -76,6 +77,7 @@ export async function startBooking(_prev: BookState, form: FormData): Promise<Bo
 
   const { data, error } = await supabase.rpc("start_booking", {
     p_session: session, p_items: items, p_answers: answers, p_invite: null, p_terms_version: SITE.termsVersion, p_phone: phone || null,
+    p_been_before: beenBefore === "yes" ? true : beenBefore === "no" ? false : null,
   });
   if (error) {
     if (error.message.includes("invite_code_wrong") && !invite) return { error: MESSAGES.invite_code_missing };

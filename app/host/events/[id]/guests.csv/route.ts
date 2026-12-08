@@ -18,8 +18,8 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const rows = [
-    ["Date", "Time", "Name", "Phone", "Email", "Tickets", "People", "Entry code", ...qs.map((q) => q.label), "Checked in"],
-    ...list.guests.map((g) => [longDate(g.startsAt), time(g.startsAt), g.name, g.phone ?? "", g.email ?? "", g.items, g.qty, g.entryCode,
+    ["Date", "Time", "Name", "Phone", "Email", "Tickets", "People", "Entry code", "Been before", ...qs.map((q) => q.label), "Checked in"],
+    ...list.guests.map((g) => [longDate(g.startsAt), time(g.startsAt), g.name, g.phone ?? "", g.email ?? "", g.items, g.qty, g.entryCode, g.beenBefore === null ? "" : g.beenBefore ? "Yes" : "First time",
       ...qs.map((q) => g.answers[q.id] ?? ""), g.checkedIn]),
   ];
   const csv = "﻿" + rows.map((r) => r.map(cell).join(",")).join("\r\n");

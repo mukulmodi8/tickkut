@@ -30,6 +30,8 @@ export interface EditorEvent {
 export interface Guest {
   id: string; sessionId: string; startsAt: string; entryCode: string; name: string; phone: string | null; email: string | null;
   qty: number; items: string; answers: Record<string, string | boolean>; checkedIn: number; checkedInAt: string | null; bookedAt: string;
+  /** answer to "Have you ever attended <host>'s event before?"; null on older bookings */
+  beenBefore: boolean | null;
 }
 
 export function emptyEvent(): EditorEvent {
@@ -91,7 +93,7 @@ export async function guestList(id: string): Promise<{ questions: GuestQuestion[
     questions: r.questions ?? [],
     guests: (r.guests ?? []).map((g: any) => ({
       id: g.id, sessionId: g.session_id, startsAt: g.starts_at, entryCode: g.entry_code, name: g.name, phone: g.phone, email: g.email,
-      qty: g.qty, items: g.items ?? "", answers: g.answers ?? {}, checkedIn: g.checked_in, checkedInAt: g.checked_in_at, bookedAt: g.booked_at,
+      qty: g.qty, items: g.items ?? "", answers: g.answers ?? {}, checkedIn: g.checked_in, checkedInAt: g.checked_in_at, bookedAt: g.booked_at, beenBefore: g.been_before ?? null,
     })),
   };
 }

@@ -36,7 +36,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             <h2>{longDate(start)}, {time(start)} <small className="muted">· {gs.reduce((n, g) => n + g.qty, 0)} people</small></h2>
             <div className="gl-wrap">
               <table className="gl">
-                <thead><tr><th>Name</th><th>Contact</th><th>Tickets</th><th>Code</th>{qs.map((q) => <th key={q.id}>{q.label}</th>)}<th>Checked in</th></tr></thead>
+                <thead><tr><th>Name</th><th>Contact</th><th>Tickets</th><th>Code</th><th>Been before?</th>{qs.map((q) => <th key={q.id}>{q.label}</th>)}<th>Checked in</th></tr></thead>
                 <tbody>
                   {gs.map((g) => (
                     <tr key={g.id}>
@@ -44,6 +44,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                       <td>{g.phone && <a href={`tel:${g.phone}`}>{g.phone}</a>}{g.phone && g.email && <br />}{g.email && <a href={`mailto:${g.email}`}>{g.email}</a>}</td>
                       <td>{g.items}</td>
                       <td><code>{g.entryCode}</code></td>
+                      <td>{g.beenBefore === null ? <span className="muted">—</span> : g.beenBefore ? "Yes" : "First time"}</td>
                       {qs.map((q) => <td key={q.id} className={q.kind === "long" ? "gl-long" : undefined}>{String(g.answers[q.id] ?? "—")}</td>)}
                       <td>{g.checkedIn ? <span className="vtick">✓ {g.checkedIn}/{g.qty}</span> : <span className="muted">0/{g.qty}</span>}</td>
                     </tr>

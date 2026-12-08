@@ -15,7 +15,7 @@ insert into public.tiers (id, event_id, name, price_paise) values
 
 do $$ begin
   if exists (select 1 from pg_proc where proname = 'start_booking' and pronargs = 5) then raise exception 'FAIL the old 5-argument start_booking is still there'; end if;
-  if has_function_privilege('anon', 'public.start_booking(uuid, jsonb, jsonb, text, text, text)', 'execute') then raise exception 'FAIL signed-out visitors can book'; end if;
+  if has_function_privilege('anon', 'public.start_booking(uuid, jsonb, jsonb, text, text, text, boolean)', 'execute') then raise exception 'FAIL signed-out visitors can book'; end if;
   raise notice 'PASS start_booking now takes a phone, and only signed-in people can run it';
 end $$;
 
