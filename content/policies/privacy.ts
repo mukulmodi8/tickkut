@@ -12,7 +12,7 @@ export const privacy: PolicyDoc = {
       SITE.smsOn ? "Hosts must also verify a mobile number." : "Hosts also give us a mobile number, which only Tickkut sees, so we can check who they are and reach them about their events.",
     ] },
     { h: "What we collect", body: [
-      "When you book we collect your name, your mobile number or email, and the details of your booking.",
+      "When you book we collect your name, your email, your mobile number and the details of your booking. We ask for your mobile number on the booking form so the host can reach you about the event; we remember it for your next booking, and it is never used to sign in.",
       "If you host, we collect your name, mobile number, email and the event details you enter. Payout details (UPI ID or bank account and PAN) are shared with Razorpay, our payment partner, only to verify your account and pay you.",
       "If you rate a host after an event, your stars, your words and your first name with the first letter of your surname are shown publicly. Your phone number and email are never shown.",
       "If you report an event, we keep your report so we can contact you about it. The host is not told who reported.",
@@ -25,7 +25,7 @@ export const privacy: PolicyDoc = {
     ] },
     { h: "Why we use it", body: ["To sell and show your tickets, send the host your attendee details before the event, let the host check you in and contact you about changes, send you ticket and event emails or texts, and handle refunds and complaints."] },
     { h: "Who can see it", body: [
-      "The host of an event sees your name, your mobile number (or, if you signed in with Google and have not added a phone, your email), how many tickets you booked and the ticket types. At the door, only the last four digits of your number are shown. Hosts are asked to use your details only for that event and to delete them afterwards.",
+      "The host of an event sees your name, your mobile number, your email, how many tickets you booked and the ticket types. At the door, only the last four digits of your number are shown. Hosts are asked to use your details only for that event and to delete them afterwards.",
       "We do not sell your information.",
       "Tickkut accounts are for people aged 18 or over. We do not knowingly collect information about children. If you think a child has made an account, write to us and we will delete it.",
     ] },

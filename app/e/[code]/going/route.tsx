@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
+import { logoFont, ogLogo } from "@/lib/og-logo";
 import { eventByCode } from "@/lib/data";
 import { longDate, time } from "@/lib/format";
 import { placeOf } from "@/lib/seo";
@@ -21,9 +22,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between",
         padding: "120px 84px 110px", background: `linear-gradient(160deg, #3b0a14 0%, ${c1} 50%, ${c2} 100%)`, color: "#fff7ef", fontFamily: "Poppins" }}>
-        <div style={{ display: "flex", fontSize: 64, fontWeight: 700, letterSpacing: -2 }}>
-          <span>tick</span><span style={{ color: "#ffc21a" }}>kut</span>
-        </div>
+        {await ogLogo(64)}
         <div style={{ display: "flex", flexDirection: "column", gap: 44 }}>
           <div style={{ display: "flex", fontSize: 150, fontWeight: 700, lineHeight: 1, letterSpacing: -5, color: "#ffc21a" }}>I&apos;m going!</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 34, padding: "56px 56px 60px", borderRadius: 44,
@@ -47,7 +46,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
         </div>
       </div>
     ),
-    { width: 1080, height: 1920, fonts: [{ name: "Poppins", data: bold, weight: 700, style: "normal" }],
+    { width: 1080, height: 1920, fonts: [{ name: "Poppins", data: bold, weight: 700, style: "normal" }, await logoFont()],
       headers: { "Cache-Control": "public, max-age=600, s-maxage=600" } },
   );
 }

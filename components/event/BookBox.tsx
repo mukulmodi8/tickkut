@@ -16,7 +16,7 @@ function spotInfo(left: number, cap: number): [string, string] {
  *  free tickets are confirmed at once, paid ones go to checkout (fee shown there) with the seats held. */
 /** access: what a link-only event asks for ("code", "guest_list" or "open"); unknown in sample mode, so the code box shows.
  *  paidOpen: false until the Razorpay keys are set on the server; paid tickets then show "Opens soon" and free ones still book. */
-export default function BookBox({ event: ev, live, paidOpen, signedIn, path, access }: { event: EventDetail; live: boolean; paidOpen: boolean; signedIn: boolean; path: string; access?: EventAccess }) {
+export default function BookBox({ event: ev, live, paidOpen, signedIn, path, access, phone }: { event: EventDetail; live: boolean; paidOpen: boolean; signedIn: boolean; path: string; access?: EventAccess; phone?: { verified: boolean; saved: string | null } }) {
   const [state, action, pending] = useActionState(startBooking, {});
   const firstOpen = Math.max(0, ev.sessions.findIndex((s) => s.left > 0));
   const [si, setSi] = useState(firstOpen);
@@ -85,6 +85,13 @@ export default function BookBox({ event: ev, live, paidOpen, signedIn, path, acc
         );
       })}
       {n > 0 && <GuestQuestions questions={ev.guestQuestions} host={ev.host.name} />}
+      {n > 0 && live && signedIn && !phone?.verified && (
+        <label className="invite book-phone">
+          <span>Your mobile number <small className="muted">(only the host sees it, for this event)</small></span>
+          <span className="book-phone-in"><i>+91</i><input name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" required
+            maxLength={15} placeholder="98765 43210" defaultValue={phone?.saved?.replace(/^\+91/, "") ?? ""} /></span>
+        </label>
+      )}
       <div className="book-total">
         <span>{n ? `${n} ${n === 1 ? "ticket" : "tickets"}` : "No tickets selected"}</span>
         <b>{n ? (tickets === 0 ? "Free" : inr(tickets)) : "—"}</b>

@@ -175,3 +175,10 @@
 .ed .field .ed-dur { display: flex; gap: 8px; }
 .ed .field .ed-dur input { flex: 1 1 auto; width: auto; }
 .ed .field .ed-dur select { flex: 0 0 auto; width: 108px; padding-left: 10px; padding-right: 6px; }
+
+/* QR code poster dialog (host dashboard) */
+.qr-box { width: min(420px, 92vw); padding: 18px; border: 0; color: inherit; }
+.qr-box::backdrop { background: rgb(0 0 0 / .6); }
+.qr-box img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.qr-box p { margin: 12px 0 0; }
+.qr-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }

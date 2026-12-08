@@ -104,7 +104,8 @@ export default async function EventView({ event: ev }: { event: EventDetail }) {
             <InterestButton eventId={ev.id} path={sharePath} state={!live ? "off" : me ? "in" : "out"} already={already} />
           </aside>
         ) : (
-          <BookBox event={ev} live={live} paidOpen={razorpayKeys() !== null} signedIn={Boolean(me)} path={sharePath} access={access} />
+          <BookBox event={ev} live={live} paidOpen={razorpayKeys() !== null} signedIn={Boolean(me)} path={sharePath} access={access}
+            phone={me ? { verified: Boolean(me.phone), saved: me.contactPhone } : undefined} />
         )}
       </div>
     </>

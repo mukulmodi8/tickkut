@@ -13,6 +13,8 @@ const MESSAGES: Record<string, string> = {
   answer_required: "Please answer the host's required questions and tick the box at the end.",
   answer_invalid: "One of your answers did not look right. Please check them and try again.",
   invite_code_wrong: "That invite code is not right. Check it with the host and type it again.",
+  phone_required: "Please add your mobile number, so the host can reach you about the event.",
+  phone_invalid: "That mobile number does not look right. Type your 10-digit number.",
   invite_code_missing: "This event needs an invite code. Ask the host for it and type it in the Invite code box.",
   not_on_guest_list: "This event is for the host's guest list only. Sign in with the phone number or email the host invited, or ask the host to add you.",
   approval_required: "This event needs the host's approval before you can book.",
@@ -57,6 +59,13 @@ export async function startBooking(_prev: BookState, form: FormData): Promise<Bo
     answers[id] = value;
   }
 
+  // mobile number for the host: needed when the account has no number yet (SMS sign-in is off at launch)
+  const phone = String(form.get("phone") ?? "").trim();
+  if (!phone) {
+    const { data: p } = await supabase.from("profiles").select("phone, contact_phone").eq("id", user.id).maybeSingle();
+    if (!p?.phone && !p?.contact_phone) return { error: MESSAGES.phone_required };
+  }
+
   // invite code: checked (and counted) on its own first, because a failed booking undoes everything it wrote
   const session = String(form.get("session") ?? ""), invite = String(form.get("invite") ?? "").trim();
   if (invite) {
@@ -66,7 +75,7 @@ export async function startBooking(_prev: BookState, form: FormData): Promise<Bo
   }
 
   const { data, error } = await supabase.rpc("start_booking", {
-    p_session: session, p_items: items, p_answers: answers, p_invite: null, p_terms_version: SITE.termsVersion,
+    p_session: session, p_items: items, p_answers: answers, p_invite: null, p_terms_version: SITE.termsVersion, p_phone: phone || null,
   });
   if (error) {
     if (error.message.includes("invite_code_wrong") && !invite) return { error: MESSAGES.invite_code_missing };

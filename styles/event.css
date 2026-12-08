@@ -104,3 +104,8 @@
 .gq-agree { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; border: 1.5px solid var(--line); border-radius: 9px; padding: 9px 11px; cursor: pointer; }
 .gq-agree:has(input:checked) { border-color: var(--brand); background: var(--surface2); }
 .gq-agree input { accent-color: var(--brand); margin: 2px 0 0; flex: none; width: 16px; height: 16px; }
+
+/* mobile number on the booking form */
+.book-phone-in { display: flex; align-items: stretch; }
+.book-phone-in i { display: flex; align-items: center; padding: 0 10px; font-style: normal; font-weight: 600; border: 1.5px solid var(--line); border-right: 0; border-radius: 9px 0 0 9px; background: var(--surface2, var(--surface)); }
+.invite.book-phone input { flex: 1 1 auto; min-width: 0; letter-spacing: .02em; text-transform: none; border-radius: 0 9px 9px 0; }

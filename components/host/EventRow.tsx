@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { inr, relDay, time } from "@/lib/format";
 import { STATUS_LABEL, type HostEventRow } from "@/lib/host";
+import QrButton from "./QrButton";
 
 /** One event on the host dashboard: status, next date, spots booked, sales, check-ins and quick links. */
 export default function EventRow({ e }: { e: HostEventRow }) {
@@ -40,6 +41,7 @@ export default function EventRow({ e }: { e: HostEventRow }) {
         <Link className="btn small ghost" href={`/host/events/${e.id}`}>Edit</Link>
         {(e.soldTotal > 0 || live) && <Link className="btn small ghost" href={`/host/events/${e.id}/guests`}>Guests</Link>}
         {live && <Link className="btn small" href={`/host/events/${e.id}/checkin`}>Check-in</Link>}
+        {(live || e.status === "coming_soon") && <QrButton code={e.code} title={e.title} />}
         {(live || e.status === "coming_soon") && <Link className="hostlink" href={link} target="_blank">View page</Link>}
       </div>
     </li>

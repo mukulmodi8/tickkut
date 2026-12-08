@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
+import { logoFont, ogLogo } from "@/lib/og-logo";
 import { eventBySlug } from "@/lib/data";
 import { longDate, time } from "@/lib/format";
 import { placeOf } from "@/lib/seo";
@@ -23,9 +24,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 64,
         background: `linear-gradient(120deg, #3b0a14 0%, ${c1} 55%, ${c2} 100%)`, color: "#fff7ef", fontFamily: "Poppins" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div style={{ display: "flex", fontSize: 44, fontWeight: 700, letterSpacing: -1.5 }}>
-            <span>tick</span><span style={{ color: "#ffc21a" }}>kut</span>
-          </div>
+          {await ogLogo(44)}
           {e && <div style={{ display: "flex", marginLeft: 18, padding: "6px 16px", borderRadius: 10, background: "rgba(255,255,255,.16)", fontSize: 24 }}>
             {e.kind === "workshop" ? "Workshop" : "Event"} · {e.category}
           </div>}
@@ -40,6 +39,6 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         </div>
       </div>
     ),
-    { ...size, fonts: [{ name: "Poppins", data: bold, weight: 700, style: "normal" }] },
+    { ...size, fonts: [{ name: "Poppins", data: bold, weight: 700, style: "normal" }, await logoFont()] },
   );
 }
