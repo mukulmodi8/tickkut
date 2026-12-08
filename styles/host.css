@@ -194,6 +194,9 @@
 .adm-done { opacity: .65; }
 .adm-cat .adm-row { margin: 0; }
 .adm-settings { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+/* labels of different lengths: the label takes the spare height, so every box in a row sits on the same line */
+.adm-settings .field { grid-template-rows: 1fr auto; }
+.adm-settings .field > span { align-self: end; }
 .adm-table-wrap { overflow-x: auto; }
 .adm-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .adm-table th, .adm-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
