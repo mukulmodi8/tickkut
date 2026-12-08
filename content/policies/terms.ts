@@ -24,7 +24,7 @@ export const terms: PolicyDoc = {
       "Please arrive on time. Doors, start times and late entry are up to the host.",
       "If you cannot come, ask the host before the event whether someone else can use your place. Please do not resell tickets.",
     ] },
-    { h: "Age limits and ID", body: ["Some events are only for people aged 18 or over, or for a stated age group. The event page says so. Hosts may ask for photo ID and may refuse entry, without a refund, if the age rule is not met. Anyone under 18 needs a parent or guardian's permission to attend an event that allows them."] },
+    { h: "Age limits and ID", body: ["Some events are only for people aged 18 or over, or for a stated age group. The event page says so. Hosts may ask for photo ID and may refuse entry, without a refund, if the age rule is not met. You must be 18 or older to create a Tickkut account. Someone under 18 can still come to an event that allows their age: a parent or guardian books the ticket from their own Tickkut account, and comes along or gives their permission. The parent or guardian is responsible for the young person at the event."] },
     { h: "Your behaviour", body: [
       "Treat the host, other guests and the venue with respect. No harassment, discrimination, violence, drugs or illegal items. Follow the host's and the venue's rules.",
       "A host may refuse entry, or ask you to leave, if your behaviour is unsafe or disruptive. You will not get a refund in that case.",

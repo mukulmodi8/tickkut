@@ -122,3 +122,4 @@
 .city-about p { margin: 0 0 14px; max-width: 820px; }
 .city-about-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .city-about-links a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.soon-done:disabled { opacity: 1; color: var(--ok); border-color: var(--ok); }

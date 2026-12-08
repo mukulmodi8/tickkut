@@ -2,6 +2,7 @@ import Link from "next/link";
 import { currentUser } from "@/lib/auth";
 import { cancelFreeBooking } from "@/lib/actions/booking";
 import { myBookings, type MyBooking } from "@/lib/bookings";
+import GoingCard from "@/components/booking/GoingCard";
 import TearStub from "@/components/fx/TearStub";
 import { inr, longDate, time } from "@/lib/format";
 
@@ -18,6 +19,7 @@ function Ticket({ b, fresh }: { b: MyBooking; fresh: boolean }) {
         <h3><Link href={b.eventPath}>{b.event.title}</Link></h3>
         <p className="muted">by {b.event.hostName}</p>
         <p className="tk-where">{b.event.address ?? (b.event.venue === b.event.area ? b.event.area : `${b.event.venue}, ${b.event.area}`)}, {b.event.city}</p>
+        {!b.sessionCancelled && <Link className="hostlink tk-going" href={`/bookings?going=${b.id}#going`}>Share &quot;I&apos;m going&quot;</Link>}
         <p className="tk-items">{b.items.map((i) => `${i.qty} × ${i.name}`).join(" · ")}{b.totalPaise > 0 && <> · Paid {inr(b.totalPaise)}</>}</p>
         {b.sessionCancelled && <p className="book-error">The host cancelled this date. Your refund is on its way.</p>}
         {b.ticketPaise === 0 && new Date(b.startsAt).getTime() > Date.now() && (
@@ -54,7 +56,7 @@ function Row({ b }: { b: MyBooking }) {
 }
 
 /** My bookings. Signed out: sign in or create an account. Signed in: tickets with entry codes, then the rest. */
-export default async function Page({ searchParams }: { searchParams: Promise<{ new?: string; released?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ new?: string; going?: string; released?: string }> }) {
   const [me, sp] = await Promise.all([currentUser(), searchParams]);
   const all = me ? await myBookings() : [];
   const now = Date.now();
@@ -63,6 +65,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
   const waiting = all.filter((b) => b.state === "awaiting_payment");
   const past = all.filter((b) => !upcoming.includes(b) && !waiting.includes(b) && b.state !== "expired" && b.state !== "cancelled");
   const fresh = upcoming.find((b) => b.id === sp.new);
+  const going = upcoming.find((b) => b.id === (sp.going ?? sp.new) && !b.sessionCancelled);
 
   return (
     <>
@@ -88,6 +91,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
             {fresh && (
               <p className="booked-banner" role="status">You&apos;re booked for <b>{fresh.event.title}</b>! Show the entry code at the door.</p>
             )}
+            {going && <div id="going"><GoingCard code={going.event.code} startsAt={going.startsAt} title={going.event.title} isPublic={going.event.privacy === "public"} /></div>}
             {sp.released === "1" && <p className="booked-banner" role="status">Done. Your booking is cancelled and the spots are free for someone else.</p>}
             {waiting.length > 0 && (
               <section className="bk-sec">

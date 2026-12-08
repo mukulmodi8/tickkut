@@ -47,6 +47,7 @@ export default async function Page({ searchParams }: Props) {
             <li>We check every new host by hand. Your events show to guests once we have called or messaged you and verified your profile.</li>
           </ul>
           <p className="muted fine">You use the same Tickkut account to book tickets and to host. Hosts also give us a mobile number, so we can check who they are.</p>
+          <p className="muted fine">Under 18? A parent or guardian can host for you, using their own account.</p>
         </div>
       </div>
     </>

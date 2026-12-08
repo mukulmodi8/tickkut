@@ -27,13 +27,14 @@ export const privacy: PolicyDoc = {
     { h: "Who can see it", body: [
       "The host of an event sees your name, your mobile number (or, if you signed in with Google and have not added a phone, your email), how many tickets you booked and the ticket types. At the door, only the last four digits of your number are shown. Hosts are asked to use your details only for that event and to delete them afterwards.",
       "We do not sell your information.",
+      "Tickkut accounts are for people aged 18 or over. We do not knowingly collect information about children. If you think a child has made an account, write to us and we will delete it.",
     ] },
     { h: "Where it is kept and for how long", body: [
-      "Your account and bookings are stored with our database provider, Supabase, and the site is served by Vercel. Both act on our instructions.",
+      "Your account and bookings are stored in India (Mumbai) with our database provider, Supabase, and the site is served by Vercel from its Mumbai region. Both act on our instructions.",
       `Your name and contact details on a booking are removed about ${SITE.personalDataDays} days after the event. We keep only the booking record, such as the event, the amount and whether it was paid, for our accounts. Hosts can open their guest list for ${SITE.hostListDays} days after the event.`,
       "You can ask us to delete your account and information at any time (see Contact).",
     ] },
-    { h: "Other services", body: ["Payments are handled by Razorpay on its own secure page. Razorpay collects your card, UPI or bank details under its own privacy policy; we never see them. Text messages and emails are sent through messaging providers acting for us."] },
+    { h: "Other services", body: ["Payments are handled by Razorpay on its own secure page. Razorpay collects your card, UPI or bank details under its own privacy policy; we never see them. Booking emails are sent by Resend, and sign-in codes by Supabase; both act for us. If you sign in with Google, Google tells us your name and email address under its own privacy policy."] },
     { h: "Your rights", body: ["Under India's Digital Personal Data Protection Act you can ask what we hold about you, ask us to correct or delete it, and withdraw consent you gave (for example to event news). Withdrawing consent does not affect tickets you already have."] },
     { h: "Security", body: ["We take sensible steps to protect your information. No website can promise perfect security."] },
     { h: "Contact", body: [`Questions about your data, or a request to delete it? ${contactLine}`, `${N} is run from Jabalpur, Madhya Pradesh, India.`] },

@@ -3,10 +3,11 @@ import { eventHref } from "@/components/EventCard";
 import { PosterArt } from "@/components/Poster";
 import { soonNote } from "@/lib/format";
 import type { EventSummary } from "@/lib/types";
+import SoonInterest from "./SoonInterest";
 
 /** One slim row of coming-soon events that scrolls sideways, right under the banner.
- *  "Interested" opens the event page, where the I'm interested button and its consent tick live. */
-export default function SoonStrip({ events }: { events: EventSummary[] }) {
+ *  "Interested" saves right in the strip (signed out: sign in first, then tap again). mine: event ids already on your list. */
+export default function SoonStrip({ events, state, mine }: { events: EventSummary[]; state: "off" | "out" | "in"; mine: string[] }) {
   if (!events.length) return null;
   return (
     <div className="wrap soon-strip">
@@ -19,7 +20,7 @@ export default function SoonStrip({ events }: { events: EventSummary[] }) {
               <Link href={eventHref(e)}><b>{e.title}</b></Link>
               <small><span className="tba">DATE TBA</span>{soonNote(e.announceText)}</small>
             </div>
-            <Link className="btn small" href={`${eventHref(e)}#interest`} aria-label={`I'm interested in ${e.title}`}>Interested</Link>
+            <SoonInterest eventId={e.id} title={e.title} href={eventHref(e)} state={state} already={mine.includes(e.id)} />
           </div>
         ))}
       </div>

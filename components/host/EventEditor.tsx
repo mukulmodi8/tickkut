@@ -26,6 +26,8 @@ const nowLocal = () => toLocal(new Date().toISOString());
 export default function EventEditor({ initial, cats, hostCity, saved }: { initial: EditorEvent; cats: Cat[]; hostCity: string; saved?: boolean }) {
   const [ev, setEv] = useState<EditorEvent>(initial);
   const [invite, setInvite] = useState<string | null>(null);   // null = keep the current code
+  // duration is saved in minutes; the host can type it in hours or minutes (hours when it is a whole or half hour)
+  const [durUnit, setDurUnit] = useState<"hours" | "minutes">(initial.durationMin % 30 === 0 ? "hours" : "minutes");
   const [askQs, setAskQs] = useState(initial.guestQuestions.length > 0);
   const [state, action, pending] = useActionState<SaveState, FormData>(saveEvent, saved ? { saved: true } : {});
   const [status, setStatus] = useState<EventStatus>(initial.status === "published" || initial.status === "coming_soon" ? initial.status : "draft");
@@ -66,11 +68,14 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
 
       <section className="panel ed-sec">
         <h2><i>1</i> The basics</h2>
-        <div className="ed-seg" role="radiogroup" aria-label="Type">
+        <p className="ed-kind-q">What are you hosting? <Req /></p>
+        <div className="ed-seg ed-kind" role="radiogroup" aria-label="What are you hosting?">
           {(["workshop", "event"] as const).map((k) => (
             <button type="button" key={k} role="radio" aria-checked={ev.kind === k}
               onClick={() => setEv((e) => ({ ...e, kind: k, category: cats.find((c) => c.kind === k && c.name === e.category) ? e.category : "" }))}>
-              {k === "workshop" ? "Workshop" : "Local event"}<small>{k === "workshop" ? "People learn something" : "Meetups, walks, parties"}</small>
+              <span className="ed-kind-ic" aria-hidden="true">{k === "workshop" ? "🎓" : "📍"}</span>
+              <span>{k === "workshop" ? "Workshop" : "Local event"}<small>{k === "workshop" ? "People learn something" : "Meetups, walks, parties"}</small></span>
+              <span className="ed-kind-tick" aria-hidden="true">{ev.kind === k ? "✓" : ""}</span>
             </button>
           ))}
         </div>
@@ -104,8 +109,8 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
       </section>
 
       <section className="panel ed-sec">
-        <h2><i>3</i> Dates and spots <small>(at least one to put it on sale)</small></h2>
-        {ev.sessions.length === 0 && <p className="muted">No dates yet. Add one, or save as a draft and add dates later.</p>}
+        <h2><i>3</i> Date and spots <small>(needed to put it on sale)</small></h2>
+        {ev.sessions.length === 0 && <p className="muted">No date yet. Add it, or save as a draft and add the date later.</p>}
         <ul className="ed-rows">
           {ev.sessions.map((s, i) => (
             <li key={s.id ?? `new-${i}`} className={s.cancelled ? "off" : ""}>
@@ -123,10 +128,23 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
             </li>
           ))}
         </ul>
-        <button type="button" className="btn ghost small" onClick={addSession}>+ Add a date</button>
+        {!ev.sessions.some((s) => !s.cancelled) && <button type="button" className="btn ghost small" onClick={addSession}>+ Add a date</button>}
         <div className="ed-two ed-gap">
-          <label className="field"><span>How long (minutes) <Req /></span>
-            <input type="number" min={15} max={1440} step={15} value={ev.durationMin} onChange={(e) => set("durationMin", Number(e.target.value))} /></label>
+          <label className="field"><span>How long <Req /></span>
+            <span className="ed-dur">
+              {durUnit === "hours"
+                ? <input type="number" min={0.5} max={24} step={0.5} value={ev.durationMin / 60} onChange={(e) => set("durationMin", Math.round(Number(e.target.value) * 60))} required />
+                : <input type="number" min={15} max={1440} step={15} value={ev.durationMin} onChange={(e) => set("durationMin", Number(e.target.value))} required />}
+              <select value={durUnit} aria-label="Hours or minutes" onChange={(e) => {
+                const u = e.target.value as "hours" | "minutes";
+                // switching to hours rounds to the nearest half hour, so the box never shows 1.25
+                if (u === "hours") set("durationMin", Math.min(1440, Math.max(30, Math.round(ev.durationMin / 30) * 30)));
+                setDurUnit(u);
+              }}>
+                <option value="hours">hours</option>
+                <option value="minutes">minutes</option>
+              </select>
+            </span></label>
           <label className="field"><span>Most tickets in one booking <Req /></span>
             <input type="number" min={1} max={20} value={ev.maxPerBooking} onChange={(e) => set("maxPerBooking", Number(e.target.value))} /></label>
         </div>

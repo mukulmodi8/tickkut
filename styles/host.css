@@ -158,3 +158,20 @@
 .adm-pending { color: var(--warn); }
 .adm-approved { color: var(--ok); }
 .adm-paused, .adm-closed { color: var(--bad); }
+/* Workshop / Local event: big, clearly tappable tiles; the chosen one is filled in brand red */
+.ed-kind-q { margin: 0 0 8px; font-weight: 700; }
+.ed-kind { margin-bottom: 14px; }
+.ed-kind button { grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 14px 16px; font-size: 17px;
+  background: var(--surface2); border: 2px dashed color-mix(in srgb, var(--brand) 45%, var(--line)); cursor: pointer; }
+.ed-kind button > span:nth-child(2) { display: grid; gap: 2px; }
+.ed-kind button:hover { border-style: solid; border-color: var(--brand); }
+.ed-kind-ic { font-size: 26px; line-height: 1; }
+.ed-kind-tick { width: 26px; height: 26px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--brand) 45%, var(--line));
+  display: grid; place-items: center; font-size: 15px; }
+.ed-kind button[aria-checked="true"] { background: var(--brand); border: 2px solid var(--brand); color: var(--brand-ink); box-shadow: var(--shadow); }
+.ed-kind button[aria-checked="true"] small { color: color-mix(in srgb, var(--brand-ink) 85%, transparent); }
+.ed-kind button[aria-checked="true"] .ed-kind-tick { background: var(--brand-ink); color: var(--brand); border-color: var(--brand-ink); }
+/* duration: wide number box, narrow hours/minutes picker (beats the 100% width of .ed .field inputs) */
+.ed .field .ed-dur { display: flex; gap: 8px; }
+.ed .field .ed-dur input { flex: 1 1 auto; width: auto; }
+.ed .field .ed-dur select { flex: 0 0 auto; width: 108px; padding-left: 10px; padding-right: 6px; }

@@ -20,7 +20,7 @@ export default function HostForm({ cities, cat, askPhone }: { cities: readonly s
       <label className="field"><span>About you (optional)</span>
         <textarea name="about" maxLength={1000} rows={4} placeholder={cat ? `What kind of ${cat} events will you host?` : "What do you host? A line or two is enough."} /></label>
       <label className="consent-row"><input type="checkbox" name="agree" required />
-        <span>I agree to the <Link href="/policies/host-terms" target="_blank">host agreement</Link>.</span></label>
+        <span>I am 18 or older and I agree to the <Link href="/policies/host-terms" target="_blank">host agreement</Link>.</span></label>
       <button className="btn" disabled={pending}>{pending ? "Saving…" : "Create host profile"}</button>
       {state.error && <p className="form-err" role="alert">{state.error}</p>}
     </form>

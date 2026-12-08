@@ -13,6 +13,7 @@ export const hostTerms: PolicyDoc = {
       `You are the organiser of your event and are responsible for running it: the venue, the activity, the safety of your guests and everything promised on your event page. ${N} is not the organiser of your event, not your partner in it and not your employer.`,
     ] },
     { h: "Your host account", body: [
+      "You must be 18 or older to host on " + N + ". Under 18? A parent or guardian can host for you, using their own account: they sign up as the host, give their own mobile number and bank details, and are responsible for the event. The host name can still be your own brand.",
       (SITE.smsOn
         ? "You can sign in with Google, your mobile number or an email code, but every host must verify a mobile number."
         : `You can sign in with Google or an email code. Every host gives us a mobile number, and we call or message you on it before we verify your host profile.`) + " Keep your phone and your codes to yourself: anything done from your host login counts as done by you.",
@@ -42,8 +43,8 @@ export const hostTerms: PolicyDoc = {
     ] },
     { h: "Tickets are final for guests", body: [`Paid tickets on ${N} cannot be cancelled or refunded by guests, so you keep your share even if a guest does not come. Guests can cancel free bookings to free the spot.`] },
     { h: "If you cancel or change your event", body: [
-      "Tell us and your guests as soon as you know. If you cancel, or the event does not take place as listed, every guest gets a full refund, including the convenience fee. The ticket refunds come out of your share. If the cancellation was within your control, the refunded convenience fees may also be recovered from you; if it was caused by something nobody controls, " + N + " covers the convenience fees.",
-      "If you change the date, time or place in a way that matters, guests who say the new plan does not work for them get a full refund.",
+      "Tell us and your guests as soon as you know. If you cancel, or the event does not happen as listed, every guest gets a full refund, convenience fee included. The ticket refunds come out of your share, and you also pay " + N + " the convenience fees we refund to your guests. The one exception: if the event is called off by something nobody could control, such as a flood, storm, earthquake, curfew or a government order, " + N + " covers the convenience fees and you pay back only the ticket price.",
+      "The same applies if you change the date, time or place and a guest says the new plan does not suit them, or if you turn away a guest who has a valid ticket: that guest gets a full refund, and you pay the ticket price and the convenience fee.",
       "If a refund is due after your share has already been paid to you, you agree to pay it back within 7 days. We may also take it from your future payouts.",
     ] },
     { h: "Complaints and proof that your event happened", body: [

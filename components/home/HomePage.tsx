@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { currentCity } from "@/lib/city";
-import { listEvents } from "@/lib/data";
+import { currentUser } from "@/lib/auth";
+import { listEvents, supabaseConfigured } from "@/lib/data";
+import { supabaseServer } from "@/lib/supabase/server";
 import { isLiveCity } from "@/lib/site";
 import type { EventKind } from "@/lib/types";
 import CityAbout from "@/components/city/CityAbout";
@@ -31,6 +33,11 @@ export default async function HomePage({ kind, city: cityProp, weekend, category
   const fits = (e: (typeof all)[number]) => (!kind || e.kind === kind) && (!category || e.category === category);
   const live = dated(all).filter((e) => fits(e) && (!weekend || isThisWeekend(e.nextStart)));
   const soon = weekend ? [] : all.filter((e) => e.status === "coming_soon" && fits(e));
+  // for the coming-soon strip: signed in or not, and which of these events are already on your list
+  const me = soon.length && supabaseConfigured() ? await currentUser() : null;
+  const soonState = !supabaseConfigured() ? "off" : me ? "in" : "out";
+  const mine = me ? ((await (await supabaseServer()).from("interest").select("event_id").eq("user_id", me.id).is("opted_out_at", null)
+    .in("event_id", soon.map((e) => e.id))).data ?? []).map((r) => r.event_id as string) : [];
   const head = category
     ? { h: <>{category} <span>in {city}</span></>, p: kind === "workshop" ? `Hands-on ${category.toLowerCase()} workshops in ${city}.` : `${category} happening in ${city}.` }
     : weekend ? { h: <>This <span>weekend</span></>, p: `Workshops and events in ${city} on the coming Saturday and Sunday.` }
@@ -68,7 +75,7 @@ export default async function HomePage({ kind, city: cityProp, weekend, category
             )}
           </div>
         </section>
-        <SoonStrip events={soon} />
+        <SoonStrip events={soon} state={soonState} mine={mine} />
         {!kind && !weekend && <HostIdeas />}
         <CityAbout city={city} />
       </>
@@ -83,7 +90,7 @@ export default async function HomePage({ kind, city: cityProp, weekend, category
       ) : (
         <HeroSlider events={[...live].sort((a, b) => Number(b.host.verified) - Number(a.host.verified)).slice(0, 4)} />
       )}
-      <SoonStrip events={soon} />
+      <SoonStrip events={soon} state={soonState} mine={mine} />
       <Suspense>
         <HomeView events={live} city={city} kind={kind} />
       </Suspense>

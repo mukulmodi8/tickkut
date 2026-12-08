@@ -54,3 +54,14 @@
 .bk-state { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
 .bk-state.refunded { color: var(--ok); }
 .bk-state.refund_due { color: var(--warn); }
+/* "I'm going!" share card after booking */
+.going { display: flex; gap: 22px; align-items: center; margin: 14px 0 22px; }
+.going img { width: 170px; height: auto; border-radius: 12px; box-shadow: var(--shadow); flex: none; }
+.going-side h2 { margin: 0 0 6px; }
+.going-acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.tk-going { display: inline-block; margin: 2px 0 4px; font-size: 14px; }
+@media (max-width: 560px) {
+  .going { flex-direction: column; text-align: center; }
+  .going img { width: 62%; }
+  .going-acts { justify-content: center; }
+}
