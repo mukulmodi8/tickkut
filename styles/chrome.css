@@ -22,7 +22,9 @@
 .signin:hover { filter: brightness(1.06); }
 .subnav { background: rgba(255,255,255,.06); border-top: 1px solid rgba(255,255,255,.08); }
 .subnav-in { display: flex; gap: 4px; height: 40px; align-items: center; overflow-x: auto; scrollbar-width: none; }
-.live { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 12px; color: #f3d9dc; white-space: nowrap; padding-left: 8px; }
+/* "Live" under the wordmark: indented by the purse width (40px tall purse is ~43px wide) + the 8px logo gap */
+.brand { display: grid; justify-items: start; }
+.live { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; letter-spacing: .02em; color: #f3d9dc; white-space: nowrap; margin: -3px 0 0 51px; line-height: 1; }
 .live i, .livepill i { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; display: inline-block; animation: pulse 2s infinite; }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .live i, .livepill i { animation: none; } }
@@ -51,7 +53,7 @@
   .topbar-in { flex-wrap: wrap; height: auto; padding-top: 10px; padding-bottom: 10px; gap: 10px; }
   .search { order: 3; flex-basis: 100%; max-width: none; }
 }
-@media (max-width: 380px) { .wordmark { font-size: 22px; } .logo .pouch { height: 32px; } }
+@media (max-width: 380px) { .wordmark { font-size: 22px; } .logo .pouch { height: 32px; } .live { margin-left: 43px; } }
 .signin.me { display: inline-flex; align-items: center; gap: 9px; padding: 5px 12px 5px 5px; max-width: 190px; }
 .me-av { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; background: var(--head); color: var(--pri); font-size: 15px; font-weight: 800; }
 .me-txt { display: grid; min-width: 0; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

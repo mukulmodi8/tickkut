@@ -12,14 +12,17 @@ export function hostLink(me: HeaderMe) {
   return me?.isHost ? { href: "/host", label: "Host dashboard" } : { href: "/for-hosts", label: "Host an event" };
 }
 
-/** Maroon top bar: logo, search, a quiet host link (desktop), city and Sign in / account menu; section links underneath.
+/** Maroon top bar: logo (with the green "Live" dot under the wordmark), search, a quiet host link (desktop), city and Sign in / account menu; section links underneath.
  *  The host link is plain text on purpose: it is for hosts, so guests should not read it as a booking step. */
 export default function Header({ city, live, me }: { city: string; live: boolean; me: HeaderMe }) {
   const host = hostLink(me);
   return (
     <header className="topbar">
       <div className="wrap topbar-in">
-        <Logo />
+        <div className="brand">
+          <Logo />
+          {live && <span className="live" title="Spots and new events come straight from Tickkut"><i />Live</span>}
+        </div>
         <SearchBox />
         <div className="top-actions">
           <Link className="host-link" href={host.href}>{host.label}</Link>
@@ -27,7 +30,7 @@ export default function Header({ city, live, me }: { city: string; live: boolean
           {me ? <AccountMenu name={me.name} host={host} /> : <Link className="signin" href="/signin">Sign in</Link>}
         </div>
       </div>
-      <SubNav live={live} />
+      <SubNav />
     </header>
   );
 }

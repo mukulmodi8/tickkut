@@ -10,8 +10,8 @@ const LINKS = [
 ] as const;
 // "For hosts" is not a guest tab (it read as a step guests must take): hosts find it on the home banner and in the footer.
 
-/** Section links. "Live" shows when the site reads the real database (spots and new events update from it). */
-export default function SubNav({ live }: { live: boolean }) {
+/** Section links. (The "Live" dot sits under the logo in Header, so it is not pushed off-screen on phones.) */
+export default function SubNav() {
   const path = usePathname();
   return (
     <nav className="subnav" aria-label="Sections">
@@ -19,7 +19,6 @@ export default function SubNav({ live }: { live: boolean }) {
         {LINKS.map(([href, label]) => (
           <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>{label}</Link>
         ))}
-        {live && <span className="live" title="Spots and new events come straight from Tickkut"><i />Live</span>}
       </div>
     </nav>
   );

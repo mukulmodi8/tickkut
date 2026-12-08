@@ -1,8 +1,15 @@
 /* home: host banner, featured slider, coming-soon strip, filters, event cards, host ideas */
-.hostbar { background: var(--surface); border-bottom: 1px solid var(--line); border-left: 6px solid var(--pri); }
+.hostbar { background: var(--surface); border-bottom: 1px solid var(--line); }
 .hostbar-in { display: flex; gap: 14px; align-items: center; justify-content: space-between; padding-top: 10px; padding-bottom: 10px; flex-wrap: wrap; }
 .hostbar b { font-family: var(--font-head); font-size: 15px; }
 .hostbar span { color: var(--muted); font-size: 14px; }
+/* phones: one tidy row, question + button (the longer line is for wider screens) */
+@media (max-width: 600px) {
+  .hostbar-in { flex-wrap: nowrap; gap: 10px; padding-top: 8px; padding-bottom: 8px; }
+  .hostbar b { font-size: 14px; }
+  .hostbar span { display: none; }
+  .hostbar .btn { flex: none; padding: 7px 12px; font-size: 13px; }
+}
 
 /* featured slider */
 .hero { position: relative; height: 390px; overflow: hidden; background: #2b0d12; }
