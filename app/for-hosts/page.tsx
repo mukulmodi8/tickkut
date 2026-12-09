@@ -43,7 +43,7 @@ export default async function Page({ searchParams }: Props) {
           <h2>What it costs</h2>
           <ul>
             <li>Listing is free. No sign-up or monthly charges.</li>
-            <li>You keep 100% of your ticket price, with no commission. Guests pay a convenience fee and the payment gateway fee at checkout. The rule is in the <Link href="/policies/host-terms">host agreement</Link>.</li>
+            <li>You keep 100% of your ticket price, with no commission. The rules are in the <Link href="/policies/host-terms">host agreement</Link>.</li>
             <li>We check every new host by hand. Your events show to guests once we have called or messaged you and verified your profile.</li>
           </ul>
           <p className="muted fine">You use the same Tickkut account to book tickets and to host. Hosts also give us a mobile number, so we can check who they are.</p>
