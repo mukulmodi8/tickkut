@@ -111,3 +111,17 @@ export async function undoCheckIn(bookingId: string): Promise<boolean> {
   const { error } = await supabase.rpc("undo_check_in", { p_booking: bookingId });
   return !error;
 }
+
+/** The host's public reply under a guest's rating (empty removes it). */
+export async function replyRating(_prev: SaveState, form: FormData): Promise<SaveState> {
+  const { error } = await (await supabaseServer()).rpc("host_reply_rating", { p_rating: String(form.get("rating") ?? ""), p_reply: String(form.get("reply") ?? "") });
+  if (error) return { error: error.message.includes("too_long") ? "Keep your reply to 500 characters." : "Could not save your reply. Please try again." };
+  revalidatePath("/host/ratings");
+  return { saved: true };
+}
+
+/** Asks Tickkut to look at a rating (abuse, fake, personal details). Only Tickkut can hide it. */
+export async function reportRating(form: FormData) {
+  await (await supabaseServer()).rpc("host_report_rating", { p_rating: String(form.get("rating") ?? "") });
+  revalidatePath("/host/ratings");
+}

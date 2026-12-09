@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import EventCard from "@/components/EventCard";
+import Reviews from "@/components/Reviews";
 import { InstagramLink, TrustRow } from "@/components/event/HostCard";
 import ShareButton from "@/components/ShareButton";
 import { hostPage } from "@/lib/data";
+import { hostReviews } from "@/lib/reviews";
 import { dated } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -21,7 +23,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function Page({ params }: Props) {
-  const page = await hostPage((await params).slug);
+  const slug = (await params).slug;
+  const [page, reviews] = await Promise.all([hostPage(slug), hostReviews(slug)]);
   if (!page) notFound();
   const { host, events } = page;
   const upcoming = dated(events);
@@ -49,6 +52,12 @@ export default async function Page({ params }: Props) {
         <section className="wrap section soon-section" aria-labelledby="host-soon">
           <div className="sec-head"><h2 id="host-soon">Coming soon</h2><span className="muted">Tap one and press &quot;I&apos;m interested&quot; to get a text when the date is out.</span></div>
           <div className="grid">{soon.map((e) => <EventCard key={e.id} event={e} />)}</div>
+        </section>
+      )}
+      {reviews.length > 0 && (
+        <section className="wrap section" aria-labelledby="host-rev">
+          <div className="sec-head"><h2 id="host-rev">What guests say</h2><span className="muted">Only guests who were checked in at the door can rate.</span></div>
+          <Reviews reviews={reviews} hostName={host.name} />
         </section>
       )}
       {!upcoming.length && !soon.length && (

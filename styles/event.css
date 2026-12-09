@@ -114,3 +114,16 @@
 /* host Instagram link (event "Hosted by" card and host page) */
 .insta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-left: auto; width: 42px; height: 42px; border-radius: 10px; color: #fff; background: linear-gradient(45deg, #f9a825, #e1306c 50%, #833ab4); flex: 0 0 auto; }
 .insta:hover { filter: brightness(1.1); }
+
+/* guest reviews on a host's page */
+.reviews { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-width: 760px; }
+.review { background: var(--surface); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); display: grid; gap: 6px; }
+.review-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.review-top small { font-size: 13px; }
+.review p { margin: 0; }
+.review-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.review-tags span { font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: var(--surface2); color: var(--muted); }
+.review-text { white-space: pre-line; }
+.review-reply { font-size: 14px; color: var(--muted); border-left: 3px solid var(--line); padding-left: 10px; }
+.rate-stars-show { color: #ffc21a; font-size: 18px; letter-spacing: 1px; white-space: nowrap; }
+.rate-stars-show i { font-style: normal; color: var(--line); }

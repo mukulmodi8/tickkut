@@ -3,6 +3,7 @@ import { currentUser } from "@/lib/auth";
 import { cancelFreeBooking } from "@/lib/actions/booking";
 import { myBookings, type MyBooking } from "@/lib/bookings";
 import GoingCard from "@/components/booking/GoingCard";
+import RateBox from "@/components/booking/RateBox";
 import TearStub from "@/components/fx/TearStub";
 import { inr, longDate, time } from "@/lib/format";
 
@@ -66,6 +67,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   const waiting = all.filter((b) => b.state === "awaiting_payment");
   const past = all.filter((b) => !upcoming.includes(b) && !waiting.includes(b) && b.state !== "expired" && b.state !== "cancelled");
+  const toRate = all.filter((b) => b.canRate).sort((a, b) => b.startsAt.localeCompare(a.startsAt));
   const fresh = upcoming.find((b) => b.id === sp.new);
   const going = upcoming.find((b) => b.id === (sp.going ?? sp.new) && !b.sessionCancelled);
 
@@ -95,6 +97,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
             )}
             {going && <div id="going"><GoingCard code={going.event.code} startsAt={going.startsAt} title={going.event.title} isPublic={going.event.privacy === "public"} /></div>}
             {sp.released === "1" && <p className="booked-banner" role="status">Done. Your booking is cancelled and the spots are free for someone else.</p>}
+            {toRate.length > 0 && (
+              <section className="bk-sec" aria-labelledby="rate-h">
+                <h2 id="rate-h">How was it?</h2>
+                <div className="rate-list">{toRate.map((b) => <RateBox key={b.id} booking={b.id} title={b.event.title} host={b.event.hostName} rating={b.rating} />)}</div>
+              </section>
+            )}
             {waiting.length > 0 && (
               <section className="bk-sec">
                 <h2>Finish your booking</h2>

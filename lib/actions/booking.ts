@@ -101,3 +101,30 @@ export async function cancelFreeBooking(form: FormData) {
   revalidatePath("/bookings");
   if (!error) redirect("/bookings?released=1");
 }
+
+const RATE_MESSAGES: Record<string, string> = {
+  not_attended: "Only guests the host checked in at the door can rate.",
+  too_early: "You can rate once the event has started.",
+  rating_closed: `Ratings close ${SITE.ratingDays} days after the event.`,
+  bad_stars: "Pick 1 to 5 stars.",
+  bad_tags: "Pick up to 4 of the listed tags.",
+  too_long: "Keep the review to 500 characters.",
+};
+
+export type RateState = { error?: string; saved?: boolean };
+
+/** Saves the guest's stars, tags and short review for one booking (the database checks it is theirs and they attended). */
+export async function rateBooking(_prev: RateState, form: FormData): Promise<RateState> {
+  const stars = Number(form.get("stars"));
+  if (!Number.isInteger(stars) || stars < 1 || stars > 5) return { error: RATE_MESSAGES.bad_stars };
+  const { error } = await (await supabaseServer()).rpc("rate_booking", {
+    p_booking: String(form.get("booking") ?? ""), p_stars: stars,
+    p_tags: form.getAll("tags").map(String).slice(0, 4), p_review: String(form.get("review") ?? "").slice(0, 500),
+  });
+  if (error) {
+    const code = Object.keys(RATE_MESSAGES).find((k) => error.message.includes(k));
+    return { error: code ? RATE_MESSAGES[code] : "Could not save your rating. Please try again." };
+  }
+  revalidatePath("/bookings");
+  return { saved: true };
+}

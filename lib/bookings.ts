@@ -22,11 +22,18 @@ export interface MyBooking {
   };
   /** the page that shows this event (public slug, or the private short link) */
   eventPath: string;
+  /** checked in at the door, and the date started less than SITE.ratingDays ago */
+  canRate: boolean;
+  /** the guest's own rating, once given */
+  rating: MyRating | null;
 }
+
+export interface MyRating { stars: number; tags: string[]; review: string; hostReply: string | null }
 
 interface Row {
   id: string; entry_code: string | null; state: BookingState; hold_expires_at: string | null;
   ticket_paise: number; fee_paise: number; total_paise: number; starts_at: string; duration_min: number; session_cancelled: boolean;
+  can_rate?: boolean; rating?: { stars: number; tags: string[] | null; review: string; host_reply: string | null } | null;
   items: { name: string; qty: number; unit_paise: number }[] | null;
   event: { id: string; title: string; slug: string; code: string; privacy: string; kind: string; colors: string[] | null;
     area: string; city: string; host_name: string; venue: string | null; address: string | null };
@@ -44,6 +51,8 @@ function toBooking(r: Row): MyBooking {
       hostName: r.event.host_name, venue: r.event.venue ?? r.event.area, address: r.event.address,
     },
     eventPath: r.event.privacy === "public" ? `/events/${r.event.slug}` : `/e/${r.event.code}`,
+    canRate: Boolean(r.can_rate),
+    rating: r.rating ? { stars: r.rating.stars, tags: r.rating.tags ?? [], review: r.rating.review ?? "", hostReply: r.rating.host_reply } : null,
   };
 }
 

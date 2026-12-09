@@ -114,6 +114,11 @@ export async function setEnquiry(form: FormData) {
   await run(form, "admin_set_enquiry", { p_id: str(form, "id"), p_handled: str(form, "handled") === "1" }, "enquiry");
 }
 
+export async function setRatingHidden(form: FormData) {
+  const hidden = str(form, "hidden") === "1";
+  await run(form, "admin_set_rating_hidden", { p_id: str(form, "id"), p_hidden: hidden }, hidden ? "rating_hidden" : "rating_shown");
+}
+
 export async function setReport(form: FormData) {
   await run(form, "admin_set_report", { p_id: str(form, "id"), p_status: str(form, "status"), p_note: str(form, "note") }, "report");
 }

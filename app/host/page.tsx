@@ -2,6 +2,7 @@ import Link from "next/link";
 import EventRow from "@/components/host/EventRow";
 import { inr } from "@/lib/format";
 import { hostEvents, hostHasPhone, requireHost } from "@/lib/host";
+import { hostRatings } from "@/lib/reviews";
 import { SITE } from "@/lib/site";
 
 export const metadata = { title: "Host dashboard", robots: { index: false } };
@@ -10,7 +11,7 @@ export const metadata = { title: "Host dashboard", robots: { index: false } };
 export default async function Page({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
   const me = await requireHost("/host");
   const welcome = (await searchParams).welcome === "1";
-  const [events, hasPhone] = await Promise.all([hostEvents(), hostHasPhone(me)]);
+  const [events, hasPhone, rated] = await Promise.all([hostEvents(), hostHasPhone(me), hostRatings()]);
   const live = events.filter((e) => e.status === "published" && e.nextStart);
   const totals = {
     upcoming: live.length,
@@ -39,6 +40,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ w
           <div className="panel"><small>Events on sale</small><b>{totals.upcoming}</b></div>
           <div className="panel"><small>Spots booked (upcoming)</small><b>{totals.booked}</b></div>
           <div className="panel"><small>Ticket sales (all time)</small><b>{totals.sales ? inr(totals.sales) : "₹0"}</b></div>
+          <Link className="panel hd-rating" href="/host/ratings"><small>Guest rating</small>
+            <b>{rated.avg != null && rated.count ? <>★ {rated.avg.toFixed(1)}</> : "—"}</b>
+            <small>{rated.count ? `${rated.count} ${rated.count === 1 ? "rating" : "ratings"} · see all` : "No ratings yet"}</small></Link>
         </div>
 
         {events.length ? (

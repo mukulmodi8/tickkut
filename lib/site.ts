@@ -33,6 +33,8 @@ export const SITE = {
   ratingDays: 14,
   /** host score shows once they have this many ratings */
   ratingMinShow: 3,
+  /** quick tags a guest can tick when rating (up to 4); the same list as rating_tags() in the database */
+  ratingTags: ["Well organised", "Friendly host", "Learned a lot", "Great venue", "Worth the price", "Would go again"],
   /** hosts can open their guest list this many days after the event */
   hostListDays: 14,
   /** guest names and contacts are removed this many days after the event */

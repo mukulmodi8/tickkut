@@ -5,7 +5,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 
 export const ADMIN_TABS = [
   ["overview", "Overview"], ["hosts", "Hosts"], ["events", "Events"], ["bookings", "Bookings"], ["people", "People"],
-  ["inbox", "Enquiries & reports"], ["categories", "Categories"], ["settings", "Settings"], ["emails", "Emails"], ["log", "Admin log"],
+  ["inbox", "Enquiries, reports & ratings"], ["categories", "Categories"], ["settings", "Settings"], ["emails", "Emails"], ["log", "Admin log"],
 ] as const;
 
 export type AdminTab = (typeof ADMIN_TABS)[number][0];
@@ -87,6 +87,8 @@ const DONE: Record<string, string> = {
   owner_removed: "They are no longer an owner.",
   enquiry: "Enquiry updated.",
   report: "Report updated.",
+  rating_hidden: "Rating hidden. It no longer shows or counts in the host's score.",
+  rating_shown: "Rating shows again.",
   category_deleted: "Category deleted.",
   settings: "Settings saved. Remember to change lib/site.ts too, so the policy pages show the same numbers.",
   sample_removed: "Sample data removed.",

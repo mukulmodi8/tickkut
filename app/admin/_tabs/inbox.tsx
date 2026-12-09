@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { adminGet, when } from "@/lib/admin";
-import { setEnquiry, setReport } from "../actions";
+import { setEnquiry, setRatingHidden, setReport } from "../actions";
 import { Back, Empty } from "./ui";
 
 type Enquiry = { id: string; city: string; name: string; phone: string | null; email: string | null; hosts_what: string; message: string | null; handled_at: string | null; created_at: string };
+type Rating = { id: string; display_name: string; stars: number; tags: string[]; review: string; host_reply: string | null; hidden: boolean; reported_at: string | null; created_at: string; event_title: string; event_code: string; host_name: string };
 type Report = { id: string; reason: string; details: string; status: string; owner_note: string | null; created_at: string; event_title: string; event_code: string };
 
 const REASON: Record<string, string> = { offplatform: "Asked to pay outside Tickkut", nohappen: "Did not happen", fake: "Fake or misleading", unsafe: "Unsafe", other: "Other" };
 
 export default async function InboxTab() {
-  const [enquiries, reports] = await Promise.all([adminGet<Enquiry[]>("admin_enquiries"), adminGet<Report[]>("admin_reports")]);
+  const [enquiries, reports, ratings] = await Promise.all([adminGet<Enquiry[]>("admin_enquiries"), adminGet<Report[]>("admin_reports"), adminGet<Rating[]>("admin_ratings")]);
   return (
     <>
       <h2>Enquiries ({(enquiries ?? []).filter((e) => !e.handled_at).length} open)</h2>
@@ -58,6 +59,32 @@ export default async function InboxTab() {
               <button className="btn small ghost" name="status" value="dismissed">Dismiss</button>
               {r.status !== "open" && <button className="btn small ghost" name="status" value="open">Open again</button>}
             </form>
+          </li>
+        ))}
+      </ul>
+
+      <h2>Guest ratings ({(ratings ?? []).filter((r) => r.reported_at).length} reported by hosts)</h2>
+      <p className="muted fine">Only guests checked in at the door can rate. Hosts can reply and report, but only you can hide a rating (hidden ones stop showing and counting).</p>
+      {!ratings?.length && <Empty>No ratings yet.</Empty>}
+      <ul className="adm-list">
+        {(ratings ?? []).map((r) => (
+          <li key={r.id} className={`panel adm-host${r.hidden ? " adm-done" : ""}`}>
+            <div className="adm-top">
+              <div>
+                <b>{"★".repeat(r.stars)}{"☆".repeat(5 - r.stars)} {r.display_name}</b>{" "}
+                {r.reported_at && <small className="adm-st">reported {when(r.reported_at)}</small>}{r.hidden && <small className="adm-st">hidden</small>}
+                <p className="fine"><Link className="hostlink" href={`/admin?tab=events&q=${r.event_code}`}>{r.event_title}</Link> · {r.host_name} · {when(r.created_at)}</p>
+                {r.tags?.length > 0 && <p className="fine muted">{r.tags.join(" · ")}</p>}
+                {r.review && <p className="fine">{r.review}</p>}
+                {r.host_reply && <p className="fine muted">Host replied: {r.host_reply}</p>}
+              </div>
+              <form action={setRatingHidden}>
+                <Back tab="inbox" />
+                <input type="hidden" name="id" value={r.id} />
+                <input type="hidden" name="hidden" value={r.hidden ? "0" : "1"} />
+                <button className={`btn small${r.hidden ? " ghost" : ""}`}>{r.hidden ? "Show again" : "Hide"}</button>
+              </form>
+            </div>
           </li>
         ))}
       </ul>
