@@ -22,8 +22,9 @@
   --font-body: var(--font-jakarta), "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
   color-scheme: light;
 }
+/* Dark colours: the device setting, unless the visitor picked light or dark with the top-bar button (data-theme on <html>). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #1a090c;
     --surface: #2a1115;
     --surface2: #3b1a20;
@@ -39,4 +40,20 @@
     --shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
     color-scheme: dark;
   }
+}
+:root[data-theme="dark"] {
+  --bg: #1a090c;
+  --surface: #2a1115;
+  --surface2: #3b1a20;
+  --ink: #fff1ee;
+  --muted: #d4a9ae;
+  --line: #51262d;
+  --head: #12050a;
+  --brand: #f0364f;
+  --brand-text: #ff8d9a;
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --bad: #f87171;
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
 }

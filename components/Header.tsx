@@ -4,6 +4,7 @@ import CityPicker from "./CityPicker";
 import Logo from "./Logo";
 import SearchBox from "./SearchBox";
 import SubNav from "./SubNav";
+import ThemeToggle from "./ThemeToggle";
 
 export type HeaderMe = { name: string; isHost: boolean } | null;
 
@@ -27,6 +28,7 @@ export default function Header({ city, live, me }: { city: string; live: boolean
         <div className="top-actions">
           <Link className="host-link" href={host.href}>{host.label}</Link>
           <CityPicker city={city} />
+          <ThemeToggle />
           {me ? <AccountMenu name={me.name} host={host} /> : <Link className="signin" href="/signin">Sign in</Link>}
         </div>
       </div>
