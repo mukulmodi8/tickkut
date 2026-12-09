@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useActionState, useEffect, useState } from "react";
+import { startTransition, useActionState, useEffect, useState } from "react";
 import { cancelDate, saveEvent, type SaveState } from "@/lib/actions/host";
 import type { EditorEvent, EditorSession, EditorTier } from "@/lib/host";
 import type { EventKind, EventStatus, GuestQuestion } from "@/lib/types";
@@ -300,14 +300,15 @@ function ListField({ label, items, onChange, placeholder }: { label: string; ite
   );
 }
 
-/** Calls off one saved date. Submits only the date id (with formNoValidate, so the rest of the editor is not checked or saved). */
+/** Calls off one saved date. Sends only the date id (built here, so the rest of the editor is not checked or saved). */
 function CallOff({ session, event }: { session: string; event: string }) {
   const [state, action, pending] = useActionState<SaveState, FormData>(cancelDate.bind(null, event), {});
   const [sure, setSure] = useState(false);
   if (!sure) return <button type="button" className="linkish" onClick={() => setSure(true)}>Call off this date</button>;
   return (
     <span className="ed-calloff">
-      <button type="submit" formAction={action} formNoValidate name="session" value={session} className="linkish bad" disabled={pending}>
+      <button type="button" className="linkish bad" disabled={pending}
+        onClick={() => { const data = new FormData(); data.set("session", session); startTransition(() => action(data)); }}>
         {pending ? "Calling off…" : "Yes, call it off"}
       </button>
       <button type="button" className="linkish" onClick={() => setSure(false)}>Keep</button>
