@@ -2,6 +2,7 @@
 import { useRef, useState, useTransition } from "react";
 import { checkIn, undoCheckIn, type CheckInResult } from "@/lib/actions/host";
 import { time } from "@/lib/format";
+import QrScan from "./QrScan";
 
 type G = { id: string; name: string; code: string; qty: number; checkedIn: number; items: string };
 
@@ -14,12 +15,13 @@ const SAY: Record<CheckInResult["result"], (r: CheckInResult) => string> = {
   error: () => "Could not check. Is the internet on? Try again.",
 };
 
-/** Big code box for the door, the last result, and today's guests (tap to let in, undo a mistake). */
+/** Ticket QR scanner and big code box for the door, the last result, and today's guests (tap to let in, undo a mistake). */
 export default function CheckIn({ eventId, guests: initial }: { eventId: string; guests: G[] }) {
   const [guests, setGuests] = useState(initial);
   const [code, setCode] = useState("");
   const [last, setLast] = useState<CheckInResult | null>(null);
   const [filter, setFilter] = useState("");
+  const [scan, setScan] = useState(false);
   const [busy, start] = useTransition();
   const box = useRef<HTMLInputElement>(null);
   const people = guests.reduce((n, g) => n + g.qty, 0);
@@ -32,7 +34,7 @@ export default function CheckIn({ eventId, guests: initial }: { eventId: string;
       setGuests((gs) => gs.map((g) => (g.code === r.code ? { ...g, checkedIn: r.checked_in ?? g.checkedIn } : g)));
     }
     if (r.result === "ok") setCode("");
-    box.current?.focus();
+    if (!scan) box.current?.focus();
   });
   const undo = (g: G) => start(async () => {
     if (await undoCheckIn(g.id)) { setGuests((gs) => gs.map((x) => (x.id === g.id ? { ...x, checkedIn: 0 } : x))); setLast(null); }
@@ -44,9 +46,11 @@ export default function CheckIn({ eventId, guests: initial }: { eventId: string;
   return (
     <div className="ci">
       <form className="panel ci-box" onSubmit={(e) => { e.preventDefault(); if (code.length >= 4) run(code); }}>
-        <label htmlFor="ci-code">Entry code</label>
+        {scan ? <QrScan onCode={(c) => { setCode(c); run(c); }} onClose={() => setScan(false)} />
+          : <button type="button" className="btn ci-scan-btn" onClick={() => setScan(true)}>Scan ticket QR</button>}
+        <label htmlFor="ci-code">{scan ? "Or type the entry code" : "Entry code"}</label>
         <div className="ci-in">
-          <input id="ci-code" ref={box} value={code} autoFocus autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={8}
+          <input id="ci-code" ref={box} value={code} autoFocus={!scan} autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={8}
             inputMode="text" placeholder="A1B2C3" onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} />
           <button className="btn" disabled={busy || code.length < 4}>{busy ? "Checking…" : "Let in"}</button>
         </div>

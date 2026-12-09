@@ -34,6 +34,8 @@ function Ticket({ b, fresh }: { b: MyBooking; fresh: boolean }) {
         )}
       </div>
       <div className="tk-stub" style={{ background: `linear-gradient(160deg, ${b.event.colors[0]}, ${b.event.colors[1]})` }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {!b.sessionCancelled && <img className="tk-qr" src={`/q/${b.entryCode}.png`} width={120} height={120} alt={`QR code for entry code ${b.entryCode}`} />}
         <small>Entry code</small>
         <b>{b.entryCode}</b>
         <small>{count} {count === 1 ? "person" : "people"}</small>
@@ -89,7 +91,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
         ) : (
           <>
             {fresh && (
-              <p className="booked-banner" role="status">You&apos;re booked for <b>{fresh.event.title}</b>! Show the entry code at the door.</p>
+              <p className="booked-banner" role="status">You&apos;re booked for <b>{fresh.event.title}</b>! Show the QR code or entry code at the door.</p>
             )}
             {going && <div id="going"><GoingCard code={going.event.code} startsAt={going.startsAt} title={going.event.title} isPublic={going.event.privacy === "public"} /></div>}
             {sp.released === "1" && <p className="booked-banner" role="status">Done. Your booking is cancelled and the spots are free for someone else.</p>}

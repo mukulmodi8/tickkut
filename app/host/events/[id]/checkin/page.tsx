@@ -19,7 +19,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <>
       <section className="pagehead"><div className="wrap"><span className="badge">Door check-in</span><h1>{ev.title}</h1>
-        <p>{today.length ? `${longDate(today[0]!.startsAt)}, ${time(today[0]!.startsAt)}` : "Type each guest's 6-character entry code."}</p></div></section>
+        <p>{today.length ? `${longDate(today[0]!.startsAt)}, ${time(today[0]!.startsAt)}` : "Scan each guest's ticket QR, or type their 6-character entry code."}</p></div></section>
       <div className="wrap host-page ci-page">
         {today.length === 0 && (
           <p className="notice cat-note">Check-in opens 12 hours before a date starts.{next ? ` Your next date is ${longDate(next.startsAt)}, ${time(next.startsAt)}.` : ""}</p>

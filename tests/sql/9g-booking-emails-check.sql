@@ -1,4 +1,4 @@
--- Checks for 20261218000000_booking_emails.sql. Runs after 9f-unverified-hosts-check.sql.
+-- Checks for 20261218000000_booking_emails.sql (and the QR picture from 20261231000000_ticket_qr.sql). Runs after 9f-unverified-hosts-check.sql.
 -- Guest 3333 (g2@example.com) books free tickets on Asha's (approved) event; host 1111 calls a date off.
 
 reset role;
@@ -55,6 +55,11 @@ begin
   end if;
   if o.body_html not like '%Clay &lt;Basics&gt;%' or o.body_html like '%<Basics>%' then raise exception 'FAIL html not escaped'; end if;
   raise notice 'PASS free booking writes one confirmation email with the ticket details';
+  if o.body_html not like '%<img src="' || coalesce((select site_url from public.app_settings limit 1), '?') || '/q/' || (select entry_code from public.bookings where id = o.booking_id) || '.png"%'
+     or o.body_text not like '%Show the QR code or entry code at the door.%' then
+    raise exception 'FAIL confirmation email has no QR picture: %', o.body_html;
+  end if;
+  raise notice 'PASS the confirmation email shows the entry code as a QR picture';
 end $$;
 
 -- a key but no pg_net: still no error, nothing marked as tried
