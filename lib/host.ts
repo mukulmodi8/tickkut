@@ -24,6 +24,8 @@ export interface EditorEvent {
   colors: [string, string, string]; durationMin: number; language: string; ageLimit: string;
   learn: string[]; included: string[]; status: EventStatus; privacy: Privacy; maxPerBooking: number;
   guestQuestions: GuestQuestion[]; announceText: string; hasInviteCode: boolean;
+  /** online booking stays open this many minutes after a date starts (0, 15, 30 or 60), for guests at the door */
+  lateBookingMin: number;
   sessions: EditorSession[]; tiers: EditorTier[];
 }
 
@@ -39,7 +41,7 @@ export function emptyEvent(): EditorEvent {
     title: "", tagline: "", about: "", kind: "workshop", category: "", area: "", venueName: "", venueIsPrivate: false,
     fullAddress: "", mapLink: "", colors: ["#9f1239", "#e11d48", "#ffc21a"], durationMin: 120, language: "", ageLimit: "",
     learn: [], included: [], status: "draft", privacy: "public", maxPerBooking: 6, guestQuestions: [], announceText: "",
-    hasInviteCode: false, sessions: [], tiers: [{ name: "Entry", pricePaise: 0, note: "" }],
+    hasInviteCode: false, lateBookingMin: 0, sessions: [], tiers: [{ name: "Entry", pricePaise: 0, note: "" }],
   };
 }
 
@@ -83,7 +85,7 @@ export async function hostEvent(id: string): Promise<EditorEvent | null> {
     area: r.area, venueName: r.venue_name, venueIsPrivate: r.venue_is_private, fullAddress: r.full_address, mapLink: r.map_link,
     colors: r.colors, durationMin: r.duration_min, language: r.language, ageLimit: r.age_limit, learn: r.learn, included: r.included,
     status: r.status, privacy: r.privacy, maxPerBooking: r.max_per_booking, guestQuestions: r.guest_questions ?? [],
-    announceText: r.announce_text ?? "", hasInviteCode: r.has_invite_code,
+    announceText: r.announce_text ?? "", hasInviteCode: r.has_invite_code, lateBookingMin: r.late_booking_min ?? 0,
     sessions: (r.sessions ?? []).map((s: any) => ({ id: s.id, startsAt: s.starts_at, capacity: s.capacity, cancelled: s.cancelled, sold: s.sold, booked: s.booked })),
     tiers: (r.tiers ?? []).map((t: any) => ({ id: t.id, name: t.name, pricePaise: t.price_paise, note: t.note ?? "", booked: t.booked })),
   };

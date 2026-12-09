@@ -43,7 +43,7 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
     id: ev.id, title: ev.title, tagline: ev.tagline, about: ev.about, kind: ev.kind, category: ev.category,
     area: ev.area, venue_name: ev.venueName, venue_is_private: ev.venueIsPrivate, full_address: ev.fullAddress, map_link: ev.mapLink,
     colors: ev.colors, duration_min: ev.durationMin, language: ev.language, age_limit: ev.ageLimit,
-    learn: ev.learn, included: ev.included, status, privacy: ev.privacy, max_per_booking: ev.maxPerBooking,
+    learn: ev.learn, included: ev.included, status, privacy: ev.privacy, max_per_booking: ev.maxPerBooking, late_booking_min: ev.lateBookingMin, late_booking_was: initial.lateBookingMin,
     guest_questions: askQs ? ev.guestQuestions.map((q) => (q.kind === "text" && q.max !== undefined ? { ...q, max: Math.min(200, Math.max(10, q.max || 80)) } : q)) : [], announce_text: ev.announceText,
     sessions: ev.sessions.filter((s) => !s.cancelled).map((s) => ({ id: s.id, starts_at: s.startsAt, capacity: s.capacity })),
     tiers: ev.tiers.map((t) => ({ id: t.id, name: t.name, price_paise: t.pricePaise, note: t.note })),
@@ -150,7 +150,15 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
             </span></label>
           <label className="field"><span>Most tickets in one booking <Req /></span>
             <input type="number" min={1} max={20} value={ev.maxPerBooking} onChange={(e) => set("maxPerBooking", Number(e.target.value))} /></label>
+          <label className="field"><span>Online booking closes</span>
+            <select value={ev.lateBookingMin} onChange={(e) => set("lateBookingMin", Number(e.target.value))}>
+              <option value={0}>When it starts</option>
+              <option value={15}>15 minutes after it starts</option>
+              <option value={30}>30 minutes after it starts</option>
+              <option value={60}>1 hour after it starts</option>
+            </select></label>
         </div>
+        {ev.lateBookingMin > 0 && <p className="muted fine">Latecomers can scan your QR poster at the door and book on their phone until then, and you check them in as usual.</p>}
       </section>
 
       <section className="panel ed-sec">

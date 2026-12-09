@@ -55,6 +55,12 @@ export async function saveEvent(_prev: SaveState, form: FormData): Promise<SaveS
   const supabase = await supabaseServer();
   const { data, error } = await supabase.rpc("save_event", { p_event: id, p });
   if (error) return { error: message(error) };
+  // how long online booking stays open after a date starts is saved on its own (set_late_booking, 20270101000000), when it changed
+  const late = [0, 15, 30, 60].includes(Number(p.late_booking_min)) ? Number(p.late_booking_min) : 0;
+  if (late !== Number(p.late_booking_was ?? 0)) {
+    const { error: lateErr } = await supabase.rpc("set_late_booking", { p_event: id ?? (data as string), p_min: late });
+    if (lateErr && id) return { error: message(lateErr) };
+  }
   revalidatePath("/host");
   if (!id) redirect(`/host/events/${data as string}?saved=1`);
   revalidatePath(`/host/events/${id}`);

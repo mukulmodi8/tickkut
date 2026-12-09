@@ -12,6 +12,9 @@ function spotInfo(left: number, cap: number): [string, string] {
   return [left / cap < 0.4 ? "warn" : "ok", `${left} spots left`];
 }
 
+/** A date that has begun but still takes bookings (the host keeps booking open for latecomers at the door). */
+const started = (s: EventDetail["sessions"][number]) => Boolean(s.salesEnd) && new Date(s.startsAt).getTime() <= Date.now();
+
 /** Session picker, ticket counts and total. With Supabase connected the button starts a real booking:
  *  free tickets are confirmed at once, paid ones go to checkout (fee shown there) with the seats held. */
 /** access: what a link-only event asks for ("code", "guest_list" or "open"); unknown in sample mode, so the code box shows.
@@ -55,7 +58,7 @@ export default function BookBox({ event: ev, live, paidOpen, signedIn, path, acc
           const [c, label] = spotInfo(x.left, x.capacity);
           return (
             <button key={x.id} type="button" disabled={x.left <= 0} aria-pressed={i === si} onClick={() => { setSi(i); setQty({}); }}>
-              <span><b>{relDay(x.startsAt)} · {time(x.startsAt)}</b><small>{venue}</small></span>
+              <span><b>{relDay(x.startsAt)} · {time(x.startsAt)}</b><small>{started(x) ? `Started · book till ${time(x.salesEnd!)}` : venue}</small></span>
               <span className={`spot ${c}`}>{label}</span>
             </button>
           );

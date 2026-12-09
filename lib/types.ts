@@ -21,6 +21,8 @@ export interface Session {
   capacity: number;
   /** spots still free (capacity minus confirmed bookings and live holds) */
   left: number;
+  /** when online booking closes: the start, or later if the host keeps it open for latecomers */
+  salesEnd?: string;
 }
 
 export interface HostSummary {
