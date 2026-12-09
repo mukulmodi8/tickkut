@@ -18,8 +18,11 @@ export interface Me {
 export const currentUser = cache(async (): Promise<Me | null> => {
   if (!supabaseConfigured()) return null;
   const supabase = await supabaseServer();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return null;
+  // getClaims() checks the sign-in token's signature here (the project uses asymmetric signing keys), without a trip to Supabase Auth.
+  const { data } = await supabase.auth.getClaims();
+  const c = data?.claims;
+  if (!c?.sub) return null;
+  const user = { id: c.sub, email: (c.email as string | undefined) ?? null, user_metadata: (c.user_metadata ?? {}) as Record<string, unknown> };
   const [{ data: p }, { data: h }] = await Promise.all([
     supabase.from("profiles").select("full_name, email, phone, phone_verified_at, contact_phone").eq("id", user.id).maybeSingle(),
     supabase.from("hosts").select("slug, public_name, status, city").eq("profile_id", user.id).maybeSingle(),

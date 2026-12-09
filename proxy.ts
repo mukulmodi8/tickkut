@@ -19,7 +19,7 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  await supabase.auth.getUser();   // checks the session with Supabase and renews it if needed
+  await supabase.auth.getClaims();   // checks the sign-in token locally and renews it with Supabase only when it has expired
   return response;
 }
 
