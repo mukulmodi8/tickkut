@@ -6,8 +6,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const site = readFileSync(new URL("../lib/site.ts", import.meta.url), "utf8");
-// the fee numbers live in the fee-rules migration, the rest in the first one
-const sql = ["20261204000000_init.sql", "20261215000000_fee_rules.sql"]
+// the fee numbers live in the two fee migrations, the rest in the first one
+const sql = ["20261204000000_init.sql", "20261215000000_fee_rules.sql", "20270103000000_fee_above_1000.sql"]
   .map((f) => readFileSync(new URL(`../supabase/migrations/${f}`, import.meta.url), "utf8")).join("\n");
 
 const fromSite = (name) => Number(site.match(new RegExp(`\\b${name}:\\s*([0-9.]+)`))?.[1]);
@@ -19,6 +19,8 @@ const pairs = [
   ["feeFloorRupees", "fee_floor_paise", 100],
   ["feeLowestRupees", "fee_lowest_paise", 100],
   ["feeMaxRupees", "fee_max_paise", 100],
+  ["feeAboveFromRupees", "fee_above_from_paise", 100],
+  ["feeAbovePercent", "fee_above_percent", 1],
   ["gatewayFeePercent", "gateway_fee_percent", 1],
   ["payoutDaysAfterEvent", "payout_days_after_event", 1],
   ["holdMinutes", "hold_minutes", 1],

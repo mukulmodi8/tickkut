@@ -138,7 +138,7 @@ export async function deleteCategory(form: FormData) {
 
 // ---------- settings ----------
 
-const RUPEE_KEYS = ["fee_floor_paise", "fee_lowest_paise", "fee_max_paise", "new_host_sales_limit_paise"];
+const RUPEE_KEYS = ["fee_floor_paise", "fee_lowest_paise", "fee_max_paise", "fee_above_from_paise", "new_host_sales_limit_paise"];
 
 export async function updateSettings(form: FormData) {
   const p: Record<string, string | number> = {};

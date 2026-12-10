@@ -15,12 +15,16 @@ export const SITE = {
   defaultCity: "Jabalpur",
   /** convenience fee per paid ticket, paid by the guest on top of the host's price: feePercent of the price, at least
    *  feeFloorRupees and at most feeMaxRupees; on very cheap tickets the floor drops to feeCheapPercent of the price,
-   *  but never below feeLowestRupees. The host gets 100% of the price and pays no commission. */
+   *  but never below feeLowestRupees. Above feeAboveFromRupees the fee is feeMaxRupees + feeAbovePercent of the part
+   *  of the price above it (so it never falls below 2% on expensive tickets). The host gets 100% of the price and pays
+   *  no commission. */
   feePercent: 10,
   feeCheapPercent: 15,
   feeFloorRupees: 12,
   feeLowestRupees: 10,
   feeMaxRupees: 99,
+  feeAboveFromRupees: 1000,
+  feeAbovePercent: 3,
   /** Razorpay's fee: the guest pays it too, added inside the same "Convenience fee" line (percent of everything collected) */
   gatewayFeePercent: 2.36,
   payoutDaysAfterEvent: 2,

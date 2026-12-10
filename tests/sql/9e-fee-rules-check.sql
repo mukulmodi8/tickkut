@@ -3,15 +3,17 @@
 do $$
 declare r record;
 begin
-  -- (ticket in paise, expected convenience fee in paise): 10%, floor ₹12, ₹10 on very cheap tickets, max ₹99, whole rupees
+  -- (ticket in paise, expected convenience fee in paise): 10%, floor ₹12, ₹10 on very cheap tickets, max ₹99 up to ₹1,000,
+  -- then ₹99 + 3% of the part above ₹1,000 (20270103000000_fee_above_1000.sql), whole rupees
   for r in select * from (values (0, 0), (4900, 1000), (6600, 1000), (7900, 1200), (9900, 1200), (11900, 1200), (12000, 1200), (14000, 1400),
       (14900, 1500), (19900, 2000), (29900, 3000), (35000, 3500), (48000, 4800), (49900, 5000), (84900, 8500), (98900, 9900),
-      (99000, 9900), (100000, 9900), (150000, 9900), (300000, 9900)) as v(price, expected) loop
+      (99000, 9900), (100000, 9900), (100100, 9900), (101600, 9900), (101700, 10000), (150000, 11400), (200000, 12900),
+      (300000, 15900), (500000, 21900), (1000000, 36900)) as v(price, expected) loop
     if public.fee_for_price(r.price) <> r.expected then
       raise exception 'FAIL fee for % paise is %, expected %', r.price, public.fee_for_price(r.price), r.expected;
     end if;
   end loop;
-  raise notice 'PASS convenience fee: 10%%, at least Rs 12, Rs 10 on very cheap tickets, at most Rs 99, whole rupees';
+  raise notice 'PASS convenience fee: 10%%, at least Rs 12, Rs 10 on very cheap tickets, Rs 99 up to Rs 1,000, then Rs 99 + 3%% above, whole rupees';
 end $$;
 
 do $$
@@ -36,4 +38,18 @@ do $$
 begin
   if (select host_commission_percent from public.app_settings) <> 0 then raise exception 'FAIL host commission should start at 0'; end if;
   raise notice 'PASS host commission is 0 for now';
+end $$;
+
+do $$
+declare p int;
+begin
+  -- the planned 2% host launch bonus must never cost more than our fee, at any price
+  for p in select generate_series(10000, 5000000, 10000) loop
+    if public.fee_for_price(p) < p * 2 / 100 then raise exception 'FAIL fee for % paise (%) is below 2%% of the price', p, public.fee_for_price(p); end if;
+  end loop;
+  -- switching the extra percent off brings back the old Rs 99 cap
+  update public.app_settings set fee_above_percent = 0 where id;
+  if public.fee_for_price(500000) <> 9900 then raise exception 'FAIL fee_above_percent = 0 should cap the fee at Rs 99'; end if;
+  update public.app_settings set fee_above_percent = 3 where id;
+  raise notice 'PASS the fee is never below 2%% of the price, and the Rs 99 cap comes back when the extra percent is 0';
 end $$;
