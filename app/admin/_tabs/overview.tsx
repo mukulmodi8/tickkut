@@ -53,7 +53,7 @@ export default async function OverviewTab() {
       <div className="adm-stats">
         <Stat label={`confirmed bookings (${o.tickets} tickets)`} value={b.confirmed} href="/admin?tab=bookings" />
         <Stat label="ticket money (to hosts)" value={money(b.ticket_paise)} />
-        <Stat label="convenience fees (incl. Razorpay's cut)" value={money(b.fee_paise)} />
+        <Stat label="convenience fees (before Razorpay's cut)" value={money(b.fee_paise)} />
         <Stat label="refunded so far" value={money(b.refunded_paise)} />
         <Stat label="unpaid checkouts open" value={b.pending} />
         <Stat label="cancelled (unpaid or free)" value={b.cancelled} />

@@ -7,10 +7,14 @@ export const terms: PolicyDoc = {
   title: "Attendee terms and conditions",
   short: "Attendee terms",
   sections: [
-    { h: "About these terms", body: [`These terms apply when you book a place at a workshop or local event through ${N}. When you tick the box at checkout and confirm your booking, you agree to these terms, to the cancellation policy and to our privacy policy.`] },
-    { h: "Who does what", body: [`${N} runs this website. It lists events and sells tickets. Every event is organised by an independent host. The host is responsible for the event itself: the venue, the activity, the safety of guests and what is promised on the event page.`] },
+    { h: "About these terms", body: [`These terms apply when you book a place at a workshop or local event through ${N}. When you confirm a booking (by paying for a paid ticket, or tapping "Book for free" for a free one), you agree to these terms and to the cancellation policy, and you confirm you have read our privacy policy. All three are linked right where you confirm.`] },
+    { h: "Who does what", body: [`${N} runs this website. It lists events and sells tickets. Every event is organised by an independent host. The host is responsible for the event itself: the venue, the activity, the safety of guests and what is promised on the event page. The host's name is shown on every event page.`] },
+    { h: "How events are shown", body: [
+      "Events are listed for the city you pick, with the soonest date first. Filters such as category or this weekend only narrow that list. Search matches the words you type against event titles, hosts, categories and areas.",
+      `The "Featured" banner at the top of the home page shows up to four upcoming events, those by hosts we have checked first, then by date. Hosts cannot pay to be featured or to be listed higher, and ${N} does not sell its own events.`,
+    ] },
     { h: "Booking and payment", body: [
-      `Prices are set by the host and shown before you pay. For paid tickets a convenience fee per ticket is added, and shown before you pay. ${N} collects the payment on behalf of the host and passes their share on after the event. You pay online, on a secure Razorpay page. Your booking is confirmed once the payment goes through and your ticket shows as paid.`,
+      `Prices are set by the host and shown before you pay. For paid tickets ${N} adds a convenience fee per ticket. Its amount is shown next to the price on the event page and again at checkout, before you pay, together with the total. The fee belongs to ${N}, and ${N} pays the payment gateway's charges out of it. ${N} collects the payment on behalf of the host and passes their share on after the event. You pay online, on a secure Razorpay page. Your booking is confirmed once the payment goes through and your ticket shows as paid.`,
       `Your spots are held for ${SITE.holdMinutes} minutes so you can pay. If the payment is not completed in that time, the spots go back on sale.`,
     ] },
     { h: "Private and invite-only events", body: [
@@ -19,6 +23,7 @@ export const terms: PolicyDoc = {
       "For events at a home or private venue, the full address is shown only on a confirmed ticket. Before that you see the area.",
     ] },
     { h: "Your ticket and entry", body: [
+      "Tickets are delivered online, never by post. As soon as your payment goes through (or at once, for a free booking), your ticket appears in My bookings and on your ticket link, and we email it to you. If you cannot see it within an hour of paying, write to us with your payment details.",
       "Your ticket has a QR code and a short entry code. Show either at the entrance. A ticket admits the people it was booked for, once.",
       "Anyone who has your ticket link can see your ticket, so share it only with people you trust.",
       "Please arrive on time. Doors, start times and late entry are up to the host.",

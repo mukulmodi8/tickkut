@@ -65,7 +65,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <Link className="btn block" href={b.eventPath}>Book again</Link>
             </>
           )}
-          <p className="co-fine">By booking you agree to the <Link href="/policies/terms">attendee terms</Link> and the <Link href="/policies/refunds">cancellation policy</Link>.</p>
+          <p className="co-fine">By paying you agree to the <Link href="/policies/terms">attendee terms</Link> and the <Link href="/policies/refunds">cancellation policy</Link>, and you have read the <Link href="/policies/privacy">privacy policy</Link>.</p>
         </section>
       </div>
     </div>

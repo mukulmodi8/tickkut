@@ -64,7 +64,8 @@
 .tier .t { flex: 1; }
 .tier .t b { display: block; font-size: 15px; }
 .tier .t small { color: var(--muted); }
-.tier .pr { font-weight: 700; margin-right: 4px; }
+.tier .pr { font-weight: 700; margin-right: 4px; text-align: right; }
+.tier .pr small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); white-space: nowrap; }
 .qty { display: flex; align-items: center; border: 1.5px solid var(--brand); border-radius: 9px; overflow: hidden; }
 .qty button { background: none; border: 0; width: 32px; height: 32px; color: var(--brand-text); font-size: 18px; font-weight: 700; }
 .qty button:hover:not(:disabled) { background: var(--brand); color: #fff; }

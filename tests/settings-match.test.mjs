@@ -21,7 +21,6 @@ const pairs = [
   ["feeMaxRupees", "fee_max_paise", 100],
   ["feeAboveFromRupees", "fee_above_from_paise", 100],
   ["feeAbovePercent", "fee_above_percent", 1],
-  ["gatewayFeePercent", "gateway_fee_percent", 1],
   ["payoutDaysAfterEvent", "payout_days_after_event", 1],
   ["holdMinutes", "hold_minutes", 1],
   ["newHostEventLimit", "new_host_event_limit", 1],

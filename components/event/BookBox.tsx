@@ -3,6 +3,7 @@ import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
 import { startBooking } from "@/lib/actions/booking";
 import { inr, relDay, time } from "@/lib/format";
+import { feePaise } from "@/lib/site";
 import type { EventAccess, EventDetail } from "@/lib/types";
 import GuestQuestions from "./GuestQuestions";
 
@@ -16,7 +17,7 @@ function spotInfo(left: number, cap: number): [string, string] {
 const started = (s: EventDetail["sessions"][number]) => Boolean(s.salesEnd) && new Date(s.startsAt).getTime() <= Date.now();
 
 /** Session picker, ticket counts and total. With Supabase connected the button starts a real booking:
- *  free tickets are confirmed at once, paid ones go to checkout (fee shown there) with the seats held. */
+ *  free tickets are confirmed at once, paid ones go to checkout with the seats held. */
 /** access: what a link-only event asks for ("code", "guest_list" or "open"); unknown in sample mode, so the code box shows.
  *  paidOpen: false until the Razorpay keys are set on the server; paid tickets then show "Opens soon" and free ones still book. */
 export default function BookBox({ event: ev, live, paidOpen, signedIn, path, access, phone }: { event: EventDetail; live: boolean; paidOpen: boolean; signedIn: boolean; path: string; access?: EventAccess; phone?: { verified: string | null; saved: string | null } }) {
@@ -40,8 +41,8 @@ export default function BookBox({ event: ev, live, paidOpen, signedIn, path, acc
   const n = Object.values(qty).reduce((a, b) => a + b, 0);
   const cap = Math.min(ev.maxPerBooking, s.left);
   const tickets = ev.tiers.reduce((sum, t) => sum + (qty[t.id] ?? 0) * t.pricePaise, 0);
-  // The convenience fee amount (fee rules in lib/site.ts, worked out in the database) is shown at checkout; the box says a fee is added
-  // (owner's rule kept, plus a notice so the price is not "drip pricing" under the 2023 dark patterns guidelines).
+  // The fee amount is shown here, not only at checkout, so the price is not "drip pricing" (2023 dark patterns guidelines).
+  const fees = ev.tiers.reduce((sum, t) => sum + (qty[t.id] ?? 0) * feePaise(t.pricePaise), 0);
   const add = (id: string, d: number) => setQty((q) => ({ ...q, [id]: Math.max(0, (q[id] ?? 0) + d) }));
 
   return (
@@ -79,7 +80,7 @@ export default function BookBox({ event: ev, live, paidOpen, signedIn, path, acc
         return (
           <div className="tier" key={t.id}>
             <div className="t"><b>{t.name}</b>{t.note && <small>{t.note}</small>}</div>
-            <span className="pr">{inr(t.pricePaise)}</span>
+            <span className="pr">{inr(t.pricePaise)}{t.pricePaise > 0 && <small>+ {inr(feePaise(t.pricePaise))} fee</small>}</span>
             {t.pricePaise > 0 && !paidOpen ? <small className="muted">Opens soon</small> : <div className="qty">
               <button type="button" aria-label={`Remove one ${t.name}`} disabled={q === 0} onClick={() => add(t.id, -1)}>−</button>
               <span aria-live="polite">{q}</span>
@@ -94,7 +95,7 @@ export default function BookBox({ event: ev, live, paidOpen, signedIn, path, acc
         <span>{n ? `${n} ${n === 1 ? "ticket" : "tickets"}` : "No tickets selected"}</span>
         <b>{n ? (tickets === 0 ? "Free" : inr(tickets)) : "—"}</b>
       </div>
-      {tickets > 0 && <p className="sub book-fee">Plus a convenience fee, shown before you pay.</p>}
+      {tickets > 0 && <p className="sub book-fee">Plus {inr(fees)} convenience fee: {inr(tickets + fees)} in all.</p>}
       {state.error && <p className="book-error" role="alert">{state.error}</p>}
       {!live ? (
         <button type="button" className="btn block" disabled>{n ? "Booking opens soon" : "Select tickets"}</button>
@@ -110,6 +111,7 @@ export default function BookBox({ event: ev, live, paidOpen, signedIn, path, acc
         {!live && n > 0 && " Online booking switches on soon."}
         {live && !paidOpen && ev.tiers.some((t) => t.pricePaise > 0) && " Paid tickets open for booking soon."}
       </p>
+      {live && signedIn && n > 0 && tickets === 0 && <p className="sub book-fine">By booking you agree to the <Link href="/policies/terms">attendee terms</Link> and the <Link href="/policies/refunds">cancellation policy</Link>, and you have read the <Link href="/policies/privacy">privacy policy</Link>.</p>}
       <Link className="report-link" href="/policies/contact">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5" /></svg>Report this event
       </Link>
