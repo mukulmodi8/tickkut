@@ -251,3 +251,4 @@
 .ed-poster-img { width: 132px; flex: none; }
 .ed-poster-img img, .ed-poster-img svg { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ed-poster-act { display: grid; gap: 8px; justify-items: start; }
+.ed-del { margin-left: auto; }
