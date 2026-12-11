@@ -25,8 +25,6 @@ export const SITE = {
   feeMaxRupees: 99,
   feeAboveFromRupees: 1000,
   feeAbovePercent: 3,
-  /** Razorpay's fee: the guest pays it too, added inside the same "Convenience fee" line (percent of everything collected) */
-  gatewayFeePercent: 2.36,
   payoutDaysAfterEvent: 2,
   /** minutes an unpaid checkout keeps its seats */
   holdMinutes: 15,
@@ -51,7 +49,7 @@ export const SITE = {
   interestConsentText: "Also tell me about similar events in my city",
   interestConsentVersion: "2026-12-04",
   /** saved with every booking: the attendee terms the guest agreed to (change when the terms change) */
-  termsVersion: "2026-12-08",
+  termsVersion: "2026-12-10",
   /** SMS codes need an SMS provider + DLT registration (not set up). Off: no phone sign-in, hosts type a phone number
    *  the owner checks by hand. Turn on only together with the old hosts_apply policy (see 20261216000000_hosts_without_sms.sql). */
   smsOn: false,
@@ -75,3 +73,14 @@ export function isLiveCity(city: string) {
 
 /** Shown under the enquiry form and saved with each enquiry (DPDP: what the details are used for). */
 export const ENQUIRY_CONSENT = "We use these details only to reply to you about listing on Tickkut, and delete them after a year.";
+
+/** The convenience fee for one ticket, in paise: the same rule as the database's fee_for_price() (whole rupees). Shown on the
+ *  event page so the fee is not hidden until checkout ("drip pricing", CCPA dark patterns guidelines 2023). The database's
+ *  amount is what is charged; it adds Razorpay's cut on top only if gateway_fee_percent is set above 0. */
+export function feePaise(price: number) {
+  if (price <= 0) return 0;
+  const base = Math.min(SITE.feeMaxRupees * 100, Math.max(price * SITE.feePercent / 100,
+    Math.min(SITE.feeFloorRupees * 100, Math.max(SITE.feeLowestRupees * 100, price * SITE.feeCheapPercent / 100))));
+  const above = Math.max(0, price - SITE.feeAboveFromRupees * 100) * SITE.feeAbovePercent / 100;
+  return Math.round((base + above) / 100) * 100;
+}

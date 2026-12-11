@@ -19,6 +19,13 @@ end $$;
 do $$
 declare r record; kept numeric;
 begin
+  -- Tickkut pays Razorpay's cut (20270104000000_tickkut_pays_gateway_fee.sql): the guest pays only our fee
+  if (select gateway_fee_percent from public.app_settings) <> 0 or public.ticket_fee_paise(79900) <> 8000 then
+    raise exception 'FAIL guest still pays Razorpay''s cut: % on Rs 799', public.ticket_fee_paise(79900);
+  end if;
+  raise notice 'PASS the guest pays only our fee; Tickkut pays Razorpay''s cut';
+  -- the old add-on still works if the admin switches it back on
+  update public.app_settings set gateway_fee_percent = 2.36 where id;
   -- worked examples from the plan: Rs 350 -> fee 35 + Razorpay 9.31, Rs 500 -> 50 + 13.30, Rs 199 -> 20 + 5.30, Rs 99 -> 12 + 2.69
   if public.ticket_fee_paise(35000) <> 4431 or public.ticket_fee_paise(50000) <> 6330 or public.ticket_fee_paise(19900) <> 2530 or public.ticket_fee_paise(9900) <> 1469 then
     raise exception 'FAIL worked examples: %, %, %', public.ticket_fee_paise(35000), public.ticket_fee_paise(50000), public.ticket_fee_paise(19900);
@@ -31,7 +38,8 @@ begin
       raise exception 'FAIL Razorpay add-on for % paise leaves % of %', r.p, kept, r.p + public.fee_for_price(r.p);
     end if;
   end loop;
-  raise notice 'PASS the guest also pays Razorpay''s cut, so the host gets the full price and we get the full fee';
+  update public.app_settings set gateway_fee_percent = 0 where id;
+  raise notice 'PASS switched back on, the guest also pays Razorpay''s cut, so we get the full fee';
 end $$;
 
 do $$

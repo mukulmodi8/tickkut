@@ -11,7 +11,7 @@ const FIELDS: [string, string, string, string][] = [
   ["fee_max_paise", "Fee maximum (up to the price below)", "₹ per ticket", "0–1000"],
   ["fee_above_from_paise", "Expensive tickets start at", "₹ ticket price", "0–1,00,000"],
   ["fee_above_percent", "Extra fee on expensive tickets", "% of the price above that", "0–30"],
-  ["gateway_fee_percent", "Razorpay's cut (added to the fee)", "%", "0–10"],
+  ["gateway_fee_percent", "Razorpay's cut added to the guest's fee (0 = Tickkut pays it)", "%", "0–10"],
   ["host_commission_percent", "Host commission (not used yet)", "%", "0–30"],
   ["payout_days_after_event", "Pay hosts after", "days", "0–30"],
   ["hold_minutes", "Seats held during checkout", "minutes", "5–60"],

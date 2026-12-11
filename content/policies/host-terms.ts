@@ -28,7 +28,19 @@ export const hostTerms: PolicyDoc = {
       `Private events follow the same rules as public ones: the same fee, the new-host limits, ratings that count towards your public score, and reports.`,
     ] },
     { h: "What you cannot list", body: [
-      "Anything illegal; events you do not have permission to run; gambling, betting, money schemes or multi-level marketing; adult content; events built around alcohol, or with drugs; anything hateful, harassing or discriminatory; anything unsafe or misleading; tickets for someone else's event without their permission.",
+      "You may not list, or put in an event's text or photos:",
+      { list: [
+        "anything illegal, or events you do not have permission to run;",
+        "gambling, betting, money schemes or multi-level marketing;",
+        "obscene or pornographic content, anything that invades someone's privacy (including their body), or anything harmful to children;",
+        "events built around alcohol, or with drugs;",
+        "anything hateful, harassing, or that insults or discriminates on the basis of religion, caste, race, gender or similar;",
+        "anything that encourages violence or money laundering, or threatens the unity, integrity, defence, security or sovereignty of India, public order or friendly relations with other countries;",
+        "pretending to be another person, brand or organisation, or tickets for someone else's event without their permission;",
+        "photos, music, names or logos you do not have the rights to (copyright or trademark);",
+        "anything you know to be false or misleading, or that is unsafe;",
+        "links, files or code meant to harm devices or steal information.",
+      ] },
       "We may refuse an event, pause its ticket sales or take it down if we believe it breaks these terms or is unsafe. Where we can, we will tell you why.",
     ] },
     { h: "Venue, permissions and safety", body: [
@@ -37,7 +49,7 @@ export const hostTerms: PolicyDoc = {
     ] },
     { h: "Prices, the convenience fee and your payout", body: [
       `You set your ticket price. Guests pay online through ${N}, on a secure Razorpay page. Guests also pay a convenience fee on each paid ticket: ${feeRule}. The convenience fee belongs to ${N} and is not taken out of your price.`,
-      `You receive 100% of your ticket price, paid to your bank account about ${SITE.payoutDaysAfterEvent} days after your event. The payment gateway's fee (about ${SITE.gatewayFeePercent}%) is added to the guest's convenience fee, so it never comes out of your share. We charge hosts no commission at the moment.`,
+      `You receive 100% of your ticket price, paid to your bank account about ${SITE.payoutDaysAfterEvent} days after your event. Guests pay Tickkut a separate convenience fee on top of your price; the payment gateway's charges are paid by Tickkut, so they never come out of your share. We charge hosts no commission at the moment.`,
       `Do not ask guests to pay you again, or pay you outside ${N}, for a ticket they booked here, and do not charge anything at the door that is not on your event page.`,
       "We may change our fees. We will tell you at least 14 days before, and the change applies only to events you publish after that.",
     ] },
