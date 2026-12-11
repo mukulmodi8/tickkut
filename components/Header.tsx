@@ -9,8 +9,9 @@ import ThemeToggle from "./ThemeToggle";
 export type HeaderMe = { name: string; isHost: boolean } | null;
 
 /** Where hosts start: new people go to "For hosts", existing hosts straight to their dashboard. */
+/** Hosts go straight to the new-event form; everyone else to /for-hosts (which sends hosts on to the form too). */
 export function hostLink(me: HeaderMe) {
-  return me?.isHost ? { href: "/host", label: "Host dashboard" } : { href: "/for-hosts", label: "Host an event" };
+  return me?.isHost ? { href: "/host/events/new", label: "Host an event" } : { href: "/for-hosts", label: "Host an event" };
 }
 
 /** Maroon top bar: logo (with the green "Live" dot under the wordmark), search, a quiet host link (desktop), city and Sign in / account menu; section links underneath.
@@ -29,7 +30,7 @@ export default function Header({ city, live, me }: { city: string; live: boolean
           <Link className="host-link" href={host.href}>{host.label}</Link>
           <CityPicker city={city} />
           <ThemeToggle />
-          {me ? <AccountMenu name={me.name} host={host} /> : <Link className="signin" href="/signin">Sign in</Link>}
+          {me ? <AccountMenu name={me.name} host={me.isHost ? { href: "/host", label: "Host dashboard" } : host} /> : <Link className="signin" href="/signin">Sign in</Link>}
         </div>
       </div>
       <SubNav />

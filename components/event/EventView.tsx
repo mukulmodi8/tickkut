@@ -42,6 +42,7 @@ export default async function EventView({ event: ev }: { event: EventDetail }) {
         <div className="wrap">
           <div className="ev-poster"><PosterArt {...ev} /></div>
           <div className="ev-info">
+            {!ev.hostDetail.verified && <p className="notice" role="note"><b>Preview.</b> Guests cannot see this event until Tickkut approves {ev.hostDetail.name}.</p>}
             <span className="kicker">{type} · {ev.category}</span>
             <h1>{ev.title}</h1>
             <p className="tagline">{ev.tagline}</p>

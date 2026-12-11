@@ -1,6 +1,6 @@
 // Reads from Supabase with the public (anon) key. Row-level security in supabase/migrations decides what is visible:
 // only published or coming-soon PUBLIC events can be listed; link-only events come back only through event_detail(p_code).
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 import type { EventDetail, EventSummary, GuestQuestion, HostSummary, PastEvent } from "@/lib/types";
 import type { DataSource } from "./source";
@@ -65,8 +65,10 @@ function detail(j: DetailJson): EventDetail {
   };
 }
 
-async function eventDetail(args: { p_slug?: string; p_code?: string }) {
-  const { data, error } = await db().rpc("event_detail", args);
+/** event_detail() with the given client (default: anonymous). Signed in as the owner, it also returns published events
+ *  of hosts that are not approved yet, so the owner can check them (see eventPreview). */
+export async function eventDetail(args: { p_slug?: string; p_code?: string }, sb: SupabaseClient = db()) {
+  const { data, error } = await sb.rpc("event_detail", args);
   if (error) throw new Error(`event_detail failed: ${error.message}`);
   return data ? detail(data as DetailJson) : null;
 }
@@ -90,14 +92,17 @@ export const supabaseSource: DataSource = {
       area: j.area ?? "", status: j.status as PastEvent["status"], host: { slug: j.host_slug!, name: j.host_name! }, lastStart: j.last_start ?? "",
     };
   },
-  async hostPage(slug) {
-    const sb = db();
-    const { data: h, error } = await sb.from("host_cards").select("*").eq("slug", slug).maybeSingle();
-    if (error) throw new Error(`host_cards failed: ${error.message}`);
-    if (!h) return null;
-    const { data: evs, error: e2 } = await sb.from("event_cards").select("*").eq("host_slug", slug)
-      .order("next_start", { ascending: true, nullsFirst: false });
-    if (e2) throw new Error(`event_cards failed: ${e2.message}`);
-    return { host: host(h as HostRow), events: (evs as CardRow[]).map(card) };
-  },
+  hostPage: (slug) => loadHostPage(db(), slug),
 };
+
+/** A host page read with the given client. Signed in as the host or the owner, row-level security also returns a host
+ *  that is not approved yet (see hostPagePreview). */
+export async function loadHostPage(sb: SupabaseClient, slug: string) {
+  const { data: h, error } = await sb.from("host_cards").select("*").eq("slug", slug).maybeSingle();
+  if (error) throw new Error(`host_cards failed: ${error.message}`);
+  if (!h) return null;
+  const { data: evs, error: e2 } = await sb.from("event_cards").select("*").eq("host_slug", slug)
+    .order("next_start", { ascending: true, nullsFirst: false });
+  if (e2) throw new Error(`event_cards failed: ${e2.message}`);
+  return { host: host(h as HostRow), events: (evs as CardRow[]).map(card) };
+}
