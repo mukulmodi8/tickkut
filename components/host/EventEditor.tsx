@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useState } from "react";
-import { cancelDate, saveEvent, type SaveState } from "@/lib/actions/host";
+import { cancelDate, nextPhase, saveEvent, type NextPhaseState, type SaveState } from "@/lib/actions/host";
 import type { EditorEvent, EditorSession, EditorTier } from "@/lib/host";
 import type { EventKind, EventStatus, GuestQuestion } from "@/lib/types";
 
@@ -49,7 +49,8 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
     learn: ev.learn, included: ev.included, status, privacy: ev.privacy, max_per_booking: ev.maxPerBooking, late_booking_min: ev.lateBookingMin, late_booking_was: initial.lateBookingMin,
     guest_questions: askQs ? ev.guestQuestions.map((q) => (q.kind === "text" && q.max !== undefined ? { ...q, max: Math.min(200, Math.max(10, q.max || 80)) } : q)) : [], announce_text: ev.announceText,
     sessions: ev.sessions.filter((s) => !s.cancelled).map((s) => ({ id: s.id, starts_at: s.startsAt, capacity: phased ? Math.max(1, phaseTotal) : s.capacity })),
-    tiers: ev.tiers.map((t, i) => ({ id: t.id, name: t.name, price_paise: t.pricePaise, note: t.note,
+    // ticket types are saved cheapest first (phases keep the host's order: it is the order they go on sale)
+    tiers: (phased ? ev.tiers : [...ev.tiers].sort((a, b) => a.pricePaise - b.pricePaise)).map((t, i) => ({ id: t.id, name: t.name, price_paise: t.pricePaise, note: t.note,
       ...(phased ? { quantity: t.quantity ?? 0, ends_at: i < ev.tiers.length - 1 ? t.endsAt ?? "" : "" } : {}) })),
     ticket_mode: ev.ticketMode, phase_rollover: ev.phaseRollover,
     ...(invite !== null ? { invite_code: invite } : {}),
@@ -182,7 +183,7 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
             ],
           }))}>Sell in phases<small>Early bird first; the price goes up when a phase sells out or its time ends</small></button>
         </div>
-        {phased ? <Phases ev={ev} setTier={setTier} set={set} total={phaseTotal} /> : <>
+        {phased ? <Phases ev={ev} setTier={setTier} set={set} total={phaseTotal} live={!!ev.id && initial.ticketMode === "phases" && initial.status === "published"} /> : <>
         <ul className="ed-rows">
           {ev.tiers.map((t, i) => (
             <li key={t.id ?? `t-${i}`}>
@@ -201,7 +202,7 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
         </ul>
         {ev.tiers.length < 10 && <button type="button" className="btn ghost small" onClick={() => set("tiers", [...ev.tiers, { name: "", pricePaise: 0, note: "" }])}>+ Add a ticket type</button>}
         </>}
-        <p className="muted fine">Price 0 makes the ticket free. Guests pay a small convenience fee on paid tickets; you get your full price (see the host agreement).</p>
+        <p className="muted fine">Tickets are shown to guests from the lowest price to the highest. Price 0 makes the ticket free. Guests pay a small convenience fee on paid tickets; you get your full price (see the host agreement).</p>
       </section>
 
       <section className="panel ed-sec">
@@ -294,10 +295,12 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
             <input value={ev.announceText} onChange={(e) => set("announceText", e.target.value)} maxLength={60} placeholder="e.g. in January" /></label>
         )}
         {state.error && <p className="form-err" role="alert">{state.error}</p>}
-        {state.saved && !pending && <p className="ed-ok" role="status">Saved.</p>}
+        {state.saved && !pending && <p className="ed-ok" role="status">Saved.{status !== "published" && " Use Preview below to see it as guests will, before you put it on sale."}</p>}
+        {isNew && <p className="muted fine">Save once to preview how guests will see it.</p>}
         <div className="ed-bar">
           <button className="btn" disabled={pending}>{pending ? "Saving…" : isNew ? "Save event" : "Save changes"}</button>
           <Link className="btn ghost" href="/host">Back to dashboard</Link>
+          {ev.id && <Link className="hostlink" href={`/host/events/${ev.id}/preview`} target="_blank" title="Shows the last saved version">Preview</Link>}
           {ev.id && initial.status !== "draft" && <Link className="hostlink" href={ev.privacy === "public" ? `/events/${ev.slug}` : `/e/${ev.code}`} target="_blank">View page</Link>}
         </div>
       </section>
@@ -307,8 +310,8 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
 
 /** Phase mode of the Tickets section: 2 to 5 phases in order, each with a price, a number of tickets and (all but the last)
  *  an optional end time. The next phase starts when one sells out or its end time passes, whichever comes first. */
-function Phases({ ev, setTier, set, total }: {
-  ev: EditorEvent; total: number;
+function Phases({ ev, setTier, set, total, live }: {
+  ev: EditorEvent; total: number; live: boolean;
   setTier: (i: number, patch: Partial<EditorTier>) => void;
   set: <K extends keyof EditorEvent>(k: K, v: EditorEvent[K]) => void;
 }) {
@@ -342,7 +345,30 @@ function Phases({ ev, setTier, set, total }: {
         {total} tickets in all. Guests see one price at a time: the next phase starts as soon as a phase sells out, or at its end time,
         whichever comes first, with a countdown on your event page.
       </p>
+      {live && <NextPhase event={ev.id!} />}
     </>
+  );
+}
+
+/** Ends the phase on sale now, whatever its tickets or end time say, and opens the next one (all dates). */
+function NextPhase({ event }: { event: string }) {
+  const [state, action, pending] = useActionState<NextPhaseState>(nextPhase.bind(null, event), {});
+  const [sure, setSure] = useState(false);
+  return (
+    <div className="ed-next">
+      {!sure
+        ? <button type="button" className="btn ghost small" onClick={() => setSure(true)}>Start next phase now</button>
+        : <span className="ed-calloff">
+            <span>End the current phase now for all dates? Guests will see the next price.</span>
+            <button type="button" className="linkish bad" disabled={pending} onClick={() => { setSure(false); startTransition(() => action()); }}>
+              {pending ? "Starting…" : "Yes, start it"}
+            </button>
+            <button type="button" className="linkish" onClick={() => setSure(false)}>Keep</button>
+          </span>}
+      {state.phase && !pending && <p className="ed-ok" role="status">{state.phase} is now on sale.</p>}
+      {state.error && <p className="form-err" role="alert">{state.error}</p>}
+      <small className="muted">Unsaved changes in this form are lost when you use this, so save first.</small>
+    </div>
   );
 }
 

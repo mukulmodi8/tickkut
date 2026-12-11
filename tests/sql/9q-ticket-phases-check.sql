@@ -138,3 +138,86 @@ begin
 end $$;
 
 reset role;
+
+set role authenticated;
+
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
+
+-- 20270106000000_next_phase_and_preview.sql: the host starts the next phase by hand (phase_state is checked as the database owner)
+do $$
+declare
+  base jsonb := jsonb_build_object('title', 'Manual Phases', 'kind', 'event', 'category', 'Meetups', 'area', 'Napier Town',
+    'duration_min', 60, 'max_per_booking', 4, 'status', 'draft', 'ticket_mode', 'phases', 'phase_rollover', true,
+    'sessions', jsonb_build_array(jsonb_build_object('starts_at', now() + interval '10 days', 'capacity', 1)));
+  v uuid;
+begin
+  v := public.save_event_phased(null, base || jsonb_build_object('tiers', jsonb_build_array(
+    jsonb_build_object('name', 'Early bird', 'price_paise', 29900, 'quantity', 4),
+    jsonb_build_object('name', 'Early bird 2', 'price_paise', 50000, 'quantity', 3, 'ends_at', now() + interval '6 days'),
+    jsonb_build_object('name', 'Final', 'price_paise', 70000, 'quantity', 3))));
+  if public.next_phase(v) <> 'Early bird 2' then raise exception 'FAIL next_phase did not open phase 2'; end if;
+end $$;
+
+reset role;
+
+do $$
+declare ph jsonb := public.phase_state((select s.id from public.sessions s join public.events e on e.id = s.event_id where e.title = 'Manual Phases'));
+begin
+  if ph -> 0 ->> 'state' <> 'ended' or ph -> 1 ->> 'state' <> 'on_sale' or (ph -> 1 ->> 'left')::int <> 7 then
+    raise exception 'FAIL after next_phase, early bird should be ended and its 4 moved to phase 2 (7 left): %', ph;
+  end if;
+end $$;
+
+set role authenticated;
+
+do $$
+declare
+  v uuid := (select id from public.events where title = 'Manual Phases');
+  t jsonb;
+begin
+  if public.next_phase(v) <> 'Final' then raise exception 'FAIL second next_phase did not open the final phase'; end if;
+  begin
+    perform public.next_phase(v);
+    raise exception 'FAIL next_phase went past the last phase';
+  exception when raise_exception then if sqlerrm <> 'last_phase' then raise; end if; end;
+  -- the editor sends the end times back as they are now: saving again must still pass
+  select jsonb_agg(jsonb_build_object('id', id, 'name', name, 'price_paise', price_paise, 'quantity', quantity, 'ends_at', ends_at) order by sort)
+    into t from public.tiers where event_id = v;
+  perform public.save_event_phased(v, jsonb_build_object('title', 'Manual Phases', 'kind', 'event', 'category', 'Meetups', 'area', 'Napier Town',
+    'duration_min', 60, 'max_per_booking', 4, 'status', 'draft', 'ticket_mode', 'phases', 'phase_rollover', true, 'tiers', t,
+    'sessions', (select jsonb_agg(jsonb_build_object('id', id, 'starts_at', starts_at, 'capacity', capacity)) from public.sessions where event_id = v)));
+  perform set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false);
+  begin
+    perform public.next_phase(v);
+    raise exception 'FAIL a guest moved the host''s phase';
+  exception when raise_exception then if sqlerrm not in ('not_a_host', 'not_found') then raise; end if; end;
+end $$;
+
+reset role;
+
+do $$
+declare ph jsonb := public.phase_state((select s.id from public.sessions s join public.events e on e.id = s.event_id where e.title = 'Manual Phases'));
+begin
+  if ph -> 2 ->> 'state' <> 'on_sale' or (ph -> 2 ->> 'left')::int <> 10 then raise exception 'FAIL final phase should be on sale with 3 + 7 moved on: %', ph; end if;
+  raise notice 'PASS the host can start the next phase by hand (unsold tickets move on), never past the last one, and save again; guests cannot';
+end $$;
+
+set role authenticated;
+
+-- event_preview(): the host sees their draft as guests will; nobody else does
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
+
+do $$
+declare v uuid := (select id from public.events where title = 'Manual Phases');
+begin
+  if public.event_preview(v) -> 'card' ->> 'status' <> 'draft' or jsonb_array_length(public.event_preview(v) -> 'tiers') <> 3
+     or public.event_preview(v) -> 'host' is null or jsonb_array_length(public.event_preview(v) -> 'sessions') <> 1 then
+    raise exception 'FAIL host preview of a draft: %', public.event_preview(v);
+  end if;
+  if public.event_detail(p_code => (select code from public.events where id = v)) is not null then raise exception 'FAIL a draft is public'; end if;
+  perform set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false);
+  if public.event_preview(v) is not null then raise exception 'FAIL a guest previewed the host''s draft'; end if;
+  raise notice 'PASS a host can preview a draft event as guests will see it; nobody else can';
+end $$;
+
+reset role;

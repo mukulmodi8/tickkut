@@ -31,7 +31,7 @@ export default function BookBox({ event: ev, live, paidOpen, signedIn, path, acc
   const [si, setSi] = useState(firstOpen);
   const [qty, setQty] = useState<Record<string, number>>({});
   const s = ev.sessions[si];
-  const venue = ev.venueIsPrivate ? ev.area : `${ev.venueName}, ${ev.area}`;
+  const venue = ev.venueIsPrivate || !ev.venueName ? ev.area : `${ev.venueName}, ${ev.area}`;
 
   if (!s) {
     return (
@@ -48,7 +48,7 @@ export default function BookBox({ event: ev, live, paidOpen, signedIn, path, acc
   const phases = s.phases;
   const current = phases?.find((p) => p.state === "on_sale");
   const cap = Math.min(ev.maxPerBooking, leftOn(s), current ? current.left : Infinity);
-  const tiers = phases ? ev.tiers.filter((t) => t.id === current?.tierId) : ev.tiers;
+  const tiers = phases ? ev.tiers.filter((t) => t.id === current?.tierId) : [...ev.tiers].sort((a, b) => a.pricePaise - b.pricePaise);
   const tickets = tiers.reduce((sum, t) => sum + (qty[t.id] ?? 0) * t.pricePaise, 0);
   // The fee amount is shown here, not only at checkout, so the price is not "drip pricing" (2023 dark patterns guidelines).
   const fees = tiers.reduce((sum, t) => sum + (qty[t.id] ?? 0) * feePaise(t.pricePaise), 0);

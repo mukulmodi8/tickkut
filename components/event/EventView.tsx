@@ -10,8 +10,9 @@ import { duration, fromPrice, longDate, soonNote, time } from "@/lib/format";
 import type { EventAccess, EventDetail } from "@/lib/types";
 import BookBox from "./BookBox";
 
-export default async function EventView({ event: ev }: { event: EventDetail }) {
-  const live = (await getSource()).kind === "supabase";
+/** preview: the host's own look at an event before it is live; booking is switched off. */
+export default async function EventView({ event: ev, preview = false }: { event: EventDetail; preview?: boolean }) {
+  const live = (await getSource()).kind === "supabase" && !preview;
   const me = live ? await currentUser() : null;
   let already = false;
   if (me && ev.status === "coming_soon") {
@@ -42,14 +43,15 @@ export default async function EventView({ event: ev }: { event: EventDetail }) {
         <div className="wrap">
           <div className="ev-poster"><PosterArt {...ev} /></div>
           <div className="ev-info">
-            {!ev.hostDetail.verified && <p className="notice" role="note"><b>Preview.</b> Guests cannot see this event until Tickkut approves {ev.hostDetail.name}.</p>}
+            {preview && <p className="notice" role="note"><b>Preview.</b> This is how guests will see your event. Only you can see this page, and booking is off here.</p>}
+            {!preview && !ev.hostDetail.verified && <p className="notice" role="note"><b>Preview.</b> Guests cannot see this event until Tickkut approves {ev.hostDetail.name}.</p>}
             <span className="kicker">{type} · {ev.category}</span>
             <h1>{ev.title}</h1>
             <p className="tagline">{ev.tagline}</p>
             <TrustRow host={ev.hostDetail} />
             <ShareButton path={sharePath} title={ev.title} />
             <div className="tags">
-              <span>{duration(ev.durationMin)}</span><span>{ev.language}</span><span>Age: {ev.ageLimit}</span>
+              <span>{duration(ev.durationMin)}</span>{ev.language && <span>{ev.language}</span>}{ev.ageLimit && <span>Age: {ev.ageLimit}</span>}
               {ev.privacy !== "public" && <span>Private · link only</span>}
             </div>
             {soon ? (
@@ -60,7 +62,7 @@ export default async function EventView({ event: ev }: { event: EventDetail }) {
             ) : next ? (
               <>
                 <div className="ev-line"><b>{longDate(next.startsAt)}</b> · {time(next.startsAt)}{ev.sessions.length > 1 ? ` (+${ev.sessions.length - 1} more ${ev.sessions.length > 2 ? "dates" : "date"})` : ""}</div>
-                <div className="ev-line">{ev.venueIsPrivate ? ev.area : `${ev.venueName}, ${ev.area}`}, {ev.city}</div>
+                <div className="ev-line">{ev.venueIsPrivate || !ev.venueName ? ev.area : `${ev.venueName}, ${ev.area}`}, {ev.city}</div>
               </>
             ) : <div className="ev-line">Not scheduled right now</div>}
           </div>
