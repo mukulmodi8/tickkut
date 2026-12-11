@@ -31,6 +31,10 @@ const MESSAGES: Record<string, string> = {
   phase_count: "Selling in phases needs 2 to 5 phases.",
   bad_phase_qty: "Each phase needs a number of tickets between 1 and 5,000.",
   bad_phase_time: "Each phase must end after the one before it. Check the end times.",
+  last_phase: "The last phase is already on sale.",
+  no_phase_on_sale: "No phase is on sale right now (they are all sold out).",
+  no_live_date: "There is no upcoming date taking bookings.",
+  not_phased: "Save the event with \"Sell in phases\" first.",
   ticket_has_bookings: "A ticket type you removed has already been booked, so it has to stay.",
   needs_date: "Add at least one future date before putting the event on sale.",
   needs_ticket: "Add at least one ticket type before putting the event on sale.",
@@ -78,6 +82,17 @@ export async function cancelDate(eventId: string, _prev: SaveState, form: FormDa
   revalidatePath(`/host/events/${eventId}`);
   revalidatePath("/host");
   return { saved: true };
+}
+
+export type NextPhaseState = SaveState & { phase?: string };
+
+/** Ends the phase on sale now and opens the next one (20270106000000_next_phase_and_preview.sql). */
+export async function nextPhase(eventId: string, _prev: NextPhaseState): Promise<NextPhaseState> {
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc("next_phase", { p_event: eventId });
+  if (error) return { error: message(error) };
+  revalidatePath(`/host/events/${eventId}`);
+  return { saved: true, phase: data as string };
 }
 
 export type GuestListState = SaveState & { count?: number };

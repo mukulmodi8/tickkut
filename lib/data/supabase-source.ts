@@ -77,6 +77,13 @@ export async function eventDetail(args: { p_slug?: string; p_code?: string }, sb
   return data ? detail(data as DetailJson) : null;
 }
 
+/** Any event of the signed-in host (draft included) as guests would see it; null for anyone else (event_preview()). */
+export async function eventPreviewById(sb: SupabaseClient, id: string) {
+  const { data, error } = await sb.rpc("event_preview", { p_event: id });
+  if (error) throw new Error(`event_preview failed: ${error.message}`);
+  return data ? detail(data as DetailJson) : null;
+}
+
 export const supabaseSource: DataSource = {
   kind: "supabase",
   async listEvents(city) {

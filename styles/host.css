@@ -244,3 +244,5 @@
 .hr-acts { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
 .hr-reply { display: grid; gap: 10px; width: 100%; }
 .hr-reply .field textarea { width: 100%; }
+.ed-next { display: grid; gap: 6px; margin-top: 12px; justify-items: start; }
+.preview-bar { padding-top: 14px; padding-bottom: 4px; }
