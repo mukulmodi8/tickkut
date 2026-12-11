@@ -32,6 +32,8 @@ export interface EditorEvent {
   ticketMode: "types" | "phases";
   /** phase mode: tickets left when a phase ends by time move to the next phase */
   phaseRollover: boolean;
+  /** uploaded poster (a path in the "posters" bucket), empty when the drawn poster is used */
+  posterPath?: string;
   sessions: EditorSession[]; tiers: EditorTier[];
 }
 
@@ -89,7 +91,7 @@ export async function hostEvent(id: string): Promise<EditorEvent | null> {
   if (error || !r) return null;
   // phase settings are read from the tables (row-level security shows a host their own event)
   const [{ data: e }, { data: ph }] = await Promise.all([
-    supabase.from("events").select("ticket_mode, phase_rollover").eq("id", id).maybeSingle(),
+    supabase.from("events").select("ticket_mode, phase_rollover, poster_path").eq("id", id).maybeSingle(),
     supabase.from("tiers").select("id, quantity, ends_at").eq("event_id", id),
   ]);
   const phase = new Map((ph ?? []).map((t: any) => [t.id as string, t]));
@@ -99,7 +101,7 @@ export async function hostEvent(id: string): Promise<EditorEvent | null> {
     colors: r.colors, durationMin: r.duration_min, language: r.language, ageLimit: r.age_limit, learn: r.learn, included: r.included,
     status: r.status, privacy: r.privacy, maxPerBooking: r.max_per_booking, guestQuestions: r.guest_questions ?? [],
     announceText: r.announce_text ?? "", hasInviteCode: r.has_invite_code, lateBookingMin: r.late_booking_min ?? 0,
-    ticketMode: e?.ticket_mode === "phases" ? "phases" : "types", phaseRollover: e?.phase_rollover ?? true,
+    ticketMode: e?.ticket_mode === "phases" ? "phases" : "types", phaseRollover: e?.phase_rollover ?? true, posterPath: e?.poster_path ?? "",
     sessions: (r.sessions ?? []).map((s: any) => ({ id: s.id, startsAt: s.starts_at, capacity: s.capacity, cancelled: s.cancelled, sold: s.sold, booked: s.booked })),
     tiers: (r.tiers ?? []).map((t: any) => ({ id: t.id, name: t.name, pricePaise: t.price_paise, note: t.note ?? "", booked: t.booked,
       quantity: phase.get(t.id)?.quantity ?? undefined, endsAt: phase.get(t.id)?.ends_at ?? undefined })),

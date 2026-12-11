@@ -246,3 +246,8 @@
 .hr-reply .field textarea { width: 100%; }
 .ed-next { display: grid; gap: 6px; margin-top: 12px; justify-items: start; }
 .preview-bar { padding-top: 14px; padding-bottom: 4px; }
+/* poster photo upload (EventEditor PosterUpload) */
+.ed-poster-row { display: flex; gap: 16px; align-items: flex-start; }
+.ed-poster-img { width: 132px; flex: none; }
+.ed-poster-img img, .ed-poster-img svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ed-poster-act { display: grid; gap: 8px; justify-items: start; }

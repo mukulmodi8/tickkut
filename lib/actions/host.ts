@@ -32,6 +32,7 @@ const MESSAGES: Record<string, string> = {
   bad_phase_qty: "Each phase needs a number of tickets between 1 and 5,000.",
   bad_phase_time: "Each phase must end after the one before it. Check the end times.",
   last_phase: "The last phase is already on sale.",
+  bad_poster: "That poster could not be saved. Please pick the picture again.",
   no_phase_on_sale: "No phase is on sale right now (they are all sold out).",
   no_live_date: "There is no upcoming date taking bookings.",
   not_phased: "Save the event with \"Sell in phases\" first.",
@@ -93,6 +94,16 @@ export async function nextPhase(eventId: string, _prev: NextPhaseState): Promise
   if (error) return { error: message(error) };
   revalidatePath(`/host/events/${eventId}`);
   return { saved: true, phase: data as string };
+}
+
+/** Saves (or with null removes) the event's uploaded poster, then deletes the old file (20270107000000_event_posters.sql). */
+export async function setPoster(eventId: string, path: string | null): Promise<SaveState> {
+  const supabase = await supabaseServer();
+  const { data: old, error } = await supabase.rpc("set_poster", { p_event: eventId, p_path: path });
+  if (error) return { error: message(error) };
+  if (old && old !== path) await supabase.storage.from("posters").remove([old as string]); // a leftover file is harmless
+  // no revalidatePath: it would reload the editor and drop the host's unsaved changes; the editor updates itself
+  return { saved: true };
 }
 
 export type GuestListState = SaveState & { count?: number };

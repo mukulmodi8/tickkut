@@ -1,6 +1,7 @@
 // Reads from Supabase with the public (anon) key. Row-level security in supabase/migrations decides what is visible:
 // only published or coming-soon PUBLIC events can be listed; link-only events come back only through event_detail(p_code).
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { posterPublicUrl } from "@/lib/poster";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 import type { EventDetail, EventSummary, GuestQuestion, HostSummary, PastEvent, Phase } from "@/lib/types";
 import type { DataSource } from "./source";
@@ -29,7 +30,7 @@ const COLORS: [string, string, string] = ["#9f1239", "#e11d48", "#ffc21a"];
 function card(r: CardRow): EventSummary {
   return {
     id: r.id, code: r.code, slug: r.slug, title: r.title, tagline: r.tagline ?? "", kind: r.kind, category: r.category,
-    city: r.city, area: r.area ?? "", status: r.status, privacy: r.privacy, posterUrl: r.poster_url ?? "",
+    city: r.city, area: r.area ?? "", status: r.status, privacy: r.privacy, posterUrl: posterPublicUrl(r.poster_url ?? ""),
     colors: (r.colors?.length === 3 ? r.colors : COLORS) as [string, string, string],
     fromPaise: r.from_paise ?? 0, nextStart: r.next_start ?? "",
     host: { slug: r.host_slug, name: r.host_name, verified: !!r.host_verified }, durationMin: r.duration_min ?? 120,
