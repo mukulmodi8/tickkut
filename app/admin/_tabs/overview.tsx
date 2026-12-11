@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { adminGet, money, when } from "@/lib/admin";
 import { removeSampleData } from "../actions";
+import type { HostDraft } from "./host-drafts";
 import { Back, Sure } from "./ui";
 
 type Overview = {
@@ -23,11 +24,14 @@ function Stat({ label, value, href, warn }: { label: string; value: string | num
 }
 
 export default async function OverviewTab() {
-  const [o, log, sample] = await Promise.all([
+  const [o, log, sample, drafts] = await Promise.all([
     adminGet<Overview>("admin_overview"),
     adminGet<LogRow[]>("admin_log_list", { p_limit: 10 }),
     adminGet<SampleCounts>("admin_sample_counts"),
+    adminGet<HostDraft[]>("admin_host_drafts"),
   ]);
+  // left the host form at least 15 minutes ago and not called yet
+  const toCall = (drafts ?? []).filter((d) => !d.called_at && Date.now() - new Date(d.updated_at).getTime() >= 15 * 60e3).length;
   if (!o) return <p className="form-err">Could not load the counts. Has the newest database update been deployed?</p>;
   const b = o.bookings;
   return (
@@ -35,6 +39,7 @@ export default async function OverviewTab() {
       <h2>To do</h2>
       <div className="adm-stats">
         <Stat label="hosts waiting for a check" value={o.hosts.pending} href="/admin?tab=hosts" warn={o.hosts.pending > 0} />
+        <Stat label="left the host form (call them)" value={toCall} href="/admin?tab=hosts" warn={toCall > 0} />
         <Stat label={`bookings to refund (${money(b.refund_due_paise)})`} value={b.refund_due} href="/admin?tab=bookings&f=refund_due" warn={b.refund_due > 0} />
         <Stat label="emails failed" value={o.emails.failed} href="/admin?tab=emails" warn={o.emails.failed > 0} />
         <Stat label="open enquiries" value={o.enquiries_open} href="/admin?tab=inbox" warn={o.enquiries_open > 0} />

@@ -53,3 +53,13 @@ export async function applyAsHost(_: ApplyState, form: FormData): Promise<ApplyS
   }
   return { error: "That name is taken. Try adding your area, e.g. \"Mitti Studio Napier Town\"." };
 }
+
+/** Saves what has been typed so far, so the Tickkut team can call people who leave before finishing (host_signup_drafts).
+ *  The database ignores it once the host profile exists, trims every field and keeps it at most 90 days. */
+export async function saveHostDraft(fields: { name: string; phone: string; city: string; instagram: string; about: string }) {
+  const me = await currentUser();
+  if (!me || me.host) return;
+  const p = Object.fromEntries((["name", "phone", "city", "instagram", "about"] as const).map((k) => [k, String(fields[k] ?? "").slice(0, 1000)]));
+  const { error } = await (await supabaseServer()).rpc("save_host_draft", { p });
+  if (error) console.error("save_host_draft:", error.message);
+}

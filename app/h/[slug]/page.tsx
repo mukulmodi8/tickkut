@@ -1,3 +1,4 @@
+import KeepLines from "@/components/KeepLines";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -41,7 +42,7 @@ export default async function Page({ params }: Props) {
           <h1>{host.name}</h1>
           <TrustRow host={host} />
           <p>{host.city} · {upcoming.length ? `${upcoming.length} upcoming ${upcoming.length === 1 ? "event" : "events"}` : "No dates out right now"}</p>
-          {host.about && <p className="host-about">{host.about}</p>}
+          {host.about && <KeepLines className="host-about" text={host.about} />}
           {host.instagram && <p><InstagramLink handle={host.instagram} /></p>}
           <ShareButton path={`/h/${host.slug}`} title={`${host.name} on Tickkut`} label="Share this page" />
         </div>

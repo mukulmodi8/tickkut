@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { adminGet, when } from "@/lib/admin";
-import { cancelDate, setEventStatus, updateEvent } from "../actions";
+import { cancelDate, setEventStatus, updateEvent, changeEventType } from "../actions";
 import { Back, Empty, Fold, Search, Sure } from "./ui";
 
 type AdminEvent = {
@@ -82,6 +82,20 @@ export default async function EventsTab({ q }: { q?: string }) {
                     </div>
                     <label className="field"><span>Venue name</span><input name="venue_name" defaultValue={e.venue_name} maxLength={80} /></label>
                     <button className="btn small">Save event</button>
+                  </form>
+                  <form action={changeEventType} className="adm-form">
+                    <Back tab="events" q={q} />
+                    <input type="hidden" name="event" value={e.id} />
+                    <label className="field"><span>Workshop or local event <small>(hosts cannot change this once the event is live)</small></span>
+                      <select name="category" defaultValue={e.category}>
+                        {(["workshop", "event"] as const).map((k) => (
+                          <optgroup key={k} label={k === "workshop" ? "Workshop" : "Local event"}>
+                            {(cats ?? []).filter((c) => c.kind === k).map((c) => <option key={c.name} value={c.name}>{c.name}{c.hidden ? " (hidden)" : ""}</option>)}
+                          </optgroup>
+                        ))}
+                      </select>
+                    </label>
+                    <div className="adm-row"><Sure /><button className="btn small ghost">Change type</button></div>
                   </form>
                   <div className="adm-row">
                     {e.status !== "draft" && (

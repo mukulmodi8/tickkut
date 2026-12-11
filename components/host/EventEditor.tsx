@@ -41,6 +41,8 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
   // in phase mode every date has as many spots as all the phases together
   const phaseTotal = ev.tiers.reduce((n, t) => n + (t.quantity ?? 0), 0);
   const myCats = cats.filter((c) => c.kind === ev.kind);
+  // Workshop or local event is fixed once the event has left draft (the database refuses the change too: kind_locked).
+  const kindLocked = Boolean(ev.id) && initial.status !== "draft";
 
   // keep the form in step with what the server saved (sold counts, new ids) after a save
   useEffect(() => { setEv(initial); setInvite(null); }, [initial]);
@@ -73,7 +75,7 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
         <p className="ed-kind-q">What are you hosting? <Req /></p>
         <div className="ed-seg ed-kind" role="radiogroup" aria-label="What are you hosting?">
           {(["workshop", "event"] as const).map((k) => (
-            <button type="button" key={k} role="radio" aria-checked={ev.kind === k}
+            <button type="button" key={k} role="radio" aria-checked={ev.kind === k} disabled={kindLocked && ev.kind !== k}
               onClick={() => setEv((e) => ({ ...e, kind: k, category: cats.find((c) => c.kind === k && c.name === e.category) ? e.category : "" }))}>
               <span className="ed-kind-ic" aria-hidden="true">{k === "workshop" ? "🎓" : "📍"}</span>
               <span>{k === "workshop" ? "Workshop" : "Local event"}<small>{k === "workshop" ? "People learn something" : "Meetups, walks, parties"}</small></span>
@@ -81,6 +83,7 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
             </button>
           ))}
         </div>
+        {kindLocked && <p className="muted fine">This is fixed now that the event is live. To change it, <a className="hostlink" href="/policies/contact">write to us</a>.</p>}
         <label className="field"><span>Event name <Req /></span>
           <input value={ev.title} onChange={(e) => set("title", e.target.value)} maxLength={90} required placeholder="e.g. Wheel Pottery for Beginners" /></label>
         <label className="field"><span>One short line <small>(optional, shown on the card)</small></span>

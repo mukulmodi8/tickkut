@@ -92,6 +92,7 @@ const DONE: Record<string, string> = {
   category_deleted: "Category deleted.",
   settings: "Settings saved. Remember to change lib/site.ts too, so the policy pages show the same numbers.",
   sample_removed: "Sample data removed.",
+  removed: "Removed from the list.",
 };
 
 export const doneText = (code: string) => DONE[code] ?? null;

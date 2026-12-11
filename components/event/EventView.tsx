@@ -1,3 +1,4 @@
+import KeepLines from "@/components/KeepLines";
 import HostCard, { TrustRow } from "@/components/event/HostCard";
 import InterestButton from "@/components/home/InterestButton";
 import { PosterArt } from "@/components/Poster";
@@ -70,7 +71,7 @@ export default async function EventView({ event: ev, preview = false }: { event:
       </section>
       <div className="wrap ev-grid">
         <div>
-          <div className="block"><h2>About this {type.toLowerCase()}</h2><p>{ev.about}</p></div>
+          <div className="block"><h2>About this {type.toLowerCase()}</h2><KeepLines text={ev.about} /></div>
           {ev.learn.length > 0 && <div className="block"><h2>{ev.kind === "workshop" ? "What you'll learn" : "Highlights"}</h2><ul className="list">{ev.learn.map((l) => <li key={l}>{l}</li>)}</ul></div>}
           {ev.included.length > 0 && <div className="block"><h2>What&apos;s included</h2><ul className="list">{ev.included.map((l) => <li key={l}>{l}</li>)}</ul></div>}
           {!soon && (

@@ -33,3 +33,5 @@ main { min-height: 70vh; }
 .empty-actions.center { justify-content: center; }
 .kicker { display: inline-block; background: var(--pri); color: var(--pri-ink); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: 4px 10px; border-radius: 6px; margin-bottom: 12px; }
 .panel { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+/* Host-written text (event "About", host bio): keep the line breaks, blank lines and pasted bullets as typed. */
+.keep-lines { white-space: pre-line; overflow-wrap: anywhere; }

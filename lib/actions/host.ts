@@ -15,6 +15,7 @@ const MESSAGES: Record<string, string> = {
   bad_title: "The event name should be 3 to 90 characters.",
   too_long: "The short line can be up to 140 characters and the description up to 4,000.",
   bad_category: "Pick a category.",
+  kind_locked: "Workshop or local event cannot be changed once the event is live. Write to us if it needs changing.",
   bad_place: "Add the area (for example Napier Town).",
   bad_duration: "The event should last between 15 minutes and 24 hours.",
   bad_max: "Tickets per booking should be between 1 and 20.",

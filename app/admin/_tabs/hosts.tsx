@@ -2,6 +2,7 @@ import Link from "next/link";
 import { adminGet, when } from "@/lib/admin";
 import { supabaseServer } from "@/lib/supabase/server";
 import { setHostPhone, setHostStatus, updateHost } from "../actions";
+import HostDrafts, { type HostDraft } from "./host-drafts";
 import { Back, Fold, Sure } from "./ui";
 
 type AdminHost = {
@@ -27,9 +28,10 @@ function Act({ host, status, label, ghost }: { host: string; status: string; lab
 
 /** Every host with the mobile number they gave. Call them, then approve. */
 export default async function HostsTab() {
-  const [hosts, { data: cities }] = await Promise.all([
+  const [hosts, { data: cities }, drafts] = await Promise.all([
     adminGet<AdminHost[]>("admin_hosts"),
     (await supabaseServer()).from("cities").select("name").order("sort"),
+    adminGet<HostDraft[]>("admin_host_drafts"),
   ]);
   if (!hosts) return <p className="form-err">Could not load the hosts.</p>;
   const pending = hosts.filter((h) => h.status === "pending");
@@ -102,6 +104,7 @@ export default async function HostsTab() {
       <p className="muted">Call or WhatsApp each new host, then approve them. Their events show to guests once approved. Pausing hides all their events.</p>
       <h2>Waiting for check ({pending.length})</h2>
       {pending.length ? <ul className="adm-list">{pending.map(card)}</ul> : <p className="muted">No hosts waiting.</p>}
+      {drafts && <HostDrafts drafts={drafts} />}
       <h2>All other hosts ({rest.length})</h2>
       {rest.length ? <ul className="adm-list">{rest.map(card)}</ul> : <p className="muted">None yet.</p>}
     </>

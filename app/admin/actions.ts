@@ -49,7 +49,21 @@ export async function setHostPhone(form: FormData) {
   await run(form, "admin_update_host", { p_host: str(form, "host"), p: { phone: str(form, "phone") } }, "phone_saved", false);
 }
 
+/** After calling someone who left the host form: the reason they gave. */
+export async function noteHostDraft(form: FormData) {
+  await run(form, "admin_host_draft_note", { p_profile: str(form, "profile"), p_note: str(form, "note") }, "saved");
+}
+
+export async function removeHostDraft(form: FormData) {
+  await run(form, "admin_host_draft_remove", { p_profile: str(form, "profile") }, "removed", true);
+}
+
 // ---------- events ----------
+
+/** Workshop or local event: hosts cannot change it once the event is live, owners can (with a category of the new type). */
+export async function changeEventType(form: FormData) {
+  await run(form, "admin_change_event_type", { p_event: str(form, "event"), p_category: str(form, "category") }, "saved", true);
+}
 
 export async function updateEvent(form: FormData) {
   await run(form, "admin_update_event", {
