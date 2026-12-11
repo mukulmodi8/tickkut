@@ -28,6 +28,9 @@ const MESSAGES: Record<string, string> = {
   capacity_below_sold: "A date has more tickets sold than the spots you entered. Spots cannot go below tickets sold.",
   date_has_bookings: "A date you removed already has bookings. Use \"Call off this date\" instead.",
   bad_ticket: "Each ticket type needs a name and a price between ₹0 and ₹1,00,000.",
+  phase_count: "Selling in phases needs 2 to 5 phases.",
+  bad_phase_qty: "Each phase needs a number of tickets between 1 and 5,000.",
+  bad_phase_time: "Each phase must end after the one before it. Check the end times.",
   ticket_has_bookings: "A ticket type you removed has already been booked, so it has to stay.",
   needs_date: "Add at least one future date before putting the event on sale.",
   needs_ticket: "Add at least one ticket type before putting the event on sale.",
@@ -53,7 +56,7 @@ export async function saveEvent(_prev: SaveState, form: FormData): Promise<SaveS
   // new invite codes: at least 6 characters (shorter ones are too easy to guess)
   if (typeof p.invite_code === "string" && p.invite_code !== "" && p.invite_code.length < 6) return { error: MESSAGES.bad_invite_code };
   const supabase = await supabaseServer();
-  const { data, error } = await supabase.rpc("save_event", { p_event: id, p });
+  const { data, error } = await supabase.rpc("save_event_phased", { p_event: id, p });
   if (error) return { error: message(error) };
   // how long online booking stays open after a date starts is saved on its own (set_late_booking, 20270101000000), when it changed
   const late = [0, 15, 30, 60].includes(Number(p.late_booking_min)) ? Number(p.late_booking_min) : 0;

@@ -9,6 +9,9 @@ import { supabaseServer } from "@/lib/supabase/server";
 export type BookState = { error?: string };
 
 const MESSAGES: Record<string, string> = {
+  // phase_sold_out must come before sold_out: errors are matched by the first key they contain
+  phase_closed: "The price just moved to the next phase. Please check the new price and try again.",
+  phase_sold_out: "Not that many tickets are left at this price. Try fewer, or wait for the next phase.",
   sold_out: "Sorry, there are not enough spots left on this date. Try fewer tickets or another date.",
   answer_required: "Please answer the host's required questions and tick the box at the end.",
   answer_invalid: "One of your answers did not look right. Please check them and try again.",

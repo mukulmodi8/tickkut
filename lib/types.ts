@@ -23,6 +23,8 @@ export interface Session {
   left: number;
   /** when online booking closes: the start, or later if the host keeps it open for latecomers */
   salesEnd?: string;
+  /** only when the event sells in phases: every phase of this date, in order */
+  phases?: Phase[];
 }
 
 export interface HostSummary {
@@ -82,6 +84,16 @@ export interface GuestQuestion {
   max?: number;
 }
 
+/** One price phase of a date (event sold in phases). left: tickets still for sale in it (for an upcoming phase, its own
+ *  tickets; unsold ones from earlier phases may still be added). endsAt: when it ends, if the host set a time. */
+export interface Phase {
+  tierId: string;
+  state: "ended" | "sold_out" | "on_sale" | "upcoming";
+  left: number;
+  quantity: number;
+  endsAt: string | null;
+}
+
 export interface EventDetail extends EventSummary {
   about: string;
   language: string;
@@ -95,6 +107,8 @@ export interface EventDetail extends EventSummary {
   maxPerBooking: number;
   /** empty unless the host turned on "Ask guests a few questions" */
   guestQuestions: GuestQuestion[];
+  /** "phases": one ticket sold in price phases (sessions[].phases); otherwise ticket types side by side */
+  ticketMode?: "types" | "phases";
   sessions: Session[];
   tiers: Tier[];
   hostDetail: HostSummary;

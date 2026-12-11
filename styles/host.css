@@ -70,6 +70,8 @@
 .ed-rows li { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .6fr) minmax(0, 1fr); gap: 10px; align-items: end; padding: 12px; border-radius: 10px; background: var(--surface2); }
 .ed-rows li:has(> :nth-child(4)) { grid-template-columns: minmax(0, 1.1fr) minmax(0, .5fr) minmax(0, 1.3fr) auto; }   /* ticket rows: name, price, note, remove */
 .ed-rows li.off { opacity: .6; }
+.ed-phases li, .ed-phases li:has(> :nth-child(4)) { grid-template-columns: minmax(0, 1.1fr) minmax(0, .5fr) minmax(0, .5fr) minmax(0, 1.1fr) auto; }   /* phase rows: name, price, tickets, ends, remove */
+.ed-phases .field small.muted { display: block; padding: 10px 0; }
 .ed-rows .field input { background: var(--surface); }
 .ed-row-end { display: flex; gap: 10px; align-items: center; justify-content: flex-end; flex-wrap: wrap; min-height: 46px; }
 .ed-sold { font-size: 13px; font-weight: 700; color: var(--ok); }
@@ -98,6 +100,9 @@
   .ed-rows li, .ed-rows li:has(> :nth-child(4)) { grid-template-columns: minmax(0, 1fr) 96px; }
   .ed-rows li > .field:nth-child(3) { grid-column: 1 / -1; }
   .ed-row-end { grid-column: 1 / -1; justify-content: flex-start; min-height: 0; }
+  .ed-rows.ed-phases li, .ed-rows.ed-phases li:has(> :nth-child(4)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ed-rows.ed-phases li > .field:nth-child(1), .ed-rows.ed-phases li > .field:nth-child(4) { grid-column: 1 / -1; }
+  .ed-rows.ed-phases li > .field:nth-child(3) { grid-column: auto; }
 }
 
 /* guest list */

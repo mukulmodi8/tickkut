@@ -2,7 +2,7 @@
 // only published or coming-soon PUBLIC events can be listed; link-only events come back only through event_detail(p_code).
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
-import type { EventDetail, EventSummary, GuestQuestion, HostSummary, PastEvent } from "@/lib/types";
+import type { EventDetail, EventSummary, GuestQuestion, HostSummary, PastEvent, Phase } from "@/lib/types";
 import type { DataSource } from "./source";
 
 function db() {
@@ -50,7 +50,9 @@ function host(r: HostRow): HostSummary {
 interface DetailJson {
   card: CardRow; host: HostRow; about: string; duration_min: number; language: string; age_limit: string;
   learn: string[]; included: string[]; venue_name: string; venue_is_private: boolean; max_per_booking: number; guest_questions: GuestQuestion[] | null;
-  sessions: { id: string; starts_at: string; capacity: number; left: number; sales_end?: string }[];
+  ticket_mode?: "types" | "phases";
+  sessions: { id: string; starts_at: string; capacity: number; left: number; sales_end?: string;
+    phases?: { tier_id: string; state: Phase["state"]; left: number; quantity: number; ends_at: string | null }[] | null }[];
   tiers: { id: string; name: string; price_paise: number; note: string | null }[];
 }
 
@@ -59,7 +61,9 @@ function detail(j: DetailJson): EventDetail {
     ...card(j.card), about: j.about ?? "", language: j.language ?? "", ageLimit: j.age_limit ?? "",
     learn: j.learn ?? [], included: j.included ?? [], venueName: j.venue_name ?? "", venueIsPrivate: j.venue_is_private,
     maxPerBooking: j.max_per_booking, guestQuestions: j.guest_questions ?? [],
-    sessions: (j.sessions ?? []).map((s) => ({ id: s.id, startsAt: s.starts_at, capacity: s.capacity, left: s.left, salesEnd: s.sales_end })),
+    ticketMode: j.ticket_mode === "phases" ? "phases" : "types",
+    sessions: (j.sessions ?? []).map((s) => ({ id: s.id, startsAt: s.starts_at, capacity: s.capacity, left: s.left, salesEnd: s.sales_end,
+      phases: s.phases?.map((p) => ({ tierId: p.tier_id, state: p.state, left: p.left, quantity: p.quantity, endsAt: p.ends_at })) })),
     tiers: (j.tiers ?? []).map((t) => ({ id: t.id, name: t.name, pricePaise: t.price_paise, note: t.note ?? undefined })),
     hostDetail: host(j.host),
   };

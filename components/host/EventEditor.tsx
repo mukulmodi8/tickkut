@@ -34,6 +34,9 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
   const [status, setStatus] = useState<EventStatus>(initial.status === "published" || initial.status === "coming_soon" ? initial.status : "draft");
   const set = <K extends keyof EditorEvent>(k: K, v: EditorEvent[K]) => setEv((e) => ({ ...e, [k]: v }));
   const isNew = !ev.id;
+  const phased = ev.ticketMode === "phases";
+  // in phase mode every date has as many spots as all the phases together
+  const phaseTotal = ev.tiers.reduce((n, t) => n + (t.quantity ?? 0), 0);
   const myCats = cats.filter((c) => c.kind === ev.kind);
 
   // keep the form in step with what the server saved (sold counts, new ids) after a save
@@ -45,8 +48,10 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
     colors: ev.colors, duration_min: ev.durationMin, language: ev.language, age_limit: ev.ageLimit,
     learn: ev.learn, included: ev.included, status, privacy: ev.privacy, max_per_booking: ev.maxPerBooking, late_booking_min: ev.lateBookingMin, late_booking_was: initial.lateBookingMin,
     guest_questions: askQs ? ev.guestQuestions.map((q) => (q.kind === "text" && q.max !== undefined ? { ...q, max: Math.min(200, Math.max(10, q.max || 80)) } : q)) : [], announce_text: ev.announceText,
-    sessions: ev.sessions.filter((s) => !s.cancelled).map((s) => ({ id: s.id, starts_at: s.startsAt, capacity: s.capacity })),
-    tiers: ev.tiers.map((t) => ({ id: t.id, name: t.name, price_paise: t.pricePaise, note: t.note })),
+    sessions: ev.sessions.filter((s) => !s.cancelled).map((s) => ({ id: s.id, starts_at: s.startsAt, capacity: phased ? Math.max(1, phaseTotal) : s.capacity })),
+    tiers: ev.tiers.map((t, i) => ({ id: t.id, name: t.name, price_paise: t.pricePaise, note: t.note,
+      ...(phased ? { quantity: t.quantity ?? 0, ends_at: i < ev.tiers.length - 1 ? t.endsAt ?? "" : "" } : {}) })),
+    ticket_mode: ev.ticketMode, phase_rollover: ev.phaseRollover,
     ...(invite !== null ? { invite_code: invite } : {}),
   });
 
@@ -110,7 +115,8 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
                 <input type="datetime-local" value={toLocal(s.startsAt)} min={s.id ? undefined : nowLocal()} disabled={s.cancelled || (s.id ? new Date(s.startsAt) < new Date() : false)}
                   onChange={(e) => setSession(i, { startsAt: fromLocal(e.target.value) })} required /></label>
               <label className="field ed-num"><span>Spots <Req /></span>
-                <input type="number" min={Math.max(1, s.sold ?? 0)} max={5000} value={s.capacity} disabled={s.cancelled}
+                <input type="number" min={Math.max(1, s.sold ?? 0)} max={5000} value={phased ? phaseTotal : s.capacity} disabled={s.cancelled || phased}
+                  title={phased ? "Set by the phases in Tickets" : undefined}
                   onChange={(e) => setSession(i, { capacity: Number(e.target.value) })} required /></label>
               <div className="ed-row-end">
                 {s.cancelled ? <span className="hd-status off">Called off</span>
@@ -126,12 +132,13 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
                 <input type="datetime-local" value="" min={nowLocal()}
                   onChange={(e) => e.target.value && set("sessions", [...ev.sessions, { startsAt: fromLocal(e.target.value), capacity: blankSpots }])} /></label>
               <label className="field ed-num"><span>Spots <Req /></span>
-                <input type="number" min={1} max={5000} value={blankSpots} onChange={(e) => setBlankSpots(Number(e.target.value))} /></label>
+                <input type="number" min={1} max={5000} value={phased ? phaseTotal : blankSpots} disabled={phased} onChange={(e) => setBlankSpots(Number(e.target.value))} /></label>
               <div className="ed-row-end" />
             </li>
           )}
         </ul>
         {!ev.sessions.some((s) => !s.cancelled) && <p className="muted fine">Type the date and time of your event. You can save a draft without it.</p>}
+        {phased && <p className="muted fine">Spots are the total of your phases (set in Tickets below).</p>}
         <div className="ed-two ed-gap">
           <label className="field"><span>How long <Req /></span>
             <span className="ed-dur">
@@ -163,6 +170,19 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
 
       <section className="panel ed-sec">
         <h2><i>4</i> Tickets <small>(at least one)</small></h2>
+        <div className="ed-seg" role="radiogroup" aria-label="How tickets are sold">
+          <button type="button" role="radio" aria-checked={!phased} onClick={() => set("ticketMode", "types")}>Ticket types<small>One or more tickets on sale at the same time</small></button>
+          <button type="button" role="radio" aria-checked={phased} onClick={() => setEv((e) => ({
+            ...e, ticketMode: "phases",
+            // start from three phases the first time, keeping what the host typed
+            tiers: e.tiers.length >= 2 ? e.tiers.map((t) => ({ ...t, quantity: t.quantity ?? 20 })) : [
+              { ...e.tiers[0], name: e.tiers[0]?.name && e.tiers[0].name !== "Entry" ? e.tiers[0].name : "Early bird", pricePaise: e.tiers[0]?.pricePaise ?? 0, note: e.tiers[0]?.note ?? "", quantity: e.tiers[0]?.quantity ?? 40 },
+              { name: "Early bird 2", pricePaise: 0, note: "", quantity: 30 },
+              { name: "Final", pricePaise: 0, note: "", quantity: 30 },
+            ],
+          }))}>Sell in phases<small>Early bird first; the price goes up when a phase sells out or its time ends</small></button>
+        </div>
+        {phased ? <Phases ev={ev} setTier={setTier} set={set} total={phaseTotal} /> : <>
         <ul className="ed-rows">
           {ev.tiers.map((t, i) => (
             <li key={t.id ?? `t-${i}`}>
@@ -180,7 +200,8 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
           ))}
         </ul>
         {ev.tiers.length < 10 && <button type="button" className="btn ghost small" onClick={() => set("tiers", [...ev.tiers, { name: "", pricePaise: 0, note: "" }])}>+ Add a ticket type</button>}
-        <p className="muted fine">Price 0 makes the ticket free. Guests pay a small convenience fee on paid tickets; you get your full price, with no commission (see the host agreement).</p>
+        </>}
+        <p className="muted fine">Price 0 makes the ticket free. Guests pay a small convenience fee on paid tickets; you get your full price (see the host agreement).</p>
       </section>
 
       <section className="panel ed-sec">
@@ -281,6 +302,47 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
         </div>
       </section>
     </form>
+  );
+}
+
+/** Phase mode of the Tickets section: 2 to 5 phases in order, each with a price, a number of tickets and (all but the last)
+ *  an optional end time. The next phase starts when one sells out or its end time passes, whichever comes first. */
+function Phases({ ev, setTier, set, total }: {
+  ev: EditorEvent; total: number;
+  setTier: (i: number, patch: Partial<EditorTier>) => void;
+  set: <K extends keyof EditorEvent>(k: K, v: EditorEvent[K]) => void;
+}) {
+  const last = ev.tiers.length - 1;
+  return (
+    <>
+      <ol className="ed-rows ed-phases">
+        {ev.tiers.map((t, i) => (
+          <li key={t.id ?? `p-${i}`}>
+            <label className="field"><span>Phase {i + 1} name <Req /></span>
+              <input value={t.name} onChange={(e) => setTier(i, { name: e.target.value })} maxLength={40} required placeholder={i === 0 ? "e.g. Early bird" : i === last ? "e.g. Final" : "e.g. Early bird 2"} /></label>
+            <label className="field ed-num"><span>Price (₹) <Req /></span>
+              <input type="number" min={0} max={100000} value={t.pricePaise / 100} onChange={(e) => setTier(i, { pricePaise: Math.round(Number(e.target.value) * 100) })} required /></label>
+            <label className="field ed-num"><span>Tickets <Req /></span>
+              <input type="number" min={1} max={5000} value={t.quantity ?? ""} onChange={(e) => setTier(i, { quantity: Math.round(Number(e.target.value)) || undefined })} required /></label>
+            {i < last
+              ? <label className="field"><span>Ends at <small>(optional)</small></span>
+                  <input type="datetime-local" value={t.endsAt ? toLocal(t.endsAt) : ""} onChange={(e) => setTier(i, { endsAt: e.target.value ? fromLocal(e.target.value) : undefined })} /></label>
+              : <div className="field"><span>Ends</span><small className="muted">When booking closes</small></div>}
+            <div className="ed-row-end">
+              {t.booked ? <span className="ed-sold" title="Booked tickets cannot be removed">Booked</span>
+                : ev.tiers.length > 2 && <button type="button" className="linkish" onClick={() => set("tiers", ev.tiers.filter((_, j) => j !== i))}>Remove</button>}
+            </div>
+          </li>
+        ))}
+      </ol>
+      {ev.tiers.length < 5 && <button type="button" className="btn ghost small" onClick={() => set("tiers", [...ev.tiers, { name: "", pricePaise: 0, note: "", quantity: 20 }])}>+ Add a phase</button>}
+      <label className="ed-check"><input type="checkbox" checked={ev.phaseRollover} onChange={(e) => set("phaseRollover", e.target.checked)} />
+        <span><b>Move unsold tickets to the next phase</b><small>If a phase&apos;s time ends before all its tickets sell, the rest are added to the next phase. Untick to drop them instead.</small></span></label>
+      <p className="muted fine">
+        {total} tickets in all. Guests see one price at a time: the next phase starts as soon as a phase sells out, or at its end time,
+        whichever comes first, with a countdown on your event page.
+      </p>
+    </>
   );
 }
 
