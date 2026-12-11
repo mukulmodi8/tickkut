@@ -128,3 +128,13 @@
 .review-reply { font-size: 14px; color: var(--muted); border-left: 3px solid var(--line); padding-left: 10px; }
 .rate-stars-show { color: #ffc21a; font-size: 18px; letter-spacing: 1px; white-space: nowrap; }
 .rate-stars-show i { font-style: normal; color: var(--line); }
+/* ticket phases (BookBox PhaseInfo) */
+.phases { margin: 4px 0 6px; }
+.phase-next { margin: 0 0 10px; padding: 10px 12px; border-radius: 9px; background: var(--surface2); font-size: 14px; line-height: 1.45; }
+.phase-next .countdown { font-variant-numeric: tabular-nums; color: var(--brand-text); }
+.phase-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+.phase-list li { display: grid; grid-template-columns: 1fr auto 92px; gap: 10px; align-items: baseline; color: var(--muted); }
+.phase-list li small { text-align: right; }
+.phase-list li.on_sale { color: inherit; font-weight: 600; }
+.phase-list li.on_sale small { color: var(--ok); }
+.phase-list li.ended span, .phase-list li.sold_out span { text-decoration: line-through; }

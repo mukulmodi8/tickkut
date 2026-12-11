@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
-import { startTransition, useActionState, useState } from "react";
+import { useRouter } from "next/navigation";
+import { startTransition, useActionState, useEffect, useState } from "react";
 import { startBooking } from "@/lib/actions/booking";
 import { inr, relDay, time } from "@/lib/format";
 import { feePaise } from "@/lib/site";
-import type { EventAccess, EventDetail } from "@/lib/types";
+import type { EventAccess, EventDetail, Phase, Tier } from "@/lib/types";
 import GuestQuestions from "./GuestQuestions";
 
 function spotInfo(left: number, cap: number): [string, string] {
@@ -12,6 +13,10 @@ function spotInfo(left: number, cap: number): [string, string] {
   if (left <= 5) return ["bad", `Only ${left} left`];
   return [left / cap < 0.4 ? "warn" : "ok", `${left} spots left`];
 }
+
+/** Spots still for sale on a date. In phase mode tickets dropped from an ended phase do not count. */
+const leftOn = (s: EventDetail["sessions"][number]) =>
+  s.phases ? Math.min(s.left, s.phases.filter((p) => p.state === "on_sale" || p.state === "upcoming").reduce((n, p) => n + p.left, 0)) : s.left;
 
 /** A date that has begun but still takes bookings (the host keeps booking open for latecomers at the door). */
 const started = (s: EventDetail["sessions"][number]) => Boolean(s.salesEnd) && new Date(s.startsAt).getTime() <= Date.now();
@@ -22,7 +27,7 @@ const started = (s: EventDetail["sessions"][number]) => Boolean(s.salesEnd) && n
  *  paidOpen: false until the Razorpay keys are set on the server; paid tickets then show "Opens soon" and free ones still book. */
 export default function BookBox({ event: ev, live, paidOpen, signedIn, path, access, phone }: { event: EventDetail; live: boolean; paidOpen: boolean; signedIn: boolean; path: string; access?: EventAccess; phone?: { verified: string | null; saved: string | null } }) {
   const [state, action, pending] = useActionState(startBooking, {});
-  const firstOpen = Math.max(0, ev.sessions.findIndex((s) => s.left > 0));
+  const firstOpen = Math.max(0, ev.sessions.findIndex((s) => leftOn(s) > 0));
   const [si, setSi] = useState(firstOpen);
   const [qty, setQty] = useState<Record<string, number>>({});
   const s = ev.sessions[si];
@@ -39,10 +44,14 @@ export default function BookBox({ event: ev, live, paidOpen, signedIn, path, acc
   }
 
   const n = Object.values(qty).reduce((a, b) => a + b, 0);
-  const cap = Math.min(ev.maxPerBooking, s.left);
-  const tickets = ev.tiers.reduce((sum, t) => sum + (qty[t.id] ?? 0) * t.pricePaise, 0);
+  // phase mode: only the phase on sale can be booked, up to what it has left
+  const phases = s.phases;
+  const current = phases?.find((p) => p.state === "on_sale");
+  const cap = Math.min(ev.maxPerBooking, leftOn(s), current ? current.left : Infinity);
+  const tiers = phases ? ev.tiers.filter((t) => t.id === current?.tierId) : ev.tiers;
+  const tickets = tiers.reduce((sum, t) => sum + (qty[t.id] ?? 0) * t.pricePaise, 0);
   // The fee amount is shown here, not only at checkout, so the price is not "drip pricing" (2023 dark patterns guidelines).
-  const fees = ev.tiers.reduce((sum, t) => sum + (qty[t.id] ?? 0) * feePaise(t.pricePaise), 0);
+  const fees = tiers.reduce((sum, t) => sum + (qty[t.id] ?? 0) * feePaise(t.pricePaise), 0);
   const add = (id: string, d: number) => setQty((q) => ({ ...q, [id]: Math.max(0, (q[id] ?? 0) + d) }));
 
   return (
@@ -50,13 +59,13 @@ export default function BookBox({ event: ev, live, paidOpen, signedIn, path, acc
     <form className="book" id="book" aria-labelledby="book-h" action={action}
       onSubmit={(e) => { e.preventDefault(); const data = new FormData(e.currentTarget); startTransition(() => action(data)); }}>
       <input type="hidden" name="session" value={s.id} />
-      <input type="hidden" name="items" value={JSON.stringify(ev.tiers.filter((t) => qty[t.id]).map((t) => ({ tier_id: t.id, qty: qty[t.id] })))} />
+      <input type="hidden" name="items" value={JSON.stringify(tiers.filter((t) => qty[t.id]).map((t) => ({ tier_id: t.id, qty: qty[t.id] })))} />
       <input type="hidden" name="back" value={path} />
       <h2 id="book-h">Book your spot</h2>
       <p className="sub">Pick a date, then your tickets.{live && <> <span className="livepill"><i />Live</span></>}</p>
       <div className="sess" role="group" aria-label="Dates">
         {ev.sessions.map((x, i) => {
-          const [c, label] = spotInfo(x.left, x.capacity);
+          const [c, label] = spotInfo(leftOn(x), x.capacity);
           return (
             <button key={x.id} type="button" disabled={x.left <= 0} aria-pressed={i === si} onClick={() => { setSi(i); setQty({}); }}>
               <span><b>{relDay(x.startsAt)} · {time(x.startsAt)}</b><small>{started(x) ? `Started · book till ${time(x.salesEnd!)}` : venue}</small></span>
@@ -65,7 +74,7 @@ export default function BookBox({ event: ev, live, paidOpen, signedIn, path, acc
           );
         })}
       </div>
-      <div className="bar" title={`${s.capacity - s.left} of ${s.capacity} booked`}><i style={{ width: `${Math.round(((s.capacity - s.left) / s.capacity) * 100)}%` }} /></div>
+      <div className="bar" title={`${s.capacity - s.left} of ${s.capacity} booked`}><i style={{ width: `${Math.round(((s.capacity - leftOn(s)) / s.capacity) * 100)}%` }} /></div>
       {ev.privacy === "link_only" && access === "guest_list" && (
         <p className="notice invite" role="note"><b>Invite only.</b> Book with the phone number or email the host invited.</p>
       )}
@@ -75,11 +84,12 @@ export default function BookBox({ event: ev, live, paidOpen, signedIn, path, acc
           <input name="invite" autoComplete="off" maxLength={20} placeholder="e.g. ROOF24" />
         </label>
       )}
-      {ev.tiers.map((t) => {
+      {phases && <PhaseInfo phases={phases} tiers={ev.tiers} current={current} />}
+      {tiers.map((t) => {
         const q = qty[t.id] ?? 0;
         return (
           <div className="tier" key={t.id}>
-            <div className="t"><b>{t.name}</b>{t.note && <small>{t.note}</small>}</div>
+            <div className="t"><b>{t.name}</b>{current ? <small>{current.left} left at this price</small> : t.note && <small>{t.note}</small>}</div>
             <span className="pr">{inr(t.pricePaise)}{t.pricePaise > 0 && <small>+ {inr(feePaise(t.pricePaise))} fee</small>}</span>
             {t.pricePaise > 0 && !paidOpen ? <small className="muted">Opens soon</small> : <div className="qty">
               <button type="button" aria-label={`Remove one ${t.name}`} disabled={q === 0} onClick={() => add(t.id, -1)}>−</button>
@@ -102,12 +112,12 @@ export default function BookBox({ event: ev, live, paidOpen, signedIn, path, acc
       ) : !signedIn ? (
         <Link className="btn block" href={`/signin?next=${encodeURIComponent(path)}`}>Sign in to book</Link>
       ) : (
-        <button type="submit" className="btn block" disabled={!n || pending || s.left <= 0}>
+        <button type="submit" className="btn block" disabled={!n || pending || leftOn(s) <= 0}>
           {!n ? "Select tickets" : pending ? "Holding your spots…" : tickets === 0 ? "Book for free" : "Continue to checkout"}
         </button>
       )}
       <p className="sub book-fine">
-        {s.left <= 0 ? "This session is sold out." : `${paidOpen ? "Pay securely online by UPI, card or netbanking when you book. " : ""}${ev.maxPerBooking === 1 ? "One ticket per person." : `Up to ${ev.maxPerBooking} tickets per booking.`}`}
+        {leftOn(s) <= 0 ? "This session is sold out." : `${paidOpen ? "Pay securely online by UPI, card or netbanking when you book. " : ""}${ev.maxPerBooking === 1 ? "One ticket per person." : `Up to ${ev.maxPerBooking} tickets per booking.`}`}
         {!live && n > 0 && " Online booking switches on soon."}
         {live && !paidOpen && ev.tiers.some((t) => t.pricePaise > 0) && " Paid tickets open for booking soon."}
       </p>
@@ -117,4 +127,55 @@ export default function BookBox({ event: ev, live, paidOpen, signedIn, path, acc
       </Link>
     </form>
   );
+}
+
+/** Phase mode: the countdown to the next price and every phase in order (sold-out and ended ones crossed out). */
+function PhaseInfo({ phases, tiers, current }: { phases: Phase[]; tiers: Tier[]; current?: Phase }) {
+  const tier = (p: Phase) => tiers.find((t) => t.id === p.tierId);
+  const next = current && phases[phases.indexOf(current) + 1];
+  const nextTier = next && tier(next);
+  return (
+    <div className="phases">
+      {current && nextTier && (
+        <p className="phase-next" role="status">
+          {current.endsAt
+            ? <>Price goes up to <b>{inr(nextTier.pricePaise)}</b> in <Countdown to={current.endsAt} /> or when these {current.left} are gone</>
+            : <>Price goes up to <b>{inr(nextTier.pricePaise)}</b> when these {current.left} are gone</>}
+        </p>
+      )}
+      <ol className="phase-list">
+        {phases.map((p) => {
+          const t = tier(p);
+          const done = p.state === "ended" || p.state === "sold_out";
+          return (
+            <li key={p.tierId} className={p.state}>
+              <span>{t?.name}</span>
+              <span className="pr">{t && inr(t.pricePaise)}</span>
+              <small>{p.state === "on_sale" ? "On sale now" : p.state === "sold_out" ? "Sold out" : p.state === "ended" ? "Ended" : "Next"}</small>
+              {done && <span className="sr-only"> (closed)</span>}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
+/** Live "1d 04h 20m 10s" countdown; at zero it reloads the page data so the next phase shows. */
+function Countdown({ to }: { to: string }) {
+  const router = useRouter();
+  const end = new Date(to).getTime();
+  const [now, setNow] = useState<number | null>(null); // null until mounted, so server and browser render the same
+  useEffect(() => {
+    setNow(Date.now());
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const ms = now === null ? null : end - now;
+  useEffect(() => { if (ms !== null && ms <= 0) router.refresh(); }, [ms !== null && ms <= 0, router]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (ms === null) return <b>…</b>;
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  const pad = (x: number) => String(x).padStart(2, "0");
+  return <b className="countdown">{d > 0 ? `${d}d ` : ""}{pad(h)}h {pad(m)}m {pad(sec)}s</b>;
 }
