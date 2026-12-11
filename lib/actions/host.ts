@@ -33,6 +33,8 @@ const MESSAGES: Record<string, string> = {
   bad_phase_time: "Each phase must end after the one before it. Check the end times.",
   last_phase: "The last phase is already on sale.",
   bad_poster: "That poster could not be saved. Please pick the picture again.",
+  not_a_draft: "Only drafts can be deleted. Set the event to Draft and save first.",
+  draft_has_bookings: "This event has had bookings, so it cannot be deleted. You can call off its dates instead.",
   no_phase_on_sale: "No phase is on sale right now (they are all sold out).",
   no_live_date: "There is no upcoming date taking bookings.",
   not_phased: "Save the event with \"Sell in phases\" first.",
@@ -104,6 +106,16 @@ export async function setPoster(eventId: string, path: string | null): Promise<S
   if (old && old !== path) await supabase.storage.from("posters").remove([old as string]); // a leftover file is harmless
   // no revalidatePath: it would reload the editor and drop the host's unsaved changes; the editor updates itself
   return { saved: true };
+}
+
+/** Deletes a draft that never had a booking (20270108000000_delete_draft.sql) and its poster file, then goes to the dashboard. */
+export async function deleteDraft(eventId: string, _prev: SaveState): Promise<SaveState> {
+  const supabase = await supabaseServer();
+  const { data: poster, error } = await supabase.rpc("delete_draft", { p_event: eventId });
+  if (error) return { error: message(error) };
+  if (poster) await supabase.storage.from("posters").remove([poster as string]);
+  revalidatePath("/host");
+  redirect("/host");
 }
 
 export type GuestListState = SaveState & { count?: number };

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { PosterArt } from "@/components/Poster";
-import { cancelDate, nextPhase, saveEvent, setPoster, type NextPhaseState, type SaveState } from "@/lib/actions/host";
+import { cancelDate, deleteDraft, nextPhase, saveEvent, setPoster, type NextPhaseState, type SaveState } from "@/lib/actions/host";
 import { posterPublicUrl } from "@/lib/poster";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import type { EditorEvent, EditorSession, EditorTier } from "@/lib/host";
@@ -305,6 +305,7 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
           <button className="btn" disabled={pending}>{pending ? "Saving…" : isNew ? "Save event" : "Save changes"}</button>
           <Link className="btn ghost" href="/host">Back to dashboard</Link>
           {ev.id && <Link className="hostlink" href={`/host/events/${ev.id}/preview`} target="_blank" title="Shows the last saved version">Preview</Link>}
+          {ev.id && initial.status === "draft" && <DeleteDraft event={ev.id} />}
           {ev.id && initial.status !== "draft" && <Link className="hostlink" href={ev.privacy === "public" ? `/events/${ev.slug}` : `/e/${ev.code}`} target="_blank">View page</Link>}
         </div>
       </section>
@@ -462,6 +463,23 @@ function ListField({ label, items, onChange, placeholder }: { label: string; ite
       <textarea rows={Math.min(8, Math.max(3, items.length + 1))} value={text} placeholder={placeholder}
         onChange={(e) => { setText(e.target.value); onChange(e.target.value.split("\n").map((s) => s.trim()).filter(Boolean)); }} />
     </label>
+  );
+}
+
+/** Deletes the saved draft after a second tap (the database refuses if it ever had a booking). */
+function DeleteDraft({ event }: { event: string }) {
+  const [state, action, pending] = useActionState<SaveState>(deleteDraft.bind(null, event), {});
+  const [sure, setSure] = useState(false);
+  if (!sure) return <button type="button" className="linkish bad ed-del" onClick={() => setSure(true)}>Delete draft</button>;
+  return (
+    <span className="ed-calloff ed-del">
+      <span>Delete this draft for good?</span>
+      <button type="button" className="linkish bad" disabled={pending} onClick={() => startTransition(() => action())}>
+        {pending ? "Deleting…" : "Yes, delete"}
+      </button>
+      <button type="button" className="linkish" onClick={() => setSure(false)}>Keep</button>
+      {state.error && <small className="form-err">{state.error}</small>}
+    </span>
   );
 }
 
