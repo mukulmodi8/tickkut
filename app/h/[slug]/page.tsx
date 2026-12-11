@@ -5,7 +5,7 @@ import EventCard from "@/components/EventCard";
 import Reviews from "@/components/Reviews";
 import { InstagramLink, TrustRow } from "@/components/event/HostCard";
 import ShareButton from "@/components/ShareButton";
-import { hostPage } from "@/lib/data";
+import { hostPage, hostPagePreview } from "@/lib/data";
 import { hostReviews } from "@/lib/reviews";
 import { dated } from "@/lib/seo";
 
@@ -13,7 +13,7 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await hostPage((await params).slug);
-  if (!p) return {};
+  if (!p) return { robots: { index: false } }; // not found, or a preview of a host that is not approved yet
   const { host } = p;
   return {
     title: `${host.name}, ${host.city}: workshops & events`,
@@ -24,8 +24,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page({ params }: Props) {
   const slug = (await params).slug;
-  const [page, reviews] = await Promise.all([hostPage(slug), hostReviews(slug)]);
+  const [found, reviews] = await Promise.all([hostPage(slug), hostReviews(slug)]);
+  // not approved yet: only the host and the owner can open it, as a preview
+  const page = found ?? await hostPagePreview(slug);
   if (!page) notFound();
+  const preview = !found;
   const { host, events } = page;
   const upcoming = dated(events);
   const soon = events.filter((e) => e.status === "coming_soon");
@@ -33,6 +36,7 @@ export default async function Page({ params }: Props) {
     <>
       <section className="pagehead">
         <div className="wrap">
+          {preview && <p className="notice" role="note"><b>Preview.</b> Only you can see this page. Guests see it once Tickkut has checked and approved this host.</p>}
           <span className="badge">Host on Tickkut</span>
           <h1>{host.name}</h1>
           <TrustRow host={host} />

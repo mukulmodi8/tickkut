@@ -15,7 +15,22 @@ export const getSource = cache(async (): Promise<DataSource> => {
 });
 
 export const listEvents = cache(async (city: string) => (await getSource()).listEvents(city));
-export const eventBySlug = cache(async (slug: string) => (await getSource()).eventBySlug(slug));
+export const eventBySlug = cache(async (slug: string) => (await (await getSource()).eventBySlug(slug)) ?? eventPreview({ p_slug: slug }));
 export const pastEventBySlug = cache(async (slug: string) => (await getSource()).pastEventBySlug(slug));
-export const eventByCode = cache(async (code: string) => (await getSource()).eventByCode(code));
+export const eventByCode = cache(async (code: string) => (await (await getSource()).eventByCode(code)) ?? eventPreview({ p_code: code }));
 export const hostPage = cache(async (slug: string) => (await getSource()).hostPage(slug));
+/** An event the public cannot see yet (its host is not approved), read as the signed-in visitor: only the owner gets it,
+ *  so they can check a new host's events before approving. */
+async function eventPreview(args: { p_slug?: string; p_code?: string }) {
+  if (!supabaseConfigured()) return null;
+  const [{ eventDetail }, { supabaseServer }] = await Promise.all([import("./supabase-source"), import("@/lib/supabase/server")]);
+  return eventDetail(args, await supabaseServer());
+}
+
+/** The host page as the signed-in visitor sees it: the host themselves and the owner also get a host that is not approved
+ *  yet, so they can preview it. Only used when the public read finds nothing. */
+export const hostPagePreview = cache(async (slug: string) => {
+  if (!supabaseConfigured()) return null;
+  const [{ loadHostPage }, { supabaseServer }] = await Promise.all([import("./supabase-source"), import("@/lib/supabase/server")]);
+  return loadHostPage(await supabaseServer(), slug);
+});

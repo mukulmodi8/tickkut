@@ -1,14 +1,19 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { currentUser } from "@/lib/auth";
 import { SITE } from "@/lib/site";
 
 export const metadata = { title: "Host workshops & events in Jabalpur", description: "List your workshop, class or event on Tickkut, sell tickets online and check guests in at the door.", alternates: { canonical: "/for-hosts" } };
 
 type Props = { searchParams: Promise<{ cat?: string }> };
 
-/** For hosts: log in or sign up as a host, and what hosting gives you. Sign-in itself switches on in phase 2. */
+/** For hosts: log in or sign up as a host, and what hosting gives you. Signed-in hosts skip it and go straight to a new event;
+ *  signed-in guests see only "Become a host" (no host login). */
 export default async function Page({ searchParams }: Props) {
   const cat = (await searchParams).cat?.slice(0, 40);
   const next = cat ? `&cat=${encodeURIComponent(cat)}` : "";
+  const me = await currentUser();
+  if (me?.host) redirect("/host/events/new");
   return (
     <>
       <section className="pagehead">
@@ -24,13 +29,13 @@ export default async function Page({ searchParams }: Props) {
           <div className="panel">
             <h2>New to hosting?</h2>
             <p className="muted">Sign up in two minutes with Google, your mobile number or email. We check every host by hand, then you can publish events whenever you like, from any phone.</p>
-            <Link className="btn" href={`/signin?as=host${next}`}>Sign up as a host</Link>
+            <Link className="btn" href={me ? `/host/apply${next.replace("&", "?")}` : `/signin?as=host${next}`}>{me ? "Become a host" : "Sign up as a host"}</Link>
           </div>
-          <div className="panel">
+          {!me && <div className="panel">
             <h2>Already a host?</h2>
             <p className="muted">Log in to publish events, see your bookings and open door check-in.</p>
             <Link className="btn ghost" href={`/signin?as=host-login${next}`}>Host login</Link>
-          </div>
+          </div>}
         </div>
         <div className="panel host-perks">
           <h2>What you get</h2>
