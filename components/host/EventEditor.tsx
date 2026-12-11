@@ -1,7 +1,10 @@
 "use client";
 import Link from "next/link";
-import { startTransition, useActionState, useEffect, useState } from "react";
-import { cancelDate, nextPhase, saveEvent, type NextPhaseState, type SaveState } from "@/lib/actions/host";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { PosterArt } from "@/components/Poster";
+import { cancelDate, nextPhase, saveEvent, setPoster, type NextPhaseState, type SaveState } from "@/lib/actions/host";
+import { posterPublicUrl } from "@/lib/poster";
+import { supabaseBrowser } from "@/lib/supabase/browser";
 import type { EditorEvent, EditorSession, EditorTier } from "@/lib/host";
 import type { EventKind, EventStatus, GuestQuestion } from "@/lib/types";
 
@@ -215,14 +218,15 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
         </div>
         <ListField label={ev.kind === "workshop" ? "What you'll learn" : "What you'll do"} items={ev.learn} onChange={(v) => set("learn", v)} placeholder="One point per line" />
         <ListField label="What's included" items={ev.included} onChange={(v) => set("included", v)} placeholder="e.g. Tea and snacks" />
-        <div className="field"><span>Poster colours</span>
+        <PosterUpload ev={ev} onChange={(p) => set("posterPath", p)} />
+        <div className="field"><span>Poster colours <small>(used when there is no photo)</small></span>
           <div className="ed-pal" role="radiogroup" aria-label="Poster colours">
             {PALETTES.map((p) => (
               <button type="button" key={p.join()} role="radio" aria-checked={p.join() === ev.colors.join()} onClick={() => set("colors", p)}
                 style={{ background: `linear-gradient(140deg, ${p[0]}, ${p[1]} 60%, ${p[2]})` }} aria-label={`Colours ${p.join(", ")}`} />
             ))}
           </div>
-          <small className="muted">We draw a poster from your title in these colours. Photo posters are coming soon.</small>
+          <small className="muted">Without a photo, we draw a poster from your title in these colours.</small>
         </div>
       </section>
 
@@ -368,6 +372,79 @@ function NextPhase({ event }: { event: string }) {
       {state.phase && !pending && <p className="ed-ok" role="status">{state.phase} is now on sale.</p>}
       {state.error && <p className="form-err" role="alert">{state.error}</p>}
       <small className="muted">Unsaved changes in this form are lost when you use this, so save first.</small>
+    </div>
+  );
+}
+
+/** Crops a picture to 4:5 (the poster shape), shrinks it to 1080 x 1350 and turns it into WebP under 1 MB. */
+async function posterBlob(file: File): Promise<Blob> {
+  const img = await createImageBitmap(file);
+  const W = 1080, H = 1350;
+  const scale = Math.max(W / img.width, H / img.height);
+  const sw = W / scale, sh = H / scale;
+  const canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  canvas.getContext("2d")!.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 0, 0, W, H);
+  img.close();
+  for (const q of [0.85, 0.72, 0.6]) {
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/webp", q));
+    if (blob && blob.type === "image/webp" && blob.size <= 1024 * 1024) return blob;
+  }
+  throw new Error("too_big");
+}
+
+/** Photo poster: upload (cropped to 4:5 in the browser), replace or remove. Needs a saved event. */
+function PosterUpload({ ev, onChange }: { ev: EditorEvent; onChange: (path: string) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState<"" | "up" | "rm">("");
+  const [err, setErr] = useState("");
+  const url = posterPublicUrl(ev.posterPath ?? "");
+  if (!ev.id) return <div className="field"><span>Poster photo</span><small className="muted">Save the event once, then you can add a poster photo here.</small></div>;
+
+  async function upload(file: File) {
+    setErr("");
+    if (!file.type.startsWith("image/")) return setErr("Please pick a picture (JPG, PNG or WebP).");
+    if (file.size > 20 * 1024 * 1024) return setErr("That picture is over 20 MB. Please pick a smaller one.");
+    setBusy("up");
+    try {
+      const blob = await posterBlob(file);
+      const path = `${ev.id}/${Date.now()}.webp`;
+      const { error } = await supabaseBrowser().storage.from("posters").upload(path, blob, { contentType: "image/webp", cacheControl: "31536000" });
+      if (error) throw error;
+      const res = await setPoster(ev.id!, path);
+      if (res.error) { await supabaseBrowser().storage.from("posters").remove([path]); setErr(res.error); }
+      else onChange(path);
+    } catch {
+      setErr("Could not use that picture. Try a JPG or PNG photo.");
+    } finally {
+      setBusy("");
+      if (input.current) input.current.value = "";
+    }
+  }
+
+  async function remove() {
+    setErr(""); setBusy("rm");
+    const res = await setPoster(ev.id!, null);
+    setBusy("");
+    if (res.error) setErr(res.error); else onChange("");
+  }
+
+  return (
+    <div className="field ed-poster"><span>Poster photo <small>(optional)</small></span>
+      <div className="ed-poster-row">
+        <div className="ed-poster-img poster">
+          <PosterArt id={ev.id} title={ev.title || "Your event"} kind={ev.kind} colors={ev.colors} posterUrl={url} />
+        </div>
+        <div className="ed-poster-act">
+          <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
+          <button type="button" className="btn ghost small" disabled={!!busy} onClick={() => input.current?.click()}>
+            {busy === "up" ? "Uploading…" : url ? "Change photo" : "Upload a photo"}
+          </button>
+          {url && <button type="button" className="linkish" disabled={!!busy} onClick={remove}>{busy === "rm" ? "Removing…" : "Remove photo"}</button>}
+          <small className="muted">A tall picture works best (4:5, like 1080 × 1350). We crop it to that shape. It shows on your event page and cards straight away, even before you save.</small>
+          {err && <small className="form-err" role="alert">{err}</small>}
+        </div>
+      </div>
     </div>
   );
 }
