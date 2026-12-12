@@ -23,7 +23,7 @@ export default function CityPicker({ city }: { city: string }) {
   return (
     <>
       <button type="button" className="city-btn" onClick={() => dlg.current?.showModal()} aria-haspopup="dialog">
-        {PIN}<span>{city}</span>
+        {PIN}<span className="city-now">{city}<small><i />Live</small></span>
       </button>
       <dialog ref={dlg} className="city-dialog" aria-labelledby="city-title" onClick={(e) => e.target === dlg.current && close()} onClose={() => setSoon(null)}>
         {soon ? (

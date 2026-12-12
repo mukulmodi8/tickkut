@@ -12,7 +12,7 @@
 .logo-footer .pouch.on-dark { display: none; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .logo-footer .pouch.on-light { display: none; } :root:not([data-theme="light"]) .logo-footer .pouch.on-dark { display: block; } }
 [data-theme="dark"] .logo-footer .pouch.on-light { display: none; } [data-theme="dark"] .logo-footer .pouch.on-dark { display: block; }
-.search { flex: 1; max-width: 520px; display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.1); border-radius: 10px; padding: 0 12px; height: 40px; color: #f3d9dc; margin: 0; }
+.search { flex: 1; min-width: 0; max-width: 520px; display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.1); border-radius: 10px; padding: 0 12px; height: 40px; color: #f3d9dc; margin: 0; }
 .search:focus-within { background: rgba(255,255,255,.18); outline: 2px solid var(--pri); }
 .search input { flex: 1; background: none; border: 0; color: #fff; outline: none; min-width: 0; font-size: 15px; }
 .search input::placeholder { color: #e9bfc5; }
@@ -30,9 +30,13 @@
 /* the line under the wordmark (SITE.logoLine): indented by the purse width (40px tall purse is ~43px wide) + the 8px logo gap */
 .brand { display: grid; justify-items: start; }
 .logo-line { font-size: 11px; font-weight: 600; color: #f3d9dc; white-space: nowrap; margin: -3px 0 0 51px; line-height: 1; }
-.livepill i { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; display: inline-block; animation: pulse 2s infinite; }
+/* the city with "Live" below it */
+.city-now { display: grid; text-align: left; line-height: 1.15; font-weight: 600; }
+.city-now small { display: flex; align-items: center; gap: 4px; font-size: 11px; color: #f3d9dc; }
+.city-now i, .livepill i { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; display: inline-block; animation: pulse 2s infinite; }
+.city-now i { width: 7px; height: 7px; }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-@media (prefers-reduced-motion: reduce) { .livepill i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .city-now i, .livepill i { animation: none; } }
 .subnav a { color: #f3d9dc; font-size: 14px; padding: 7px 12px; border-radius: 8px; white-space: nowrap; }
 .subnav a:hover { color: #fff; }
 .subnav a[aria-current="page"] { color: var(--pri-ink); background: var(--pri); font-weight: 600; }
@@ -54,13 +58,16 @@
 .foot-links a { text-decoration: underline; }
 .foot-links a:hover { color: var(--brand-text); }
 .dev-note { font-size: 12px; border: 1px dashed var(--line); border-radius: 8px; padding: 6px 10px; align-self: flex-start; }
-@media (max-width: 760px) {
+/* phones and tablets: search gets its own row */
+@media (max-width: 900px) {
   .topbar-in { flex-wrap: wrap; height: auto; padding-top: 10px; padding-bottom: 10px; gap: 10px; }
   .search { order: 3; flex-basis: 100%; max-width: none; }
 }
 @media (max-width: 380px) { .wordmark { font-size: 22px; } .logo .pouch { height: 32px; } }
 /* phones: start at the logo's left edge, so the line is no wider than the logo and never pushes the buttons to a second row */
-@media (max-width: 480px) { .logo-line { margin: 2px 0 0 2px; letter-spacing: -.01em; } }
+@media (max-width: 480px) {
+  .logo-line { margin: 2px 0 0 2px; letter-spacing: -.01em; }
+}
 .signin.me { display: inline-flex; align-items: center; gap: 9px; padding: 5px 12px 5px 5px; max-width: 190px; }
 .me-av { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; background: var(--head); color: var(--pri); font-size: 15px; font-weight: 800; }
 .me-txt { display: grid; min-width: 0; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
