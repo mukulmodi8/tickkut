@@ -27,12 +27,12 @@
 .signin:hover { filter: brightness(1.06); }
 .subnav { background: rgba(255,255,255,.06); border-top: 1px solid rgba(255,255,255,.08); }
 .subnav-in { display: flex; gap: 4px; height: 40px; align-items: center; overflow-x: auto; scrollbar-width: none; }
-/* "Live" under the wordmark: indented by the purse width (40px tall purse is ~43px wide) + the 8px logo gap */
+/* the line under the wordmark (SITE.logoLine): indented by the purse width (40px tall purse is ~43px wide) + the 8px logo gap */
 .brand { display: grid; justify-items: start; }
-.live { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; letter-spacing: .02em; color: #f3d9dc; white-space: nowrap; margin: -3px 0 0 51px; line-height: 1; }
-.live i, .livepill i { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; display: inline-block; animation: pulse 2s infinite; }
+.logo-line { font-size: 11px; font-weight: 600; color: #f3d9dc; white-space: nowrap; margin: -3px 0 0 51px; line-height: 1; }
+.livepill i { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; display: inline-block; animation: pulse 2s infinite; }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-@media (prefers-reduced-motion: reduce) { .live i, .livepill i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .livepill i { animation: none; } }
 .subnav a { color: #f3d9dc; font-size: 14px; padding: 7px 12px; border-radius: 8px; white-space: nowrap; }
 .subnav a:hover { color: #fff; }
 .subnav a[aria-current="page"] { color: var(--pri-ink); background: var(--pri); font-weight: 600; }
@@ -58,12 +58,23 @@
   .topbar-in { flex-wrap: wrap; height: auto; padding-top: 10px; padding-bottom: 10px; gap: 10px; }
   .search { order: 3; flex-basis: 100%; max-width: none; }
 }
-@media (max-width: 380px) { .wordmark { font-size: 22px; } .logo .pouch { height: 32px; } .live { margin-left: 43px; } }
+@media (max-width: 380px) { .wordmark { font-size: 22px; } .logo .pouch { height: 32px; } }
+/* phones: start at the logo's left edge, so the line is no wider than the logo and never pushes the buttons to a second row */
+@media (max-width: 480px) { .logo-line { margin: 2px 0 0 2px; letter-spacing: -.01em; } }
 .signin.me { display: inline-flex; align-items: center; gap: 9px; padding: 5px 12px 5px 5px; max-width: 190px; }
 .me-av { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; background: var(--head); color: var(--pri); font-size: 15px; font-weight: 800; }
 .me-txt { display: grid; min-width: 0; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .me-txt small { font-size: 11px; font-weight: 600; opacity: .75; }
-@media (max-width: 420px) { .signin.me { max-width: 170px; } }
+/* phones: logo, city, theme button and Sign in share one row, so they are packed tighter; signed in shows just the initial */
+@media (max-width: 480px) {
+  .topbar-in { column-gap: 6px; }
+  .top-actions { gap: 2px; }
+  .city-btn { padding: 8px 4px; gap: 4px; font-size: 15px; }
+  .theme-btn { width: 36px; }
+  .signin { padding: 8px 12px; font-size: 15px; }
+  .signin.me { padding: 4px; }
+  .me-txt { display: none; }
+}
 /* host link: quiet text (it is for hosts, not a guest step); on phones it lives in the account menu */
 .host-link { color: #f3d9dc; font-size: 14px; padding: 8px 10px; border-radius: 8px; white-space: nowrap; text-decoration: underline; text-decoration-color: rgba(255,255,255,.35); text-underline-offset: 4px; }
 .host-link:hover { color: #fff; text-decoration-color: currentColor; }

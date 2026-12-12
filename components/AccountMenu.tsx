@@ -22,7 +22,7 @@ export default function AccountMenu({ name, host }: { name: string; host: { href
 
   return (
     <div className="acct" ref={box}>
-      <button type="button" className="signin me" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <button type="button" className="signin me" aria-label={`Welcome, ${name.split(/[\s@]/)[0]}: account menu`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <span className="me-av" aria-hidden="true">{(name.trim()[0] || "?").toUpperCase()}</span>
         <span className="me-txt"><small>Welcome,</small>{name.split(/[\s@]/)[0]}</span>
       </button>

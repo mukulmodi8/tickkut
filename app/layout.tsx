@@ -42,7 +42,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en-IN" className={`${bricolage.variable} ${jakarta.variable}`} data-theme={theme === "light" || theme === "dark" ? theme : undefined}>
       <body>
         {SITE.demo && <div className="demo-bar" role="note"><b>Demo site.</b> Sample events for trying Tickkut. Bookings are not real and payments use Razorpay test mode, so no money moves.</div>}
-        <Header city={city} live={source.kind === "supabase"} me={me ? { name: me.name || me.email || "Account", isHost: Boolean(me.host) } : null} />
+        <Header city={city} me={me ? { name: me.name || me.email || "Account", isHost: Boolean(me.host) } : null} />
         <main id="main">{children}</main>
         <Footer devSeed={source.kind === "seed"} />
       </body>

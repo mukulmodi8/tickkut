@@ -37,6 +37,10 @@
 .btn.google:hover:not(:disabled) { filter: none; border-color: #c3c6ca; box-shadow: 0 4px 14px rgba(0, 0, 0, .12); }
 .btn.google:disabled { background: #fff; color: #5f6368; opacity: .7; }
 
+/* Google and email buttons: icons share one column on the left, text stays centred */
+.signin-box > .btn.block { position: relative; min-height: 52px; }
+.signin-box > .btn.block > svg { position: absolute; left: 32px; top: 50%; transform: translate(-50%, -50%); }
+
 .auth-or { display: flex; align-items: center; gap: 12px; margin: 4px 0; color: var(--muted); font-size: 13px; }
 .auth-or::before, .auth-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 

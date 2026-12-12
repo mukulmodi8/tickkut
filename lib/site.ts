@@ -9,6 +9,8 @@ export const SITE = {
   /** demo copy for showing hosts (NEXT_PUBLIC_DEMO=1): demo bar on every page, kept out of search engines */
   demo: process.env.NEXT_PUBLIC_DEMO === "1",
   tagline: "Workshops and local events, made easy to find and book.",
+  /** the short line under the logo in the top bar */
+  logoLine: "Book events near you!",
   /** cities open for events; the rest show as coming soon */
   liveCities: ["Jabalpur"],
   comingCities: ["Bhopal", "Indore", "Gwalior", "Ujjain"],
