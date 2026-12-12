@@ -50,6 +50,7 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
   const [askQs, setAskQs] = useState(initial.guestQuestions.length > 0);
   const [state, action, pending] = useActionState<SaveState, FormData>(saveEvent, saved ? { saved: true } : {});
   const [status, setStatus] = useState<EventStatus>(initial.status === "published" || initial.status === "coming_soon" ? initial.status : "draft");
+  const otherTiers = useRef<EditorTier[] | null>(null); // the tickets of the pricing choice not on screen, for switching back
   const set = <K extends keyof EditorEvent>(k: K, v: EditorEvent[K]) => setEv((e) => ({ ...e, [k]: v }));
   const isNew = !ev.id;
   const phased = ev.ticketMode === "phases";
@@ -65,7 +66,7 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
   const kindLocked = Boolean(ev.id) && initial.status !== "draft";
 
   // keep the form in step with what the server saved (sold counts, new ids) after a save
-  useEffect(() => { setEv(initial); setInvite(null); setOpensLater(Boolean(initial.bookingOpensAt)); }, [initial]);
+  useEffect(() => { setEv(initial); otherTiers.current = null; setInvite(null); setOpensLater(Boolean(initial.bookingOpensAt)); }, [initial]);
 
   const payload = JSON.stringify({
     id: ev.id, title: ev.title, tagline: ev.tagline, about: ev.about, kind: ev.kind, category: ev.category,
@@ -87,6 +88,23 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
     if (only) return startsAt ? setSession(only.i, { startsAt }) : only.s.id ? undefined : set("sessions", ev.sessions.filter((_, j) => j !== only.i));
     if (startsAt) set("sessions", [...ev.sessions, { startsAt, capacity: blankSpots }]);
   };
+  // One price and Price in phases each keep their own tickets, so phases never turn into extra tickets (or the other way round).
+  // Booked tickets always come along: guests hold them, so they cannot be dropped.
+  const setMode = (mode: EditorEvent["ticketMode"]) => {
+    if (mode === ev.ticketMode) return;
+    const now = ev.tiers, first = now[0], booked = now.filter((t) => t.booked);
+    const price = first?.pricePaise ?? 0;
+    let next = otherTiers.current;
+    if (!next && mode === "types") next = booked.length ? booked : [{ name: "Entry", pricePaise: price, note: "" }];
+    if (!next) next = booked.length >= 2 ? booked : [
+      { ...first, name: first?.name && first.name !== "Entry" ? first.name : "Early bird", pricePaise: price, note: first?.note ?? "", quantity: first?.quantity ?? 40 },
+      { name: "Early bird 2", pricePaise: price, note: "", quantity: 30 },
+      { name: "Final", pricePaise: price, note: "", quantity: 30 },
+    ];
+    next = [...next, ...booked.filter((b) => !next!.some((t) => t.id === b.id))];
+    otherTiers.current = now;
+    setEv((e) => ({ ...e, ticketMode: mode, tiers: mode === "phases" ? next!.map((t) => ({ ...t, quantity: t.quantity ?? 20 })) : next! }));
+  };
   const setSeats = (n: number) => { setBlankSpots(n); if (only) setSession(only.i, { capacity: n }); };
   const setTier = (i: number, patch: Partial<EditorTier>) => set("tiers", ev.tiers.map((t, j) => (j === i ? { ...t, ...patch } : t)));
   const setQ = (i: number, patch: Partial<GuestQuestion>) => set("guestQuestions", ev.guestQuestions.map((q, j) => (j === i ? { ...q, ...patch } : q)));
@@ -98,13 +116,14 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
       <p className="ed-legend"><Req /> Required. You can save a draft and finish later.</p>
 
       <fieldset className="ed-host" disabled={kindLocked}>
-        <legend>What are you hosting?</legend>
+        <legend>What are you hosting? <Req /></legend>
         <div className="ed-host-row">
           {KINDS.map((k) => (
             <label key={k.kind}>
               <input type="radio" name="kind" required checked={picked && ev.kind === k.kind}
                 onChange={() => { setPicked(true); setEv((e) => ({ ...e, kind: k.kind, category: cats.find((c) => c.kind === k.kind && c.name === e.category) ? e.category : "" })); }} />
               <span><b>{k.name}</b><strong>{k.what}</strong><small>{k.eg}</small></span>
+              <em aria-hidden="true">{picked && ev.kind === k.kind ? "Chosen" : "Choose"}</em>
             </label>
           ))}
         </div>
@@ -172,16 +191,8 @@ export default function EventEditor({ initial, cats, hostCity, saved }: { initia
       <section className="panel ed-sec">
         <h2><i>3</i> How do you want to price it?</h2>
         <div className="ed-seg" role="radiogroup" aria-label="How do you want to price it?">
-          <button type="button" role="radio" aria-checked={!phased} onClick={() => set("ticketMode", "types")}>One price<small>The price stays the same until the event</small></button>
-          <button type="button" role="radio" aria-checked={phased} onClick={() => setEv((e) => ({
-            ...e, ticketMode: "phases",
-            // start from three phases the first time, keeping what the host typed
-            tiers: e.tiers.length >= 2 ? e.tiers.map((t) => ({ ...t, quantity: t.quantity ?? 20 })) : [
-              { ...e.tiers[0], name: e.tiers[0]?.name && e.tiers[0].name !== "Entry" ? e.tiers[0].name : "Early bird", pricePaise: e.tiers[0]?.pricePaise ?? 0, note: e.tiers[0]?.note ?? "", quantity: e.tiers[0]?.quantity ?? 40 },
-              { name: "Early bird 2", pricePaise: e.tiers[0]?.pricePaise ?? 0, note: "", quantity: 30 },
-              { name: "Final", pricePaise: e.tiers[0]?.pricePaise ?? 0, note: "", quantity: 30 },
-            ],
-          }))}>Price in phases<small>Early buyers pay less, then the price goes up</small></button>
+          <button type="button" role="radio" aria-checked={!phased} onClick={() => setMode("types")}>One price<small>The price stays the same until the event</small></button>
+          <button type="button" role="radio" aria-checked={phased} onClick={() => setMode("phases")}>Price in phases<small>Early buyers pay less, then the price goes up</small></button>
         </div>
         {phased ? <Phases ev={ev} setTier={setTier} set={set} live={!!ev.id && initial.ticketMode === "phases" && initial.status === "published"} /> : <>
           <ul className="ed-rows ed-tiers">
