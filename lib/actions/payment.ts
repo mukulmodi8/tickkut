@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { currentUser } from "@/lib/auth";
 import { myBooking } from "@/lib/bookings";
-import { createOrder, orderToken, razorpayKeys } from "@/lib/razorpay";
+import { createOrder, orderToken, razorpayKeys, RazorpayApiError } from "@/lib/razorpay";
 import { supabaseServer } from "@/lib/supabase/server";
 
 export type PayStart =
@@ -30,6 +30,12 @@ export async function startPayment(bookingId: string): Promise<PayStart> {
       orderId = await createOrder(keys, b.totalPaise, b.id);
     } catch (e) {
       console.error(e);
+      if (e instanceof RazorpayApiError && (e.status === 401 || e.status === 403)) {
+        return { ok: false, error: "Online payment is not available right now. Nothing was charged. Please try again later." };
+      }
+      if (e instanceof RazorpayApiError && e.status === 400) {
+        return { ok: false, error: "Razorpay rejected this order. Please contact support and try again later." };
+      }
       return { ok: false, error: "Could not reach the payment service. Please try again in a minute." };
     }
     const { error } = await supabase.rpc("attach_order", {
@@ -55,9 +61,13 @@ export type PayResult = { state: "confirmed" | "refund_due" | "error"; message?:
 
 /** Razorpay's window says the payment went through. The database checks Razorpay's signature before confirming. */
 export async function confirmPayment(bookingId: string, orderId: string, paymentId: string, signature: string): Promise<PayResult> {
+  if (!bookingId?.trim() || !orderId?.trim() || !paymentId?.trim() || !signature?.trim()) {
+    return { state: "error", message: "Payment details are missing. Please try again or contact support." };
+  }
+
   const supabase = await supabaseServer();
   const { data, error } = await supabase.rpc("confirm_payment", {
-    p_booking: bookingId, p_order: String(orderId), p_payment: String(paymentId), p_signature: String(signature),
+    p_booking: bookingId, p_order: orderId, p_payment: paymentId, p_signature: signature,
   });
   revalidatePath("/bookings");
   if (error) {

@@ -48,8 +48,17 @@ Otherwise, in the project, open **SQL Editor → New query**, then for each file
 The database checks every payment itself, so it needs the Razorpay **Key Secret** too (the same one as in `.env.local`).
 1. Supabase → **Integrations → Vault** (or search "Vault") → **Add new secret**.
 2. Name: `razorpay_key_secret` (exactly). Secret: your Razorpay Key Secret. Save.
-3. When you switch to live keys later, add the live secret the same way with the same name (the newest one is used), and update `.env.local` / Vercel.
-If the secrets in Vault and `.env.local` do not match, the Pay button says "Online payment is not set up correctly yet".
+3. When you switch to live keys, open the same Vault secret and **edit** its value to the live secret (Vault allows each name once), and update Vercel (Production) to match.
+If the secrets in Vault and Vercel / `.env.local` do not match, the Pay button says "Online payment is not set up correctly yet".
+
+**Webhook** (Razorpay tells Tickkut about every payment, so a guest who closes the browser after paying still gets the ticket):
+1. Make up a long random password for this (a password manager can do it). It is a new one, not the Key Secret. Never share it in chat.
+2. Supabase → **Vault → Add new secret**. Name: `razorpay_webhook_secret` (exactly). Secret: that password. Save.
+3. Razorpay dashboard, **Live mode** → **Account & Settings → Webhooks → Add new webhook**:
+   - URL: `https://www.tickkut.com/api/razorpay/webhook` (with `www`)
+   - Secret: the same password
+   - Active events: only `payment.captured`
+4. Razorpay → **Account & Settings → Payment capture**: set to **Automatic**. Otherwise payments are not collected and Razorpay sends the money back to the guest.
 
 ## 4. Connect this site
 
