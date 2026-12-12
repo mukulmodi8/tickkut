@@ -22,12 +22,14 @@ export interface EditorTier { id?: string; name: string; pricePaise: number; not
 export interface EditorEvent {
   id?: string; code?: string; slug?: string;
   title: string; tagline: string; about: string; kind: EventKind; category: string;
-  area: string; venueName: string; venueIsPrivate: boolean; fullAddress: string; mapLink: string;
+  area: string; venueName: string; venueIsPrivate: boolean; fullAddress: string; directions: string; mapLink: string;
   colors: [string, string, string]; durationMin: number; language: string; ageLimit: string;
   learn: string[]; included: string[]; status: EventStatus; privacy: Privacy; maxPerBooking: number;
   guestQuestions: GuestQuestion[]; announceText: string; hasInviteCode: boolean;
   /** online booking stays open this many minutes after a date starts (0, 15, 30 or 60), for guests at the door */
   lateBookingMin: number;
+  /** when guests can start booking (ISO); empty = as soon as it is on sale */
+  bookingOpensAt: string;
   /** "types": ticket types on sale side by side; "phases": one ticket sold in price phases (20270105000000_ticket_phases.sql) */
   ticketMode: "types" | "phases";
   /** phase mode: tickets left when a phase ends by time move to the next phase */
@@ -47,9 +49,9 @@ export interface Guest {
 export function emptyEvent(): EditorEvent {
   return {
     title: "", tagline: "", about: "", kind: "workshop", category: "", area: "", venueName: "", venueIsPrivate: false,
-    fullAddress: "", mapLink: "", colors: ["#9f1239", "#e11d48", "#ffc21a"], durationMin: 120, language: "", ageLimit: "",
+    fullAddress: "", directions: "", mapLink: "", colors: ["#9f1239", "#e11d48", "#ffc21a"], durationMin: 120, language: "", ageLimit: "",
     learn: [], included: [], status: "draft", privacy: "public", maxPerBooking: 6, guestQuestions: [], announceText: "",
-    hasInviteCode: false, lateBookingMin: 0, ticketMode: "types", phaseRollover: true, sessions: [], tiers: [{ name: "Entry", pricePaise: 0, note: "" }],
+    hasInviteCode: false, lateBookingMin: 0, bookingOpensAt: "", ticketMode: "types", phaseRollover: true, sessions: [], tiers: [{ name: "Entry", pricePaise: 0, note: "" }],
   };
 }
 
@@ -90,17 +92,18 @@ export async function hostEvent(id: string): Promise<EditorEvent | null> {
   const { data: r, error } = await supabase.rpc("host_event", { p_event: id }) as { data: any; error: unknown };
   if (error || !r) return null;
   // phase settings are read from the tables (row-level security shows a host their own event)
-  const [{ data: e }, { data: ph }] = await Promise.all([
-    supabase.from("events").select("ticket_mode, phase_rollover, poster_path").eq("id", id).maybeSingle(),
+  const [{ data: e }, { data: ph }, { data: sec }] = await Promise.all([
+    supabase.from("events").select("ticket_mode, phase_rollover, poster_path, booking_opens_at").eq("id", id).maybeSingle(),
     supabase.from("tiers").select("id, quantity, ends_at").eq("event_id", id),
+    supabase.from("event_secrets").select("directions").eq("event_id", id).maybeSingle(),
   ]);
   const phase = new Map((ph ?? []).map((t: any) => [t.id as string, t]));
   return {
     id: r.id, code: r.code, slug: r.slug, title: r.title, tagline: r.tagline, about: r.about, kind: r.kind, category: r.category,
-    area: r.area, venueName: r.venue_name, venueIsPrivate: r.venue_is_private, fullAddress: r.full_address, mapLink: r.map_link,
+    area: r.area, venueName: r.venue_name, venueIsPrivate: r.venue_is_private, fullAddress: r.full_address, directions: sec?.directions ?? "", mapLink: r.map_link,
     colors: r.colors, durationMin: r.duration_min, language: r.language, ageLimit: r.age_limit, learn: r.learn, included: r.included,
     status: r.status, privacy: r.privacy, maxPerBooking: r.max_per_booking, guestQuestions: r.guest_questions ?? [],
-    announceText: r.announce_text ?? "", hasInviteCode: r.has_invite_code, lateBookingMin: r.late_booking_min ?? 0,
+    announceText: r.announce_text ?? "", hasInviteCode: r.has_invite_code, lateBookingMin: r.late_booking_min ?? 0, bookingOpensAt: e?.booking_opens_at ?? "",
     ticketMode: e?.ticket_mode === "phases" ? "phases" : "types", phaseRollover: e?.phase_rollover ?? true, posterPath: e?.poster_path ?? "",
     sessions: (r.sessions ?? []).map((s: any) => ({ id: s.id, startsAt: s.starts_at, capacity: s.capacity, cancelled: s.cancelled, sold: s.sold, booked: s.booked })),
     tiers: (r.tiers ?? []).map((t: any) => ({ id: t.id, name: t.name, pricePaise: t.price_paise, note: t.note ?? "", booked: t.booked,

@@ -20,6 +20,7 @@ function Ticket({ b, fresh }: { b: MyBooking; fresh: boolean }) {
         <h3><Link href={b.eventPath}>{b.event.title}</Link></h3>
         <p className="muted">by {b.event.hostName}</p>
         <p className="tk-where">{b.event.address ?? (b.event.venue === b.event.area ? b.event.area : `${b.event.venue}, ${b.event.area}`)}, {b.event.city}</p>
+        {b.event.directions && <p className="muted">How to reach: {b.event.directions}</p>}
         {!b.sessionCancelled && <Link className="hostlink tk-going" href={`/bookings?going=${b.id}#going`}>Share &quot;I&apos;m going&quot;</Link>}
         <p className="tk-items">{b.items.map((i) => `${i.qty} × ${i.name}`).join(" · ")}{b.totalPaise > 0 && <> · Paid {inr(b.totalPaise)}</>}</p>
         {b.sessionCancelled && <p className="book-error">The host cancelled this date. Your refund is on its way.</p>}

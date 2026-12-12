@@ -109,6 +109,8 @@ export interface EventDetail extends EventSummary {
   guestQuestions: GuestQuestion[];
   /** "phases": one ticket sold in price phases (sessions[].phases); otherwise ticket types side by side */
   ticketMode?: "types" | "phases";
+  /** guests can book from this moment on; missing = as soon as it is on sale */
+  bookingOpensAt?: string;
   sessions: Session[];
   tiers: Tier[];
   hostDetail: HostSummary;

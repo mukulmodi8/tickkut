@@ -109,6 +109,7 @@ export function eventLd(e: EventDetail) {
       price: (t.pricePaise / 100).toFixed(2),
       priceCurrency: "INR",
       availability: s.left > 0 ? "https://schema.org/InStock" : "https://schema.org/SoldOut",
+      validFrom: e.bookingOpensAt ? istIso(e.bookingOpensAt) : undefined,
       url,
     })),
   }));

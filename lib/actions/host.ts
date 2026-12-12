@@ -38,7 +38,9 @@ const MESSAGES: Record<string, string> = {
   draft_has_bookings: "This event has had bookings, so it cannot be deleted. You can call off its dates instead.",
   no_phase_on_sale: "No phase is on sale right now (they are all sold out).",
   no_live_date: "There is no upcoming date taking bookings.",
-  not_phased: "Save the event with \"Sell in phases\" first.",
+  bad_booking_open: "Booking has to open before the event starts. Check the two dates.",
+  phase_before_open: "One of your phases ends before booking opens. Change the phase's end or the opening time.",
+  not_phased: "Save the event with \"Price in phases\" first.",
   ticket_has_bookings: "A ticket type you removed has already been booked, so it has to stay.",
   needs_date: "Add at least one future date before putting the event on sale.",
   needs_ticket: "Add at least one ticket type before putting the event on sale.",
@@ -64,7 +66,7 @@ export async function saveEvent(_prev: SaveState, form: FormData): Promise<SaveS
   // new invite codes: at least 6 characters (shorter ones are too easy to guess)
   if (typeof p.invite_code === "string" && p.invite_code !== "" && p.invite_code.length < 6) return { error: MESSAGES.bad_invite_code };
   const supabase = await supabaseServer();
-  const { data, error } = await supabase.rpc("save_event_phased", { p_event: id, p });
+  const { data, error } = await supabase.rpc("save_event_form", { p_event: id, p });
   if (error) return { error: message(error) };
   // how long online booking stays open after a date starts is saved on its own (set_late_booking, 20270101000000), when it changed
   const late = [0, 15, 30, 60].includes(Number(p.late_booking_min)) ? Number(p.late_booking_min) : 0;

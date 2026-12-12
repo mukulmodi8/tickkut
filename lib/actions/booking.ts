@@ -24,6 +24,7 @@ const MESSAGES: Record<string, string> = {
   bad_quantity: "Please choose how many tickets you want.",
   over_limit: "You already have tickets for this date, and this would go over the most one person can book. Pick fewer tickets.",
   session_closed: "This date is no longer open for booking. Please pick another date.",
+  not_open_yet: "Booking has not opened yet. The opening time is on the event page.",
   not_on_sale: "This event is not open for booking right now.",
   too_many_tries: "Too many wrong invite codes. Please check the code with the host and try again in an hour.",
   too_many_checkouts: "You have unpaid checkouts for 3 other dates. Pay for or cancel one of them in My bookings first.",

@@ -47,7 +47,9 @@ export default function BookBox({ event: ev, live, paidOpen, signedIn, path, acc
   // phase mode: only the phase on sale can be booked, up to what it has left
   const phases = s.phases;
   const current = phases?.find((p) => p.state === "on_sale");
-  const cap = Math.min(ev.maxPerBooking, leftOn(s), current ? current.left : Infinity);
+  // the host may open booking later than the event goes on sale (the database refuses earlier bookings too)
+  const opens = ev.bookingOpensAt && new Date(ev.bookingOpensAt).getTime() > Date.now() ? ev.bookingOpensAt : null;
+  const cap = opens ? 0 : Math.min(ev.maxPerBooking, leftOn(s), current ? current.left : Infinity);
   const tiers = phases ? ev.tiers.filter((t) => t.id === current?.tierId) : [...ev.tiers].sort((a, b) => a.pricePaise - b.pricePaise);
   const tickets = tiers.reduce((sum, t) => sum + (qty[t.id] ?? 0) * t.pricePaise, 0);
   // The fee amount is shown here, not only at checkout, so the price is not "drip pricing" (2023 dark patterns guidelines).
@@ -62,7 +64,8 @@ export default function BookBox({ event: ev, live, paidOpen, signedIn, path, acc
       <input type="hidden" name="items" value={JSON.stringify(tiers.filter((t) => qty[t.id]).map((t) => ({ tier_id: t.id, qty: qty[t.id] })))} />
       <input type="hidden" name="back" value={path} />
       <h2 id="book-h">Book your spot</h2>
-      <p className="sub">Pick a date, then your tickets.{live && <> <span className="livepill"><i />Live</span></>}</p>
+      <p className="sub">{opens ? "Booking has not opened yet." : "Pick a date, then your tickets."}{live && !opens && <> <span className="livepill"><i />Live</span></>}</p>
+      {opens && <p className="notice book-opens" role="status"><b>Booking opens {relDay(opens)}, {time(opens)}.</b> Opens in <Countdown to={opens} />.</p>}
       <div className="sess" role="group" aria-label="Dates">
         {ev.sessions.map((x, i) => {
           const [c, label] = spotInfo(leftOn(x), x.capacity);
@@ -84,7 +87,7 @@ export default function BookBox({ event: ev, live, paidOpen, signedIn, path, acc
           <input name="invite" autoComplete="off" maxLength={20} placeholder="e.g. ROOF24" />
         </label>
       )}
-      {phases && <PhaseInfo phases={phases} tiers={ev.tiers} current={current} />}
+      {phases && <PhaseInfo phases={phases} tiers={ev.tiers} current={current} open={!opens} />}
       {tiers.map((t) => {
         const q = qty[t.id] ?? 0;
         return (
@@ -107,7 +110,9 @@ export default function BookBox({ event: ev, live, paidOpen, signedIn, path, acc
       </div>
       {tickets > 0 && <p className="sub book-fee">Plus {inr(fees)} convenience fee: {inr(tickets + fees)} in all.</p>}
       {state.error && <p className="book-error" role="alert">{state.error}</p>}
-      {!live ? (
+      {opens ? (
+        <button type="button" className="btn block" disabled>Booking opens {relDay(opens)}, {time(opens)}</button>
+      ) : !live ? (
         <button type="button" className="btn block" disabled>{n ? "Booking opens soon" : "Select tickets"}</button>
       ) : !signedIn ? (
         <Link className="btn block" href={`/signin?next=${encodeURIComponent(path)}`}>Sign in to book</Link>
@@ -130,13 +135,13 @@ export default function BookBox({ event: ev, live, paidOpen, signedIn, path, acc
 }
 
 /** Phase mode: the countdown to the next price and every phase in order (sold-out and ended ones crossed out). */
-function PhaseInfo({ phases, tiers, current }: { phases: Phase[]; tiers: Tier[]; current?: Phase }) {
+function PhaseInfo({ phases, tiers, current, open }: { phases: Phase[]; tiers: Tier[]; current?: Phase; open: boolean }) {
   const tier = (p: Phase) => tiers.find((t) => t.id === p.tierId);
   const next = current && phases[phases.indexOf(current) + 1];
   const nextTier = next && tier(next);
   return (
     <div className="phases">
-      {current && nextTier && (
+      {open && current && nextTier && (
         <p className="phase-next" role="status">
           {current.endsAt
             ? <>Price goes up to <b>{inr(nextTier.pricePaise)}</b> in <Countdown to={current.endsAt} /> or when these {current.left} are gone</>
@@ -151,7 +156,7 @@ function PhaseInfo({ phases, tiers, current }: { phases: Phase[]; tiers: Tier[];
             <li key={p.tierId} className={p.state}>
               <span>{t?.name}</span>
               <span className="pr">{t && inr(t.pricePaise)}</span>
-              <small>{p.state === "on_sale" ? "On sale now" : p.state === "sold_out" ? "Sold out" : p.state === "ended" ? "Ended" : "Next"}</small>
+              <small>{p.state === "on_sale" ? (open ? "On sale now" : "First") : p.state === "sold_out" ? "Sold out" : p.state === "ended" ? "Ended" : "Next"}</small>
               {done && <span className="sr-only"> (closed)</span>}
             </li>
           );

@@ -18,7 +18,7 @@ export interface MyBooking {
   items: { name: string; qty: number; unitPaise: number }[];
   event: {
     id: string; title: string; slug: string; code: string; privacy: string; kind: string; colors: string[];
-    area: string; city: string; hostName: string; venue: string; address: string | null;
+    area: string; city: string; hostName: string; venue: string; address: string | null; directions: string | null;
   };
   /** the page that shows this event (public slug, or the private short link) */
   eventPath: string;
@@ -36,7 +36,7 @@ interface Row {
   can_rate?: boolean; rating?: { stars: number; tags: string[] | null; review: string; host_reply: string | null } | null;
   items: { name: string; qty: number; unit_paise: number }[] | null;
   event: { id: string; title: string; slug: string; code: string; privacy: string; kind: string; colors: string[] | null;
-    area: string; city: string; host_name: string; venue: string | null; address: string | null };
+    area: string; city: string; host_name: string; venue: string | null; address: string | null; directions?: string | null };
 }
 
 function toBooking(r: Row): MyBooking {
@@ -48,7 +48,7 @@ function toBooking(r: Row): MyBooking {
     event: {
       id: r.event.id, title: r.event.title, slug: r.event.slug, code: r.event.code, privacy: r.event.privacy, kind: r.event.kind,
       colors: r.event.colors ?? ["#7a1730", "#e0294f", "#ffc21a"], area: r.event.area, city: r.event.city,
-      hostName: r.event.host_name, venue: r.event.venue ?? r.event.area, address: r.event.address,
+      hostName: r.event.host_name, venue: r.event.venue ?? r.event.area, address: r.event.address || null, directions: r.event.directions || null,
     },
     eventPath: r.event.privacy === "public" ? `/events/${r.event.slug}` : `/e/${r.event.code}`,
     canRate: Boolean(r.can_rate),
